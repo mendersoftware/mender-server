@@ -15,11 +15,14 @@
 package model
 
 import (
+	"fmt"
 	"strings"
 	"time"
 
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/pkg/errors"
 
+	"github.com/mendersoftware/mender-server/pkg/rules"
 	"github.com/mendersoftware/mender-server/services/workflows/utils"
 )
 
@@ -77,6 +80,12 @@ type InputParameter struct {
 	Raw interface{} `json:"raw,omitempty" bson:"raw"`
 }
 
+func (ip InputParameter) Validate() error {
+	return validation.ValidateStruct(&ip,
+		validation.Field(&ip.Name, rules.Func(rules.Name)),
+	)
+}
+
 type InputParameters []InputParameter
 
 func NewInputParametersFromMap(inputParameters map[string]any) InputParameters {
@@ -108,6 +117,14 @@ func NewInputParametersFromMap(inputParameters map[string]any) InputParameters {
 		}
 	}
 	return jobInputParameters
+}
+
+func (ip InputParameters) Validate() error {
+	err := validation.Each().Validate(ip)
+	if err != nil {
+		return fmt.Errorf("invalid InputParameters: %w", err)
+	}
+	return nil
 }
 
 func (param InputParameters) Map() map[string]interface{} {

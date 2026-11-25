@@ -232,6 +232,10 @@ func (h WorkflowController) StartBatchWorkflows(c *gin.Context) {
 	for _, ip := range inputParametersBatch {
 		params = append(params, model.NewInputParametersFromMap(ip))
 	}
+	if err := validation.Validate(params, validation.Each()); err != nil {
+		rest.RenderError(c, http.StatusBadRequest, fmt.Errorf("invalid batch input: %w", err))
+		return
+	}
 	result := make([]map[string]string, 0, len(inputParametersBatch))
 	for _, inputParameters := range params {
 		jobJSON, jobID, subject, err := h.startWorkflowGetJob(c, inputParameters, name)
