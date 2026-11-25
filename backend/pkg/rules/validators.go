@@ -1,11 +1,13 @@
 package rules
 
 import (
+	"encoding/hex"
 	"fmt"
 	"reflect"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/go-ozzo/ozzo-validation/v4/is"
+	"github.com/google/uuid"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 )
@@ -31,6 +33,69 @@ func ObjectId(value interface{}) error {
 
 	if _, err := bson.ObjectIDFromHex(value.(string)); err != nil {
 		return fmt.Errorf("invalid object id hex string: %w", err)
+	}
+	return nil
+}
+
+type stringValidator[T any] func(T) error
+
+func (f stringValidator[T]) Validate(value any) error {
+	var valueT T
+	switch t := value.(type) {
+	case T:
+		valueT = t
+	case *T:
+		if t == nil {
+			break
+		}
+		valueT = *t
+	default:
+		return fmt.Errorf("invalid type %T for %T", value, valueT)
+	}
+	return f(valueT)
+}
+
+var ErrInvalidTenantID = validation.NewError("invalid_tenant_id", "must be a valid TenantID")
+
+func TenantID(value any) error {
+	return stringValidator[string](validateTenantID).Validate(value)
+}
+
+func validateTenantID(value string) error {
+	var valid bool
+	switch len(value) {
+	case 0:
+		valid = true
+	case 24:
+		_, err := hex.DecodeString(value)
+		valid = err == nil
+	}
+	if !valid {
+		return ErrInvalidTenantID
+	}
+	return nil
+}
+
+var ErrInvalidDeviceID = validation.NewError("invalid_device_id", "must be a valid DeviceID")
+
+func DeviceID(value any) error {
+	return stringValidator[string](validateDeviceID).Validate(value)
+}
+
+func validateDeviceID(value string) error {
+	var valid bool
+	switch len(value) {
+	case 0:
+		return nil
+	case 24:
+		_, err := hex.DecodeString(value)
+		valid = err == nil
+	case 36:
+		_, err := uuid.Parse(value)
+		valid = err == nil
+	}
+	if !valid {
+		return ErrInvalidDeviceID
 	}
 	return nil
 }
