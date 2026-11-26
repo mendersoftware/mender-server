@@ -16,9 +16,11 @@ package rest
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 
 	"github.com/mendersoftware/mender-server/pkg/log"
 	"github.com/mendersoftware/mender-server/pkg/requestid"
@@ -74,4 +76,38 @@ func RenderUnavailable(c *gin.Context, err error) {
 		http.StatusServiceUnavailable,
 		err, msg,
 	)
+}
+
+var ErrMissingPathParam = errors.New("[bug] path parameter not found")
+
+type PathParamError struct {
+	param string
+	err   error
+}
+
+func NewPathParamError(name string, err error) *PathParamError {
+	return &PathParamError{
+		param: name,
+		err:   err,
+	}
+}
+
+func (err *PathParamError) Unwrap() error {
+	return err.err
+}
+
+func (err *PathParamError) Error() string {
+	return fmt.Sprintf("invalid path parameter %s: %s", err.param, err.err)
+}
+
+func PathParam(c *gin.Context, name string, rulez ...validation.Rule) (string, error) {
+	value, found := c.Params.Get(name)
+	if !found {
+		return "", NewPathParamError(name, ErrMissingPathParam)
+	}
+	err := validation.Validate(value, rulez...)
+	if err != nil {
+		return "", NewPathParamError(name, err)
+	}
+	return value, nil
 }
