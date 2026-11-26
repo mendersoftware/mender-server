@@ -18,17 +18,18 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/google/uuid"
 	"github.com/pkg/errors"
 
 	"github.com/mendersoftware/mender-server/pkg/rest.utils"
+	"github.com/mendersoftware/mender-server/pkg/rules"
 
 	"github.com/mendersoftware/mender-server/services/iot-manager/app"
 	"github.com/mendersoftware/mender-server/services/iot-manager/model"
 )
 
 var (
-	ErrEmptyDeviceID        = errors.New("device ID is empty")
 	ErrInvalidIntegrationID = errors.New("integration ID is not a valid UUID")
 )
 
@@ -39,9 +40,10 @@ func (h *ManagementHandler) GetDeviceState(c *gin.Context) {
 		return
 	}
 
-	deviceID := c.Param(ParamDeviceID)
-	if deviceID == "" {
-		rest.RenderError(c, http.StatusBadRequest, ErrEmptyDeviceID)
+	deviceID, err := rest.PathParam(c, ParamDeviceID,
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
 		return
 	}
 
@@ -78,9 +80,10 @@ func (h *ManagementHandler) GetDeviceStateIntegration(c *gin.Context) {
 		return
 	}
 
-	deviceID := c.Param(ParamDeviceID)
-	if deviceID == "" {
-		rest.RenderError(c, http.StatusBadRequest, ErrEmptyDeviceID)
+	deviceID, err := rest.PathParam(c, ParamDeviceID,
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
 		return
 	}
 	integrationID, err := uuid.Parse(c.Param(ParamIntegrationID))
@@ -108,9 +111,10 @@ func (h *ManagementHandler) SetDeviceStateIntegration(c *gin.Context) {
 		return
 	}
 
-	deviceID := c.Param(ParamDeviceID)
-	if deviceID == "" {
-		rest.RenderError(c, http.StatusBadRequest, ErrEmptyDeviceID)
+	deviceID, err := rest.PathParam(c, ParamDeviceID,
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
 		return
 	}
 	integrationID, err := uuid.Parse(c.Param(ParamIntegrationID))
