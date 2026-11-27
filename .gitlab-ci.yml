@@ -816,7 +816,11 @@ test:prep:
     - cd frontend/tests/e2e_tests
     - docker pull mendersoftware/mender-client-docker-addons:client-main
     - npm ci --cache .npm --prefer-offline
-    - if [ "$CI_PIPELINE_SOURCE" = "schedule" ]; then export IS_SCHEDULED=true; fi
+    - |
+      if [ "$CI_PIPELINE_SOURCE" = "schedule" ]; then
+        export IS_SCHEDULED=true;
+        docker compose -f fixtures/docker-compose.compat.yml pull --quiet
+      fi
   script:
     - npm run test
   artifacts:
