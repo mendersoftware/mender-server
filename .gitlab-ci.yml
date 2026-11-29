@@ -32,7 +32,7 @@ variables:
     value: "9.0"
     description: "Version of MongoDB to use in jobs"
   REDIS_VERSION:
-    value: "8.10"
+    value: "8.12"
     description: "Version of Redis to use in jobs"
   MENDER_HELM_CHART_VERSION:
     value: "8.5.4"
