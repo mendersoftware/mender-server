@@ -133,7 +133,7 @@ exports[`Filters Component > renders correctly 1`] = `
   margin-right: -6px;
   width: 24px;
   height: 24px;
-  color: #616161;
+  color: #000;
   font-size: 0.75rem;
 }
 
@@ -971,6 +971,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-20:focus::-ms-input-
   overflow: hidden;
   padding: 0;
   line-height: 11px;
+  max-width: 0;
   -webkit-transition: width 150ms cubic-bezier(0.0, 0, 0.2, 1) 0ms;
   transition: width 150ms cubic-bezier(0.0, 0, 0.2, 1) 0ms;
 }

@@ -70,7 +70,8 @@ exports[`ConfigImportDialog Component > renders correctly 1`] = `
   border-radius: 4px;
   box-shadow: var(--Paper-shadow);
   background-image: var(--Paper-overlay);
-  margin: 32px;
+  --_dialogMargin: 32px;
+  margin: var(--_dialogMargin);
   position: relative;
   overflow-y: auto;
   outline: 0;
@@ -81,7 +82,7 @@ exports[`ConfigImportDialog Component > renders correctly 1`] = `
   -webkit-flex-direction: column;
   -ms-flex-direction: column;
   flex-direction: column;
-  max-height: calc(100% - 64px);
+  max-height: calc(100% - 2*var(--_dialogMargin));
   max-width: 600px;
 }
 

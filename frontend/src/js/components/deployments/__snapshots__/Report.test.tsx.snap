@@ -198,7 +198,7 @@ Devices that are in the middle of the deployment at the time of abort will finis
                     test deployment
                   </a>
                   <div
-                    class="MuiChip-root MuiChip-filled MuiChip-sizeSmall MuiChip-colorDefault margin-left-small css-fcxqx9-MuiChip-root"
+                    class="MuiChip-root MuiChip-filled MuiChip-sizeSmall MuiChip-colorDefault margin-left-small css-jjnjn1-MuiChip-root"
                   >
                     <span
                       class="MuiChip-label css-eccknh-MuiChip-label"
@@ -648,7 +648,7 @@ Devices that are in the middle of the deployment at the time of abort will finis
                     aria-expanded="false"
                     aria-haspopup="listbox"
                     aria-labelledby="_r_X_"
-                    class="MuiSelect-select MuiTablePagination-select MuiSelect-standard MuiInputBase-input css-gxx9cp-MuiNativeSelect-root-MuiSelect-select-MuiInputBase-input"
+                    class="MuiSelect-select MuiTablePagination-select MuiSelect-standard MuiInputBase-input css-otae1b-MuiNativeSelect-root-MuiSelect-select-MuiInputBase-input"
                     id="_r_X_"
                     role="combobox"
                     tabindex="0"
@@ -666,7 +666,7 @@ Devices that are in the middle of the deployment at the time of abort will finis
                   />
                   <svg
                     aria-hidden="true"
-                    class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium MuiSelect-icon MuiTablePagination-selectIcon css-ug7h84-MuiSvgIcon-root-MuiNativeSelect-root-MuiSelect-icon"
+                    class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium MuiSelect-icon MuiTablePagination-selectIcon css-1mwl6a5-MuiSvgIcon-root-MuiNativeSelect-root-MuiSelect-icon"
                     data-testid="ArrowDropDownIcon"
                     focusable="false"
                     viewBox="0 0 24 24"
@@ -1113,7 +1113,7 @@ Devices that are in the middle of the deployment at the time of abort will finis
                     Test
                   </a>
                   <div
-                    class="MuiChip-root MuiChip-filled MuiChip-sizeSmall MuiChip-colorDefault margin-left-small css-fcxqx9-MuiChip-root"
+                    class="MuiChip-root MuiChip-filled MuiChip-sizeSmall MuiChip-colorDefault margin-left-small css-jjnjn1-MuiChip-root"
                   >
                     <span
                       class="MuiChip-label css-eccknh-MuiChip-label"
@@ -1543,7 +1543,7 @@ Devices that are in the middle of the deployment at the time of abort will finis
                     aria-expanded="false"
                     aria-haspopup="listbox"
                     aria-labelledby="_r_X_"
-                    class="MuiSelect-select MuiTablePagination-select MuiSelect-standard MuiInputBase-input css-gxx9cp-MuiNativeSelect-root-MuiSelect-select-MuiInputBase-input"
+                    class="MuiSelect-select MuiTablePagination-select MuiSelect-standard MuiInputBase-input css-otae1b-MuiNativeSelect-root-MuiSelect-select-MuiInputBase-input"
                     id="_r_X_"
                     role="combobox"
                     tabindex="0"
@@ -1561,7 +1561,7 @@ Devices that are in the middle of the deployment at the time of abort will finis
                   />
                   <svg
                     aria-hidden="true"
-                    class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium MuiSelect-icon MuiTablePagination-selectIcon css-ug7h84-MuiSvgIcon-root-MuiNativeSelect-root-MuiSelect-icon"
+                    class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium MuiSelect-icon MuiTablePagination-selectIcon css-1mwl6a5-MuiSvgIcon-root-MuiNativeSelect-root-MuiSelect-icon"
                     data-testid="ArrowDropDownIcon"
                     focusable="false"
                     viewBox="0 0 24 24"

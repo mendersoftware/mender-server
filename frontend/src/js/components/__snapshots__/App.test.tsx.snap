@@ -1029,7 +1029,7 @@ exports[`App Component > is embedded in working providers 1`] = `
   margin-right: -6px;
   width: 24px;
   height: 24px;
-  color: #5f5f60;
+  color: #000;
   font-size: 0.75rem;
 }
 
@@ -3179,7 +3179,7 @@ exports[`App Component > renders correctly 1`] = `
   margin-right: -6px;
   width: 24px;
   height: 24px;
-  color: #5f5f60;
+  color: #000;
   font-size: 0.75rem;
 }
 
