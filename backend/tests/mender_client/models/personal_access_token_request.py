@@ -18,8 +18,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,9 +28,16 @@ class PersonalAccessTokenRequest(BaseModel):
     """
     Personal Access Token Request.
     """ # noqa: E501
-    name: StrictStr = Field(description="Name of a token.")
+    name: Annotated[str, Field(min_length=0, strict=True, max_length=256)] = Field(description="Name of a token.")
     expires_in: Optional[StrictInt] = Field(default=None, description="Expiration time in seconds (maximum one year - 31536000s). If you omit it or set it to zero, the Personal Access Token will never expire. ")
     __properties: ClassVar[List[str]] = ["name", "expires_in"]
+
+    @field_validator('name')
+    def name_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^[^\x00-\x1F\x7F-\x9F]*$", value):
+            raise ValueError(r"must validate the regular expression /^[^\x00-\x1F\x7F-\x9F]*$/")
+        return value
 
     model_config = ConfigDict(
         populate_by_name=True,

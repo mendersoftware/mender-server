@@ -18,8 +18,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Any, ClassVar, Dict, List
+from typing_extensions import Annotated
 from mender_client.models.features import Features
 from typing import Optional, Set
 from typing_extensions import Self
@@ -28,10 +29,24 @@ class Plan(BaseModel):
     """
     Plan descriptor.
     """ # noqa: E501
-    name: StrictStr = Field(description="Unique name of the plan. ")
-    display_name: StrictStr = Field(description="Short information about the plan. ")
+    name: Annotated[str, Field(min_length=0, strict=True, max_length=256)] = Field(description="Unique name of the plan. ")
+    display_name: Annotated[str, Field(min_length=0, strict=True, max_length=256)] = Field(description="Short information about the plan. ")
     features: Features
     __properties: ClassVar[List[str]] = ["name", "display_name", "features"]
+
+    @field_validator('name')
+    def name_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^[^\x00-\x1F\x7F-\x9F]*$", value):
+            raise ValueError(r"must validate the regular expression /^[^\x00-\x1F\x7F-\x9F]*$/")
+        return value
+
+    @field_validator('display_name')
+    def display_name_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^[^\x00-\x1F\x7F-\x9F]*$", value):
+            raise ValueError(r"must validate the regular expression /^[^\x00-\x1F\x7F-\x9F]*$/")
+        return value
 
     model_config = ConfigDict(
         populate_by_name=True,

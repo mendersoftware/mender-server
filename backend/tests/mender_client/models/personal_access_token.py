@@ -19,8 +19,9 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -29,11 +30,18 @@ class PersonalAccessToken(BaseModel):
     Personal Access Token Object.
     """ # noqa: E501
     id: StrictStr = Field(description="Token identifier.")
-    name: StrictStr = Field(description="Name of a token.")
+    name: Annotated[str, Field(min_length=0, strict=True, max_length=256)] = Field(description="Name of a token.")
     last_used: Optional[datetime] = Field(default=None, description="Date of last usage of a token. The accuracy is 5 minutes. ")
     expiration_date: datetime = Field(description="Expiration date.")
     created_ts: datetime = Field(description="Server-side timestamp of the token creation. ")
     __properties: ClassVar[List[str]] = ["id", "name", "last_used", "expiration_date", "created_ts"]
+
+    @field_validator('name')
+    def name_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^[^\x00-\x1F\x7F-\x9F]*$", value):
+            raise ValueError(r"must validate the regular expression /^[^\x00-\x1F\x7F-\x9F]*$/")
+        return value
 
     model_config = ConfigDict(
         populate_by_name=True,

@@ -341,7 +341,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
     @validate_call
     def delete_user_internal(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(min_length=24, strict=True, max_length=24, description="Tenant ID.")],
         user_id: Annotated[StrictStr, Field(description="User ID.")],
         _request_timeout: Union[
             None,
@@ -414,7 +414,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
     @validate_call
     def delete_user_internal_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(min_length=24, strict=True, max_length=24, description="Tenant ID.")],
         user_id: Annotated[StrictStr, Field(description="User ID.")],
         _request_timeout: Union[
             None,
@@ -487,7 +487,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
     @validate_call
     def delete_user_internal_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(min_length=24, strict=True, max_length=24, description="Tenant ID.")],
         user_id: Annotated[StrictStr, Field(description="User ID.")],
         _request_timeout: Union[
             None,
@@ -622,7 +622,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
     @validate_call
     def list_users_internal(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(min_length=24, strict=True, max_length=24, description="Tenant ID.")],
         id: Annotated[Optional[StrictStr], Field(description="Limit result by user ID, can be repeated to include multiple users in the query. ")] = None,
         email: Annotated[Optional[StrictStr], Field(description="Limit result by user email, can be repeated to include multiple users in the query. ")] = None,
         created_after: Annotated[Optional[StrictInt], Field(description="Filter users created after timestamp (UNIX timestamp). ")] = None,
@@ -714,7 +714,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
     @validate_call
     def list_users_internal_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(min_length=24, strict=True, max_length=24, description="Tenant ID.")],
         id: Annotated[Optional[StrictStr], Field(description="Limit result by user ID, can be repeated to include multiple users in the query. ")] = None,
         email: Annotated[Optional[StrictStr], Field(description="Limit result by user email, can be repeated to include multiple users in the query. ")] = None,
         created_after: Annotated[Optional[StrictInt], Field(description="Filter users created after timestamp (UNIX timestamp). ")] = None,
@@ -806,7 +806,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
     @validate_call
     def list_users_internal_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(min_length=24, strict=True, max_length=24, description="Tenant ID.")],
         id: Annotated[Optional[StrictStr], Field(description="Limit result by user ID, can be repeated to include multiple users in the query. ")] = None,
         email: Annotated[Optional[StrictStr], Field(description="Limit result by user email, can be repeated to include multiple users in the query. ")] = None,
         created_after: Annotated[Optional[StrictInt], Field(description="Filter users created after timestamp (UNIX timestamp). ")] = None,
@@ -987,7 +987,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
     @validate_call
     def revoke_user_tokens(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(min_length=24, strict=True, max_length=24, description="Tenant ID.")],
         user_id: Annotated[Optional[StrictStr], Field(description="User ID.")] = None,
         _request_timeout: Union[
             None,
@@ -1061,7 +1061,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
     @validate_call
     def revoke_user_tokens_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(min_length=24, strict=True, max_length=24, description="Tenant ID.")],
         user_id: Annotated[Optional[StrictStr], Field(description="User ID.")] = None,
         _request_timeout: Union[
             None,
@@ -1135,7 +1135,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
     @validate_call
     def revoke_user_tokens_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(min_length=24, strict=True, max_length=24, description="Tenant ID.")],
         user_id: Annotated[Optional[StrictStr], Field(description="User ID.")] = None,
         _request_timeout: Union[
             None,

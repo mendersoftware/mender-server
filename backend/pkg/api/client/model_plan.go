@@ -22,9 +22,9 @@ var _ MappedNullable = &Plan{}
 // Plan Plan descriptor.
 type Plan struct {
 	// Unique name of the plan. 
-	Name string `json:"name"`
+	Name string `json:"name" validate:"regexp=^[^\\\\x00-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	// Short information about the plan. 
-	DisplayName string `json:"display_name"`
+	DisplayName string `json:"display_name" validate:"regexp=^[^\\\\x00-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	Features Features `json:"features"`
 	AdditionalProperties map[string]interface{}
 }
