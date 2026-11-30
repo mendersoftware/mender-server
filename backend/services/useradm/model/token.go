@@ -20,6 +20,8 @@ import (
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 
+	"github.com/mendersoftware/mender-server/pkg/rules"
+
 	"github.com/mendersoftware/mender-server/pkg/mongo/v2/oid"
 
 	"github.com/mendersoftware/mender-server/services/useradm/jwt"
@@ -37,7 +39,7 @@ func (tr TokenRequest) Validate(maxExpiration int) error {
 		maxExpiration = defaultTokenMaxExpiration
 	}
 	return validation.ValidateStruct(&tr,
-		validation.Field(&tr.Name, validation.Required, lessThan4096),
+		validation.Field(&tr.Name, validation.Required, validation.By(rules.Name)),
 		validation.Field(&tr.ExpiresIn, validation.Min(0), validation.Max(maxExpiration)))
 }
 

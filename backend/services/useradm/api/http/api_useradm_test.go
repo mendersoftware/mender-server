@@ -1368,7 +1368,7 @@ func TestUserAdmApiDeleteTenantUser(t *testing.T) {
 			),
 		},
 		"ok with tenant ID": {
-			tenantID: "tenant",
+			tenantID: "6afb62f48cfaf505efbbe6b7",
 			uaError:  nil,
 
 			checker: mt.NewJSONResponse(

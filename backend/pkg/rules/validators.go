@@ -5,6 +5,7 @@ import (
 	"reflect"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
+
 	"github.com/go-ozzo/ozzo-validation/v4/is"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
@@ -47,7 +48,8 @@ func Identifier(value interface{}) error {
 }
 
 func Name(value interface{}) error {
-	if !HasUnderlyingType(value, reflect.String) {
+	if !HasUnderlyingType(value, reflect.String) &&
+		!HasUnderlyingType(value, reflect.Pointer) {
 		return fmt.Errorf("invalid type %T for name", value)
 	}
 
