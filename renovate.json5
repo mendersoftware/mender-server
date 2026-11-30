@@ -155,7 +155,9 @@
     // Go: one fix PR for backend modules and one chore PR for other modules.
     {
       "matchManagers": ["gomod"],
+      "matchFileNames": ["backend/tests/runner/go.mod"],
       "groupName": "Go modules (development)",
+      "semanticCommitType": "chore",
       "groupSlug": "golang-dependencies-dev",
       "postUpdateOptions": ["gomodTidyAll"]
     },
