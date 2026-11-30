@@ -114,6 +114,8 @@ test.describe('Manifests', () => {
     await page.getByRole('menuitem', { name: 'Delete Manifest' }).click();
     await expect(page.getByText(/are you sure you want to remove/i)).toBeVisible();
     await page.getByRole('button', { name: 'Remove', exact: true }).click();
+    await expect(page.getByRole('dialog')).not.toBeVisible();
+    await expect(page.getByText(/manifest deleted successfully/i)).toBeVisible();
     await expect(page.getByRole('cell', { name: 'e2e-tag' })).not.toBeVisible();
   });
   test('allows .yaml manifest upload with tags and description', async ({ page }) => {
