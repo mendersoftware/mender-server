@@ -22,7 +22,7 @@ import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { vi } from 'vitest';
 
-import { CancelSubscription, CancelSubscriptionAlert, DeviceLimitExpansionNotification, PlanDescriptor } from './Billing';
+import { CancelSubscription, CancelSubscriptionAlert, PlanDescriptor } from './Billing';
 import MyOrganization from './Organization';
 
 describe('MyOrganization Component', () => {
@@ -140,7 +140,7 @@ describe('MyOrganization Component', () => {
 });
 
 describe('smaller components', () => {
-  [PlanDescriptor, DeviceLimitExpansionNotification, CancelSubscriptionAlert, CancelSubscription].forEach(Component => {
+  [PlanDescriptor, CancelSubscriptionAlert, CancelSubscription].forEach(Component => {
     it(`renders ${Component.displayName || Component.name} correctly`, () => {
       const { baseElement } = render(
         <Component
