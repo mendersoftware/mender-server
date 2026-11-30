@@ -693,8 +693,9 @@ components:
       type: object
       properties:
         name:
-          type: string
           description: Name of a token.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Name'
         expires_in:
           type: integer
           description: |
@@ -716,8 +717,9 @@ components:
           type: string
           description: Token identifier.
         name:
-          type: string
           description: Name of a token.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Name'
         last_used:
           type: string
           description: |
@@ -750,13 +752,15 @@ components:
       type: object
       properties:
         name:
-          type: string
           description: |
             Unique name of the plan.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Name'
         display_name:
-          type: string
           description: |
             Short information about the plan.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Name'
         features:
           $ref: '#/components/schemas/Features'
       description: Plan descriptor.
