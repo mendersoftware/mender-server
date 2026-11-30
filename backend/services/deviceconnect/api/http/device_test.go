@@ -53,16 +53,14 @@ func setupMockListener(t *testing.T, connCh chan stream.Conn) *stream_mocks.List
 		Return(nil).
 		Maybe()
 
-	go func() {
-		listener.On("Accept", contextMatcher).
-			Return(func(context.Context) (stream.Conn, error) {
-				conn, open := <-connCh
-				if !open {
-					return nil, stream.ErrClosed
-				}
-				return conn, nil
-			})
-	}()
+	listener.On("Accept", contextMatcher).
+		Return(func(context.Context) (stream.Conn, error) {
+			conn, open := <-connCh
+			if !open {
+				return nil, stream.ErrClosed
+			}
+			return conn, nil
+		})
 	return listener
 }
 
@@ -280,6 +278,18 @@ func TestDeviceConnect(t *testing.T) {
 			t.Fatal("Timeout waiting for connection cleanup")
 		}
 	})
+
+	streamClosed := make(chan struct{})
+	streamConn.On("Close", contextMatcher).
+		Run(func(mock.Arguments) { close(streamClosed) }).
+		Return(nil).
+		Once()
+	close(streamRecv)
+	select {
+	case <-streamClosed:
+	case <-time.After(time.Second):
+		t.Fatal("timeout waiting for stream session to terminate")
+	}
 }
 
 func TestDeviceConnectDeadPeerReaped(t *testing.T) {
