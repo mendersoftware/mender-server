@@ -1,4 +1,4 @@
-boto3==1.44.9
+boto3==1.44.13
 certifi >= 2026.10.19
 chardet >= 6.0.0.post1
 cryptography==50.0.2
@@ -9,15 +9,15 @@ jsonschema<5.0
 msgpack >= 1.1.2
 opensearch-py >= 3.2.0, < 4.0.0
 pluggy==1.7.0
-pymongo==4.20.1
+pymongo==4.20.2
 pytz
 pytest-ordering==0.6
 pytest==9.2.0
 PyYAML==6.0.4
-redis==8.1.0
+redis==8.2.0
 redo==3.0.1
 requests==2.34.2
-semver==3.1.2
+semver==3.2.0
 stripe==15.6.2
 tornado==6.6.1
 urllib3==2.8.0
