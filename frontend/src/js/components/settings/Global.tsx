@@ -125,7 +125,7 @@ export const GlobalSettings = () => {
   const { canManageReleases, canManageUsers } = userCapabilities;
   const { trial: isTrial = true } = useSelector(getOrganization);
   const { hasDelta: hasDeltaArtifactGeneration } = useSelector(state => state.deployments.config) ?? {};
-  const { hasAiEnabled, hasMultitenancy } = useSelector(getFeatures);
+  const { hasAiEnabled, hasMultitenancy, isHosted } = useSelector(getFeatures);
   const isPreview = useSelector(getIsPreview);
   const canPersistSettings = window.sessionStorage.getItem(settingsKeys.initialized) && timer.current && canManageUsers;
 
@@ -246,7 +246,8 @@ export const GlobalSettings = () => {
               </Button>
             }
             notification={
-              !isEnterprise && (
+              !isEnterprise &&
+              (isHosted ? (
                 <Typography className="margin-top-small" variant="body2">
                   Automatic delta artifacts generation is not enabled in your account. If you want to start using this feature,{' '}
                   <SupportLink variant="ourTeam" />
@@ -259,7 +260,11 @@ export const GlobalSettings = () => {
                   )}
                   .
                 </Typography>
-              )
+              ) : (
+                <Typography className="margin-top-small" variant="body2">
+                  Automatic delta artifacts generation is not enabled. If you want to start using this feature, <SupportLink variant="salesTeam" />.
+                </Typography>
+              ))
             }
           />
         )}

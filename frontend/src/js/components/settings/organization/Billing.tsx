@@ -16,14 +16,13 @@ import { useSelector } from 'react-redux';
 import { Link as RouterLink } from 'react-router';
 
 // material ui
-import { Error as ErrorIcon, OpenInNew } from '@mui/icons-material';
+import { OpenInNew } from '@mui/icons-material';
 import { Alert, Button, Typography, alpha } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
 import { Link } from '@northern.tech/common-ui/Link';
 import { SettingsItem } from '@northern.tech/common-ui/SettingsItem';
 import { SettingsSection } from '@northern.tech/common-ui/SettingsSection';
-import { SupportLink } from '@northern.tech/common-ui/SupportLink';
 import { ADDONS, PLANS } from '@northern.tech/store/constants';
 import { getBillingProfile, getCard, getDeviceLimits, getIsEnterprise, getOrganization, getUserRoles } from '@northern.tech/store/selectors';
 import { useAppDispatch } from '@northern.tech/store/store';
@@ -117,17 +116,6 @@ export const PlanDescriptor = ({
     </>
   );
 };
-
-export const DeviceLimitExpansionNotification = ({ isTrial }: { isTrial: boolean }) => (
-  <div className="flexbox centered">
-    <ErrorIcon className="muted margin-right-small" fontSize="small" />
-    <div className="muted" style={{ marginRight: 4 }}>
-      To increase your device limit,{' '}
-    </div>
-    {isTrial ? <Link to="/subscription">upgrade to a paid plan</Link> : <SupportLink variant="salesTeam" />}
-    <div className="muted">.</div>
-  </div>
-);
 
 export const CancelSubscriptionAlert = () => (
   <Alert className="margin-top-large" severity="error">
