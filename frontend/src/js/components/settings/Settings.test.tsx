@@ -33,7 +33,7 @@ describe('Settings Component', () => {
           ...defaultState.app,
           features: {
             ...defaultState.app.features,
-            isHosted: false,
+            isHosted: true,
             hasMultitenancy: true
           }
         },

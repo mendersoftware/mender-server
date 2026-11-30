@@ -79,7 +79,7 @@ const sectionMap = {
     component: SubscriptionPage,
     icon: <PaymentIcon />,
     text: ({ organization: { trial } }) => (trial ? 'Upgrade to a plan' : 'Upgrades and add-ons'),
-    canAccess: ({ hasMultitenancy, organization: { service_provider } }) => !service_provider && hasMultitenancy
+    canAccess: ({ isHosted, organization: { service_provider } }) => !service_provider && isHosted
   }
 };
 
