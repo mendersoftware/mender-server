@@ -70,7 +70,7 @@ func TestManagementDownloadFile(t *testing.T) {
 	}{
 		{
 			Name:     "ok, successful download, single chunk",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -89,7 +89,7 @@ func TestManagementDownloadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				conn.On("Close", contextMatcher).
@@ -229,7 +229,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ok, successful download, two chunks",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -248,7 +248,7 @@ func TestManagementDownloadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				conn.On("Close", contextMatcher).
@@ -404,7 +404,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ok, successful download, two chunks (v2)",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -423,7 +423,7 @@ func TestManagementDownloadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				conn.On("Close", contextMatcher).
@@ -568,7 +568,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, error mid transfer (v2)",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -588,7 +588,7 @@ func TestManagementDownloadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				conn.On("Close", contextMatcher).
@@ -714,7 +714,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, file not found",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -733,7 +733,7 @@ func TestManagementDownloadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				conn.On("Close", contextMatcher).
@@ -815,7 +815,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, file not found (v2)",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -834,7 +834,7 @@ func TestManagementDownloadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				conn.On("Close", contextMatcher).
@@ -916,7 +916,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, not a regular file",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -935,7 +935,7 @@ func TestManagementDownloadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				conn.On("Close", contextMatcher).
@@ -1020,7 +1020,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, error between chunks",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1039,7 +1039,7 @@ func TestManagementDownloadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				conn.On("Close", contextMatcher).
@@ -1181,7 +1181,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, request timeout",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1200,7 +1200,7 @@ func TestManagementDownloadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				conn.On("Close", contextMatcher).
@@ -1235,7 +1235,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, request timeout between chunks",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1254,7 +1254,7 @@ func TestManagementDownloadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				conn.On("Close", contextMatcher).
@@ -1361,7 +1361,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, wrong offset in chunks",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1380,7 +1380,7 @@ func TestManagementDownloadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				conn.On("Close", contextMatcher).
@@ -1492,7 +1492,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "error, device does not support filetransfer",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1511,7 +1511,7 @@ func TestManagementDownloadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				conn.On("Close", contextMatcher).
@@ -1551,7 +1551,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, bad request, relative path",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1563,7 +1563,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, malformed request",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1575,7 +1575,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, missing request body",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1586,7 +1586,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, missing auth",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 
 			HTTPStatus: http.StatusUnauthorized,
 		},
@@ -1598,13 +1598,13 @@ func TestManagementDownloadFile(t *testing.T) {
 				IsDevice: true,
 			},
 
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 
 			HTTPStatus: http.StatusUnauthorized,
 		},
 		{
 			Name:     "ko, not connected",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1621,7 +1621,7 @@ func TestManagementDownloadFile(t *testing.T) {
 					tenantID, _, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(nil, stream.ErrConnectionRefused).
 					Once()
 			},
@@ -1630,7 +1630,7 @@ func TestManagementDownloadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, other error",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1710,7 +1710,7 @@ func TestManagementUploadFile(t *testing.T) {
 	}{
 		{
 			Name:     "ok, upload",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1736,7 +1736,7 @@ func TestManagementUploadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 
@@ -1828,7 +1828,7 @@ func TestManagementUploadFile(t *testing.T) {
 		},
 		{
 			Name:     "ok, upload v2",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1840,7 +1840,7 @@ func TestManagementUploadFile(t *testing.T) {
 				fieldUploadGID:  {"0"},
 				fieldUploadMode: {"0644"},
 			},
-			File: []byte("1234567890"),
+			File: []byte("123456789012345678901234"),
 
 			DeviceFunc: func(t *testing.T, client *nats_mocks.Client) {
 				conn := stream_mocks.NewConn(t)
@@ -1854,7 +1854,7 @@ func TestManagementUploadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				recvCalled := make(chan struct{})
@@ -1947,7 +1947,7 @@ func TestManagementUploadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, missing ack from device after chunk",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1959,7 +1959,7 @@ func TestManagementUploadFile(t *testing.T) {
 				fieldUploadGID:  {"0"},
 				fieldUploadMode: {"0644"},
 			},
-			File: []byte("1234567890"),
+			File: []byte("123456789012345678901234"),
 
 			DeviceFunc: func(t *testing.T, client *nats_mocks.Client) {
 				ackOffset := make(chan int64, 1)
@@ -1973,7 +1973,7 @@ func TestManagementUploadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 
@@ -2064,7 +2064,7 @@ func TestManagementUploadFile(t *testing.T) {
 		},
 		{
 			Name:     "error, filetransfer disabled",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -2076,7 +2076,7 @@ func TestManagementUploadFile(t *testing.T) {
 				fieldUploadGID:  {"0"},
 				fieldUploadMode: {"0644"},
 			},
-			File: []byte("1234567890"),
+			File: []byte("123456789012345678901234"),
 
 			DeviceFunc: func(t *testing.T, client *nats_mocks.Client) {
 				conn := stream_mocks.NewConn(t)
@@ -2089,7 +2089,7 @@ func TestManagementUploadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 
@@ -2145,7 +2145,7 @@ func TestManagementUploadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, error from device",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -2157,7 +2157,7 @@ func TestManagementUploadFile(t *testing.T) {
 				fieldUploadGID:  {"0"},
 				fieldUploadMode: {"0644"},
 			},
-			File: []byte("1234567890"),
+			File: []byte("123456789012345678901234"),
 
 			DeviceFunc: func(t *testing.T, client *nats_mocks.Client) {
 				conn := stream_mocks.NewConn(t)
@@ -2170,7 +2170,7 @@ func TestManagementUploadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 
@@ -2251,7 +2251,7 @@ func TestManagementUploadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, error from device v2",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -2263,7 +2263,7 @@ func TestManagementUploadFile(t *testing.T) {
 				fieldUploadGID:  {"0"},
 				fieldUploadMode: {"0644"},
 			},
-			File: []byte("1234567890"),
+			File: []byte("123456789012345678901234"),
 
 			DeviceFunc: func(t *testing.T, client *nats_mocks.Client) {
 				conn := stream_mocks.NewConn(t)
@@ -2276,7 +2276,7 @@ func TestManagementUploadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				conn.On("Close", contextMatcher).
@@ -2364,7 +2364,7 @@ func TestManagementUploadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, error from device v2 with status code",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -2376,7 +2376,7 @@ func TestManagementUploadFile(t *testing.T) {
 				fieldUploadGID:  {"0"},
 				fieldUploadMode: {"0644"},
 			},
-			File: []byte("1234567890"),
+			File: []byte("123456789012345678901234"),
 
 			DeviceFunc: func(t *testing.T, client *nats_mocks.Client) {
 				conn := stream_mocks.NewConn(t)
@@ -2389,7 +2389,7 @@ func TestManagementUploadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 				conn.On("Close", contextMatcher).
@@ -2476,7 +2476,7 @@ func TestManagementUploadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, error from device after the first chunk",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -2488,7 +2488,7 @@ func TestManagementUploadFile(t *testing.T) {
 				fieldUploadGID:  {"0"},
 				fieldUploadMode: {"0644"},
 			},
-			File: []byte("1234567890"),
+			File: []byte("123456789012345678901234"),
 
 			DeviceFunc: func(t *testing.T, client *nats_mocks.Client) {
 				conn := stream_mocks.NewConn(t)
@@ -2501,7 +2501,7 @@ func TestManagementUploadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 
@@ -2609,7 +2609,7 @@ func TestManagementUploadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, timeout",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -2621,7 +2621,7 @@ func TestManagementUploadFile(t *testing.T) {
 				fieldUploadGID:  {"0"},
 				fieldUploadMode: {"0644"},
 			},
-			File: []byte("1234567890"),
+			File: []byte("123456789012345678901234"),
 
 			DeviceFunc: func(t *testing.T, client *nats_mocks.Client) {
 				client.On("Connect", contextMatcher, mock.MatchedBy(func(srcAddr string) bool {
@@ -2632,7 +2632,7 @@ func TestManagementUploadFile(t *testing.T) {
 					tenantID, _, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(func(ctx context.Context, _, _ string) (stream.Conn, error) {
 						select {
 						case <-ctx.Done():
@@ -2650,7 +2650,7 @@ func TestManagementUploadFile(t *testing.T) {
 		},
 		{
 			Name:     "error, timeout in handshake",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -2662,7 +2662,7 @@ func TestManagementUploadFile(t *testing.T) {
 				fieldUploadGID:  {"0"},
 				fieldUploadMode: {"0644"},
 			},
-			File: []byte("1234567890"),
+			File: []byte("123456789012345678901234"),
 
 			DeviceFunc: func(t *testing.T, client *nats_mocks.Client) {
 				conn := stream_mocks.NewConn(t)
@@ -2675,7 +2675,7 @@ func TestManagementUploadFile(t *testing.T) {
 					tenantID, sessionID, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(conn, nil).
 					Once()
 
@@ -2712,7 +2712,7 @@ func TestManagementUploadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, bad request, missing file",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -2729,7 +2729,7 @@ func TestManagementUploadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, bad request, relative path",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -2741,13 +2741,13 @@ func TestManagementUploadFile(t *testing.T) {
 				fieldUploadGID:  {"0"},
 				fieldUploadMode: {"0644"},
 			},
-			File: []byte("1234567890"),
+			File: []byte("123456789012345678901234"),
 
 			HTTPStatus: http.StatusBadRequest,
 		},
 		{
 			Name:     "ko, malformed request",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -2758,7 +2758,7 @@ func TestManagementUploadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, missing request body",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -2769,7 +2769,7 @@ func TestManagementUploadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, missing auth",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 
 			HTTPStatus: http.StatusUnauthorized,
 		},
@@ -2781,13 +2781,13 @@ func TestManagementUploadFile(t *testing.T) {
 				IsDevice: true,
 			},
 
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 
 			HTTPStatus: http.StatusUnauthorized,
 		},
 		{
 			Name:     "ko, not connected",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -2799,7 +2799,7 @@ func TestManagementUploadFile(t *testing.T) {
 				fieldUploadGID:  {"0"},
 				fieldUploadMode: {"0644"},
 			},
-			File: []byte("1234567890"),
+			File: []byte("123456789012345678901234"),
 
 			DeviceFunc: func(t *testing.T, client *nats_mocks.Client) {
 				client.On("Connect", contextMatcher, mock.MatchedBy(func(srcAddr string) bool {
@@ -2810,7 +2810,7 @@ func TestManagementUploadFile(t *testing.T) {
 					tenantID, _, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(nil, stream.ErrConnectionRefused).
 					Once()
 			},
@@ -2818,7 +2818,7 @@ func TestManagementUploadFile(t *testing.T) {
 		},
 		{
 			Name:     "ko, other error",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -2830,7 +2830,7 @@ func TestManagementUploadFile(t *testing.T) {
 				fieldUploadGID:  {"0"},
 				fieldUploadMode: {"0644"},
 			},
-			File: []byte("1234567890"),
+			File: []byte("123456789012345678901234"),
 
 			DeviceFunc: func(t *testing.T, client *nats_mocks.Client) {
 				client.On("Connect", contextMatcher, mock.MatchedBy(func(srcAddr string) bool {
@@ -2841,7 +2841,7 @@ func TestManagementUploadFile(t *testing.T) {
 					tenantID, _, ok = strings.Cut(srcAddr, ":")
 					return assert.Truef(t, ok, "unexpected srcAddr format: %s", srcAddr) &&
 						assert.Equal(t, "000000000000000000000000", tenantID)
-				}), "000000000000000000000000:1234567890").
+				}), "000000000000000000000000:123456789012345678901234").
 					Return(nil, fmt.Errorf("generic error")).
 					Once()
 			},

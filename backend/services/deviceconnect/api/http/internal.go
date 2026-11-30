@@ -20,12 +20,14 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/google/uuid"
 	"github.com/pkg/errors"
 	"github.com/vmihailenco/msgpack/v5"
 
 	"github.com/mendersoftware/mender-server/pkg/identity"
 	"github.com/mendersoftware/mender-server/pkg/rest.utils"
+	"github.com/mendersoftware/mender-server/pkg/rules"
 	"github.com/mendersoftware/mender-server/pkg/stream"
 	"github.com/mendersoftware/mender-server/pkg/ws"
 	"github.com/mendersoftware/mender-server/pkg/ws/menderclient"
@@ -57,9 +59,25 @@ func (h InternalController) sendMenderCommand(c *gin.Context, msgType string) {
 	ctx := c.Request.Context()
 
 	tenantID := c.Param("tenantId")
+	err := validation.Validate(tenantID, rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			fmt.Errorf("invalid path param tenantId: %w", err),
+		)
+		return
+	}
 	deviceID := c.Param("deviceId")
+	err = validation.Validate(deviceID, validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			fmt.Errorf("invalid path param deviceId: %w", err),
+		)
+		return
+	}
 
-	err := sendMenderCommand(ctx, h.nats, tenantID, deviceID, msgType)
+	err = sendMenderCommand(ctx, h.nats, tenantID, deviceID, msgType)
 	if err != nil {
 		if errors.Is(err, stream.ErrConnectionRefused) {
 			rest.RenderError(c, http.StatusNotFound, app.ErrDeviceNotConnected)
@@ -103,8 +121,16 @@ func sendMenderCommand(ctx context.Context, nc nats.Client, tenantID, deviceID, 
 func (h InternalController) DeleteTenant(c *gin.Context) {
 	ctx := c.Request.Context()
 	tenantID := c.Param("tenantId")
+	err := validation.Validate(tenantID, rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			fmt.Errorf("invalid path param tenantId: %w", err),
+		)
+		return
+	}
 
-	err := h.app.DeleteTenant(ctx, tenantID)
+	err = h.app.DeleteTenant(ctx, tenantID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"error": err.Error(),
