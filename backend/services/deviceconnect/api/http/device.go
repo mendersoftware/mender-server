@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/gorilla/websocket"
 	"github.com/pkg/errors"
 	"github.com/vmihailenco/msgpack/v5"
@@ -33,6 +34,7 @@ import (
 	"github.com/mendersoftware/mender-server/pkg/identity"
 	"github.com/mendersoftware/mender-server/pkg/log"
 	"github.com/mendersoftware/mender-server/pkg/rest.utils"
+	"github.com/mendersoftware/mender-server/pkg/rules"
 	"github.com/mendersoftware/mender-server/pkg/stream"
 	"github.com/mendersoftware/mender-server/pkg/ws"
 
@@ -74,7 +76,11 @@ func NewDeviceController(
 
 // Provision responds to POST /tenants/:tenantId/devices
 func (h DeviceController) Provision(c *gin.Context) {
-	tenantID := c.Param("tenantId")
+	tenantID, err := rest.PathParam(c, "tenantId", rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	rawData, err := c.GetRawData()
 	if err != nil {
@@ -110,8 +116,16 @@ func (h DeviceController) Provision(c *gin.Context) {
 
 // Delete responds to DELETE /tenants/:tenantId/devices/:deviceId
 func (h DeviceController) Delete(c *gin.Context) {
-	tenantID := c.Param("tenantId")
-	deviceID := c.Param("deviceId")
+	tenantID, err := rest.PathParam(c, "tenantId", rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+	deviceID, err := rest.PathParam(c, "deviceId", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	ctx := c.Request.Context()
 	if err := h.app.DeleteDevice(ctx, tenantID, deviceID); err != nil {

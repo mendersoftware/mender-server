@@ -526,34 +526,34 @@ func TestProvisionDevice(t *testing.T) {
 	}{
 		{
 			Name:       "ok",
-			TenantID:   "1234",
-			DeviceID:   "1234",
-			Device:     `{"device_id": "1234"}`,
+			TenantID:   "123456789012345678901234",
+			DeviceID:   "123456789012345678901234",
+			Device:     `{"device_id": "123456789012345678901234"}`,
 			HTTPStatus: http.StatusCreated,
 		},
 		{
 			Name:       "ko, empty payload",
-			TenantID:   "1234",
+			TenantID:   "123456789012345678901234",
 			Device:     ``,
 			HTTPStatus: http.StatusBadRequest,
 		},
 		{
 			Name:       "ko, bad payload",
-			TenantID:   "1234",
+			TenantID:   "123456789012345678901234",
 			Device:     `...`,
 			HTTPStatus: http.StatusBadRequest,
 		},
 		{
 			Name:       "ko, empty device ID",
-			TenantID:   "1234",
+			TenantID:   "123456789012345678901234",
 			Device:     `{"device_id": ""}`,
 			HTTPStatus: http.StatusBadRequest,
 		},
 		{
 			Name:               "ko, error",
-			TenantID:           "1234",
-			DeviceID:           "1234",
-			Device:             `{"device_id": "1234"}`,
+			TenantID:           "123456789012345678901234",
+			DeviceID:           "123456789012345678901234",
+			Device:             `{"device_id": "123456789012345678901234"}`,
 			ProvisionDeviceErr: errors.New("error"),
 			HTTPStatus:         http.StatusInternalServerError,
 		},
@@ -596,23 +596,45 @@ func TestDeleteDevice(t *testing.T) {
 		DeviceID           string
 		ProvisionDeviceErr error
 		HTTPStatus         int
+
+		failEarly bool
 	}{
 		{
 			Name:       "ok",
-			TenantID:   "1234",
-			DeviceID:   "abcd",
+			TenantID:   "123456789012345678901234",
+			DeviceID:   "53da8a03-f3a4-469b-b88a-19b33db49ade",
 			HTTPStatus: http.StatusAccepted,
 		},
 		{
 			Name:               "ko, empty device id",
-			TenantID:           "1234",
+			TenantID:           "123456789012345678901234",
 			ProvisionDeviceErr: errors.New("error"),
 			HTTPStatus:         http.StatusNotFound,
+
+			failEarly: true,
+		},
+		{
+			Name:               "ko, invalid device id",
+			TenantID:           "123456789012345678901234",
+			DeviceID:           "foobar",
+			ProvisionDeviceErr: errors.New("error"),
+			HTTPStatus:         http.StatusBadRequest,
+
+			failEarly: true,
+		},
+		{
+			Name:               "ko, invalid tenant id",
+			TenantID:           "foobar",
+			DeviceID:           "85aedcb8-aea4-4987-a680-8ee1c4489a48",
+			ProvisionDeviceErr: errors.New("error"),
+			HTTPStatus:         http.StatusBadRequest,
+
+			failEarly: true,
 		},
 		{
 			Name:               "ko, error",
-			TenantID:           "1234",
-			DeviceID:           "abcd",
+			TenantID:           "123456789012345678901234",
+			DeviceID:           "53da8a03-f3a4-469b-b88a-19b33db49ade",
 			ProvisionDeviceErr: errors.New("error"),
 			HTTPStatus:         http.StatusInternalServerError,
 		},
@@ -621,7 +643,7 @@ func TestDeleteDevice(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.Name, func(t *testing.T) {
 			deviceConnectApp := &app_mocks.App{}
-			if tc.DeviceID != "" {
+			if !tc.failEarly {
 				deviceConnectApp.On("DeleteDevice",
 					mock.MatchedBy(func(_ context.Context) bool {
 						return true
