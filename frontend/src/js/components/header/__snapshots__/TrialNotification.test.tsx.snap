@@ -106,7 +106,7 @@ exports[`TrialNotification Component > renders correctly 1`] = `
   margin-right: -6px;
   width: 24px;
   height: 24px;
-  color: #616161;
+  color: #000;
   font-size: 0.75rem;
 }
 
@@ -399,7 +399,7 @@ exports[`TrialNotification Component > renders correctly with an expiration date
   margin-right: -6px;
   width: 24px;
   height: 24px;
-  color: #616161;
+  color: #000;
   font-size: 0.75rem;
 }
 

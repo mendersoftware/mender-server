@@ -573,7 +573,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-12:focus::-ms-input-
   margin-right: -6px;
   width: 24px;
   height: 24px;
-  color: #616161;
+  color: #000;
   font-size: 0.75rem;
 }
 

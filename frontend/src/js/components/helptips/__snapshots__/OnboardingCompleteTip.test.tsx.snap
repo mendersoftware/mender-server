@@ -35,6 +35,7 @@ exports[`OnboardingCompleteTip Component > renders correctly 1`] = `
   margin: 2px;
   word-wrap: break-word;
   font-weight: 500;
+  --_spacing: 14px;
   background-color: #fff;
   box-shadow: 0px 2px 1px -1px rgba(0,0,0,0.2),0px 1px 1px 0px rgba(0,0,0,0.14),0px 1px 3px 0px rgba(0,0,0,0.12);
   color: rgba(0, 0, 0, 0.87);
@@ -45,24 +46,24 @@ exports[`OnboardingCompleteTip Component > renders correctly 1`] = `
 
 .MuiTooltip-popper[data-popper-placement*="left"] .emotion-2 {
   transform-origin: right center;
-  -webkit-margin-end: 14px;
-  margin-inline-end: 14px;
+  -webkit-margin-end: var(--_spacing);
+  margin-inline-end: var(--_spacing);
 }
 
 .MuiTooltip-popper[data-popper-placement*="right"] .emotion-2 {
   transform-origin: left center;
-  -webkit-margin-start: 14px;
-  margin-inline-start: 14px;
+  -webkit-margin-start: var(--_spacing);
+  margin-inline-start: var(--_spacing);
 }
 
 .MuiTooltip-popper[data-popper-placement*="top"] .emotion-2 {
   transform-origin: center bottom;
-  margin-bottom: 14px;
+  margin-bottom: var(--_spacing);
 }
 
 .MuiTooltip-popper[data-popper-placement*="bottom"] .emotion-2 {
   transform-origin: center top;
-  margin-top: 14px;
+  margin-top: var(--_spacing);
 }
 
 .emotion-2 info {

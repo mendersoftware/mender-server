@@ -64,7 +64,7 @@ exports[`Releases Component > renders correctly 1`] = `
                     data-mui-internal-clone-element="true"
                   >
                     <div
-                      class="MuiButtonBase-root MuiChip-root MuiChip-filled MuiChip-sizeMedium MuiChip-colorDefault MuiChip-clickable margin-left-small css-k8mde6-MuiButtonBase-root-MuiChip-root"
+                      class="MuiButtonBase-root MuiChip-root MuiChip-filled MuiChip-sizeMedium MuiChip-colorDefault MuiChip-clickable margin-left-small css-oho1qj-MuiButtonBase-root-MuiChip-root"
                       role="button"
                       tabindex="0"
                     >
@@ -98,7 +98,7 @@ exports[`Releases Component > renders correctly 1`] = `
                     data-mui-internal-clone-element="true"
                   >
                     <div
-                      class="MuiButtonBase-root MuiChip-root MuiChip-filled MuiChip-sizeMedium MuiChip-colorDefault MuiChip-clickable margin-left-small css-k8mde6-MuiButtonBase-root-MuiChip-root"
+                      class="MuiButtonBase-root MuiChip-root MuiChip-filled MuiChip-sizeMedium MuiChip-colorDefault MuiChip-clickable margin-left-small css-oho1qj-MuiButtonBase-root-MuiChip-root"
                       role="button"
                       tabindex="0"
                     >
@@ -209,7 +209,7 @@ exports[`Releases Component > renders correctly 1`] = `
                 </div>
                 <input
                   aria-invalid="false"
-                  class="MuiInputBase-input MuiOutlinedInput-input css-1q55ijt-MuiInputBase-input-MuiOutlinedInput-input"
+                  class="MuiInputBase-input MuiOutlinedInput-input css-2gf5t-MuiInputBase-input-MuiOutlinedInput-input"
                   id="_r_X_"
                   name="name"
                   placeholder="Starts with"
@@ -221,7 +221,7 @@ exports[`Releases Component > renders correctly 1`] = `
                   class="MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"
                 >
                   <legend
-                    class="css-1nf2c5d-MuiNotchedOutlined-root"
+                    class="css-s5whni-MuiNotchedOutlined-root"
                   >
                     <span
                       aria-hidden="true"
@@ -258,7 +258,7 @@ exports[`Releases Component > renders correctly 1`] = `
                     aria-invalid="false"
                     autocapitalize="none"
                     autocomplete="off"
-                    class="MuiInputBase-input MuiOutlinedInput-input MuiAutocomplete-input MuiAutocomplete-inputFocused css-1dune0f-MuiInputBase-input-MuiOutlinedInput-input"
+                    class="MuiInputBase-input MuiOutlinedInput-input MuiAutocomplete-input MuiAutocomplete-inputFocused css-1kw58c0-MuiInputBase-input-MuiOutlinedInput-input"
                     id="_r_X_"
                     placeholder="Select tags"
                     role="combobox"
@@ -294,7 +294,7 @@ exports[`Releases Component > renders correctly 1`] = `
                     class="MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"
                   >
                     <legend
-                      class="css-1nf2c5d-MuiNotchedOutlined-root"
+                      class="css-s5whni-MuiNotchedOutlined-root"
                     >
                       <span
                         aria-hidden="true"
@@ -332,7 +332,7 @@ exports[`Releases Component > renders correctly 1`] = `
                     aria-invalid="false"
                     autocapitalize="none"
                     autocomplete="off"
-                    class="MuiInputBase-input MuiOutlinedInput-input MuiAutocomplete-input MuiAutocomplete-inputFocused css-16wblaj-MuiInputBase-input-MuiOutlinedInput-input"
+                    class="MuiInputBase-input MuiOutlinedInput-input MuiAutocomplete-input MuiAutocomplete-inputFocused css-1wz0zhe-MuiInputBase-input-MuiOutlinedInput-input"
                     id="_r_X_"
                     placeholder="Any"
                     role="combobox"
@@ -345,7 +345,7 @@ exports[`Releases Component > renders correctly 1`] = `
                     class="MuiOutlinedInput-notchedOutline css-18p5xg2-MuiNotchedOutlined-root-MuiOutlinedInput-notchedOutline"
                   >
                     <legend
-                      class="css-1nf2c5d-MuiNotchedOutlined-root"
+                      class="css-s5whni-MuiNotchedOutlined-root"
                     >
                       <span
                         aria-hidden="true"
@@ -1591,7 +1591,7 @@ exports[`Releases Component > renders correctly 1`] = `
                 aria-expanded="false"
                 aria-haspopup="listbox"
                 aria-labelledby="_r_X_"
-                class="MuiSelect-select MuiTablePagination-select MuiSelect-standard MuiInputBase-input css-gxx9cp-MuiNativeSelect-root-MuiSelect-select-MuiInputBase-input"
+                class="MuiSelect-select MuiTablePagination-select MuiSelect-standard MuiInputBase-input css-otae1b-MuiNativeSelect-root-MuiSelect-select-MuiInputBase-input"
                 id="_r_X_"
                 role="combobox"
                 tabindex="0"
@@ -1609,7 +1609,7 @@ exports[`Releases Component > renders correctly 1`] = `
               />
               <svg
                 aria-hidden="true"
-                class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium MuiSelect-icon MuiTablePagination-selectIcon css-ug7h84-MuiSvgIcon-root-MuiNativeSelect-root-MuiSelect-icon"
+                class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium MuiSelect-icon MuiTablePagination-selectIcon css-1mwl6a5-MuiSvgIcon-root-MuiNativeSelect-root-MuiSelect-icon"
                 data-testid="ArrowDropDownIcon"
                 focusable="false"
                 viewBox="0 0 24 24"
