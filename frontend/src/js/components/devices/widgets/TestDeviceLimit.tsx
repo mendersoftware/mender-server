@@ -34,7 +34,8 @@ export const TestDeviceLimit = (props: { className?: string; onNavigate?: () => 
           {used}
           {!unlimited && `/${limit}`} test devices set
         </Typography>
-        <Link to="/devices/accepted?system=test_device:eq:true" onClick={onNavigate}>
+        {/* the empty id closes the device details when the link is followed with a device open */}
+        <Link to="/devices/accepted?system=test_device:eq:true&id=" onClick={onNavigate}>
           View all
         </Link>
       </div>
