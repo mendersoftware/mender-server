@@ -6508,7 +6508,7 @@ paths:
           description: Tenant ID.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/ObjectId'
         - name: id
           in: query
           description: |
@@ -6609,7 +6609,7 @@ paths:
           description: Tenant ID.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/ObjectId'
         - name: user_id
           in: path
           description: User ID.
@@ -6641,7 +6641,7 @@ paths:
           description: Tenant ID.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/ObjectId'
         - name: user_id
           in: query
           description: User ID.
@@ -10446,8 +10446,9 @@ components:
       type: object
       properties:
         name:
-          type: string
           description: Name of a token.
+          allOf:
+            - $ref: '#/components/schemas/Name'
         expires_in:
           type: integer
           description: |
@@ -10469,8 +10470,9 @@ components:
           type: string
           description: Token identifier.
         name:
-          type: string
           description: Name of a token.
+          allOf:
+            - $ref: '#/components/schemas/Name'
         last_used:
           type: string
           description: |
@@ -10503,13 +10505,15 @@ components:
       type: object
       properties:
         name:
-          type: string
           description: |
             Unique name of the plan.
+          allOf:
+            - $ref: '#/components/schemas/Name'
         display_name:
-          type: string
           description: |
             Short information about the plan.
+          allOf:
+            - $ref: '#/components/schemas/Name'
         features:
           $ref: '#/components/schemas/Features'
       description: Plan descriptor.

@@ -25,7 +25,7 @@ type PersonalAccessToken struct {
 	// Token identifier.
 	Id string `json:"id"`
 	// Name of a token.
-	Name string `json:"name"`
+	Name string `json:"name" validate:"regexp=^[^\\\\x00-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	// Date of last usage of a token. The accuracy is 5 minutes. 
 	LastUsed *time.Time `json:"last_used,omitempty"`
 	// Expiration date.

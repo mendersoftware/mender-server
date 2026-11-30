@@ -24,6 +24,8 @@ import (
 
 	"github.com/pkg/errors"
 	"gopkg.in/yaml.v3"
+
+	"github.com/mendersoftware/mender-server/pkg/rules"
 )
 
 var (
@@ -106,6 +108,10 @@ func ValidatePlanName(name string) error {
 	//plan of no name is not accepted
 	if len(name) == 0 {
 		return errors.New("plan name cannot be empty")
+	}
+
+	if err := rules.Name(name); err != nil {
+		return err
 	}
 
 	//plan name must be composed of letters or numbers with possible _ or -

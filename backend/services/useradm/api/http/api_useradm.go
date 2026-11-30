@@ -344,6 +344,12 @@ func (u *UserAdmApiHandlers) GetUsersHandler(c *gin.Context) {
 }
 
 func (u *UserAdmApiHandlers) GetTenantUsersHandler(c *gin.Context) {
+	tenantId := c.Param("id")
+	if err := rules.ObjectId(tenantId); err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
 	ctx := c.Request.Context()
 	ctx = identity.WithContext(ctx, &identity.Identity{
 		Tenant: c.Param("id"),
@@ -482,6 +488,10 @@ func (u *UserAdmApiHandlers) DeleteTenantUserHandler(c *gin.Context) {
 	tenantId := c.Param("id")
 	if tenantId != "" {
 		ctx = getTenantContext(ctx, tenantId)
+	}
+	if err := rules.ObjectId(tenantId); err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
 	}
 
 	err := u.userAdm.DeleteUser(ctx, c.Param("userid"))

@@ -342,6 +342,12 @@ func (a *UserAdministrationAndAuthenticationInternalAPIAPIService) DeleteUserInt
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tenantId) < 24 {
+		return nil, reportError("tenantId must have at least 24 elements")
+	}
+	if strlen(r.tenantId) > 24 {
+		return nil, reportError("tenantId must have less than 24 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -504,6 +510,12 @@ func (a *UserAdministrationAndAuthenticationInternalAPIAPIService) ListUsersInte
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tenantId) < 24 {
+		return localVarReturnValue, nil, reportError("tenantId must have at least 24 elements")
+	}
+	if strlen(r.tenantId) > 24 {
+		return localVarReturnValue, nil, reportError("tenantId must have less than 24 elements")
+	}
 
 	if r.id != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "id", r.id, "form", "")
@@ -667,6 +679,12 @@ func (a *UserAdministrationAndAuthenticationInternalAPIAPIService) RevokeUserTok
 	localVarFormParams := url.Values{}
 	if r.tenantId == nil {
 		return nil, reportError("tenantId is required and must be specified")
+	}
+	if strlen(*r.tenantId) < 24 {
+		return nil, reportError("tenantId must have at least 24 elements")
+	}
+	if strlen(*r.tenantId) > 24 {
+		return nil, reportError("tenantId must have less than 24 elements")
 	}
 
 	parameterAddToHeaderOrQuery(localVarQueryParams, "tenant_id", r.tenantId, "form", "")

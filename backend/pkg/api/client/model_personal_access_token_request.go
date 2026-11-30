@@ -22,7 +22,7 @@ var _ MappedNullable = &PersonalAccessTokenRequest{}
 // PersonalAccessTokenRequest Personal Access Token Request.
 type PersonalAccessTokenRequest struct {
 	// Name of a token.
-	Name string `json:"name"`
+	Name string `json:"name" validate:"regexp=^[^\\\\x00-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	// Expiration time in seconds (maximum one year - 31536000s). If you omit it or set it to zero, the Personal Access Token will never expire. 
 	ExpiresIn *int32 `json:"expires_in,omitempty"`
 	AdditionalProperties map[string]interface{}
