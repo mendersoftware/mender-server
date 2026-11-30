@@ -17,7 +17,6 @@ package http
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"net"
 	"net/http"
 	"strconv"
@@ -26,6 +25,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"github.com/go-ozzo/ozzo-validation/v4/is"
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
 	"github.com/pkg/errors"
@@ -36,6 +36,7 @@ import (
 	"github.com/mendersoftware/mender-server/pkg/log"
 	"github.com/mendersoftware/mender-server/pkg/requestid"
 	"github.com/mendersoftware/mender-server/pkg/rest.utils"
+	"github.com/mendersoftware/mender-server/pkg/rules"
 	"github.com/mendersoftware/mender-server/pkg/stream"
 	"github.com/mendersoftware/mender-server/pkg/ws"
 	"github.com/mendersoftware/mender-server/pkg/ws/menderclient"
@@ -119,7 +120,11 @@ func (h ManagementController) GetDevice(c *gin.Context) {
 		return
 	}
 	tenantID := idata.Tenant
-	deviceID := c.Param("deviceId")
+	deviceID, err := rest.PathParam(c, "deviceId", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	device, err := h.app.GetDevice(ctx, tenantID, deviceID)
 	if err == app.ErrDeviceNotFound {
@@ -153,7 +158,11 @@ func (h ManagementController) Connect(c *gin.Context) {
 
 	tenantID := idata.Tenant
 	userID := idata.Subject
-	deviceID := c.Param("deviceId")
+	deviceID, err := rest.PathParam(c, "deviceId", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	session := &model.Session{
 		ID:                 uuid.NewString(),
@@ -257,8 +266,12 @@ func (h ManagementController) Playback(c *gin.Context) {
 		})
 		return
 	}
+	sessionID, err := rest.PathParam(c, PlaybackSessionIDField, validation.Required, is.UUID)
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
-	sessionID := c.Param(PlaybackSessionIDField)
 	sleepInterval := c.Param(PlaybackSleepIntervalMsField)
 	sleepMilliseconds := uint(app.DefaultPlaybackSleepIntervalMs)
 	if len(sleepInterval) > 1 {
@@ -833,13 +846,13 @@ func (h ManagementController) sendMenderCommand(c *gin.Context, msgType string) 
 		})
 		return
 	}
-	deviceID := c.Param("deviceId")
-	if len(deviceID) == 0 {
-		rest.RenderError(c, http.StatusBadRequest, fmt.Errorf("deivce ID cannot be empty"))
+	deviceID, err := rest.PathParam(c, "deviceId", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
 		return
 	}
 
-	err := sendMenderCommand(ctx, h.nats, idata.Tenant, deviceID, msgType)
+	err = sendMenderCommand(ctx, h.nats, idata.Tenant, deviceID, msgType)
 	if err != nil {
 		if errors.Is(err, stream.ErrConnectionRefused) {
 			rest.RenderError(c, http.StatusNotFound, app.ErrDeviceNotConnected)

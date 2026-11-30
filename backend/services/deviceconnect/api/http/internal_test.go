@@ -47,7 +47,7 @@ func TestInternalCheckUpdate(t *testing.T) {
 	}{
 		{
 			Name:     "ok",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 
 			OnConnect: func(t *testing.T,
 				ctx context.Context,
@@ -70,8 +70,8 @@ func TestInternalCheckUpdate(t *testing.T) {
 		},
 		{
 			Name:     "ok, with tenantID",
-			DeviceID: "1234567890",
-			TenantID: "tenant_id",
+			DeviceID: "123456789012345678901234",
+			TenantID: "123456789012345678901234",
 
 			OnConnect: func(t *testing.T,
 				ctx context.Context,
@@ -94,7 +94,7 @@ func TestInternalCheckUpdate(t *testing.T) {
 		},
 		{
 			Name:     "ko, not found",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 
 			OnConnect: func(t *testing.T,
 				ctx context.Context,
@@ -106,7 +106,7 @@ func TestInternalCheckUpdate(t *testing.T) {
 		},
 		{
 			Name:     "ko, other error",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 
 			OnConnect: func(t *testing.T,
 				ctx context.Context,
@@ -118,8 +118,8 @@ func TestInternalCheckUpdate(t *testing.T) {
 		},
 		{
 			Name:     "ok, with tenantID",
-			DeviceID: "1234567890",
-			TenantID: "tenant_id",
+			DeviceID: "123456789012345678901234",
+			TenantID: "123456789012345678901234",
 
 			OnConnect: func(t *testing.T,
 				ctx context.Context,
@@ -188,7 +188,7 @@ func TestInternalSendInventory(t *testing.T) {
 	}{
 		{
 			Name:     "ok",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 
 			OnConnect: func(t *testing.T,
 				ctx context.Context,
@@ -211,8 +211,8 @@ func TestInternalSendInventory(t *testing.T) {
 		},
 		{
 			Name:     "ok, with tenantID",
-			DeviceID: "1234567890",
-			TenantID: "tenant_id",
+			DeviceID: "123456789012345678901234",
+			TenantID: "123456789012345678901234",
 
 			OnConnect: func(t *testing.T,
 				ctx context.Context,
@@ -235,7 +235,7 @@ func TestInternalSendInventory(t *testing.T) {
 		},
 		{
 			Name:     "ko, not found",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 
 			OnConnect: func(t *testing.T,
 				ctx context.Context,
@@ -247,7 +247,7 @@ func TestInternalSendInventory(t *testing.T) {
 		},
 		{
 			Name:     "ko, other error",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 
 			OnConnect: func(t *testing.T,
 				ctx context.Context,
@@ -259,8 +259,8 @@ func TestInternalSendInventory(t *testing.T) {
 		},
 		{
 			Name:     "ok, with tenantID",
-			DeviceID: "1234567890",
-			TenantID: "tenant_id",
+			DeviceID: "123456789012345678901234",
+			TenantID: "123456789012345678901234",
 
 			OnConnect: func(t *testing.T,
 				ctx context.Context,

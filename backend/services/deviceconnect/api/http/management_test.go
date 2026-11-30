@@ -82,7 +82,7 @@ func TestManagementGetDevice(t *testing.T) {
 	}{
 		{
 			Name:     "ok",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -90,25 +90,25 @@ func TestManagementGetDevice(t *testing.T) {
 			},
 
 			GetDevice: &model.Device{
-				ID:     "1234567890",
+				ID:     "123456789012345678901234",
 				Status: model.DeviceStatusConnected,
 			},
 
 			HTTPStatus: 200,
 			Body: &model.Device{
-				ID:     "1234567890",
+				ID:     "123456789012345678901234",
 				Status: model.DeviceStatusConnected,
 			},
 		},
 		{
 			Name:     "ko, missing auth",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 
 			HTTPStatus: 401,
 		},
 		{
 			Name:     "ko, not found",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -121,7 +121,7 @@ func TestManagementGetDevice(t *testing.T) {
 		},
 		{
 			Name:     "ko, other error",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -251,13 +251,13 @@ func TestManagementConnect(t *testing.T) {
 	if !t.Run("dial and connect", func(t *testing.T) {
 		natsClient.On("Connect", contextMatcher, mock.MatchedBy(func(s string) bool {
 			return strings.HasPrefix(s, Identity.Tenant)
-		}), Identity.Tenant+":1234567890").
+		}), Identity.Tenant+":123456789012345678901234").
 			Return(streamConn, nil)
 
 		url := "ws" + strings.TrimPrefix(s.URL, "http")
 		url = url + strings.Replace(
 			APIURLManagementDeviceConnect, ":deviceId",
-			"1234567890", 1,
+			"123456789012345678901234", 1,
 		)
 		headers := http.Header{}
 		headers.Set(
@@ -416,7 +416,7 @@ func TestManagementPlayback(t *testing.T) {
 	}{
 		{
 			Name:      "ok",
-			SessionID: "session_id",
+			SessionID: "b8ceca16-7a4b-4d4b-80f9-a7168a174d96",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -426,7 +426,7 @@ func TestManagementPlayback(t *testing.T) {
 		},
 		{
 			Name:      "ok with sleep interval",
-			SessionID: "session_id",
+			SessionID: "b8ceca16-7a4b-4d4b-80f9-a7168a174d96",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -437,7 +437,7 @@ func TestManagementPlayback(t *testing.T) {
 		},
 		{
 			Name:      "internal error no upgrade",
-			SessionID: "session_id",
+			SessionID: "b8ceca16-7a4b-4d4b-80f9-a7168a174d96",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -449,7 +449,7 @@ func TestManagementPlayback(t *testing.T) {
 		},
 		{
 			Name:      "bad request no auth",
-			SessionID: "session_id",
+			SessionID: "b8ceca16-7a4b-4d4b-80f9-a7168a174d96",
 		},
 	}
 
@@ -544,7 +544,6 @@ func TestManagementPlayback(t *testing.T) {
 func TestManagementConnectFailures(t *testing.T) {
 	testCases := []struct {
 		Name                       string
-		DeviceID                   string
 		SessionID                  string
 		OnConnect                  func(t *testing.T) (stream.Conn, error)
 		PrepareUserSessionErr      error
@@ -633,6 +632,7 @@ func TestManagementConnectFailures(t *testing.T) {
 		},
 	}
 
+	const deviceID = "e34d72be-bf0e-429d-b835-500ea277aeaa"
 	for _, tc := range testCases {
 		t.Run(tc.Name, func(t *testing.T) {
 			app := &app_mocks.App{}
@@ -665,12 +665,12 @@ func TestManagementConnectFailures(t *testing.T) {
 					mock.MatchedBy(func(s string) bool {
 						return strings.HasPrefix(s, tc.Identity.Tenant)
 					}),
-					tc.Identity.Tenant+":"+tc.DeviceID).
+					tc.Identity.Tenant+":"+deviceID).
 					Return(conn, err).
 					Once()
 			}
 			router, _ := NewRouter(app, natsClient, nil)
-			url := strings.Replace(APIURLManagementDeviceConnect, ":deviceId", tc.DeviceID, 1)
+			url := strings.Replace(APIURLManagementDeviceConnect, ":deviceId", deviceID, 1)
 			req, err := http.NewRequest("GET", "http://localhost"+url, nil)
 			if !assert.NoError(t, err) {
 				t.FailNow()
@@ -705,7 +705,7 @@ func TestManagementSessionLimit(t *testing.T) {
 		IsUser:  true,
 		Plan:    "professional",
 	}
-	devid := "1"
+	devid := "1eefa6c6-9827-48b9-9fe2-f905630bb0da"
 
 	headers := http.Header{}
 	headers.Set(headerAuthorization, "Bearer "+GenerateJWT(identity))
@@ -857,7 +857,7 @@ func TestManagementCheckUpdate(t *testing.T) {
 	}{
 		{
 			Name:     "ok",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -885,13 +885,13 @@ func TestManagementCheckUpdate(t *testing.T) {
 		},
 		{
 			Name:     "ko, missing auth",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 
 			HTTPStatus: 401,
 		},
 		{
 			Name:     "ko, other error",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -906,7 +906,7 @@ func TestManagementCheckUpdate(t *testing.T) {
 		},
 		{
 			Name:     "ko, device not connected",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -921,7 +921,7 @@ func TestManagementCheckUpdate(t *testing.T) {
 		},
 		{
 			Name:     "ko, publish error",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -993,7 +993,7 @@ func TestManagementSendInventory(t *testing.T) {
 	}{
 		{
 			Name:     "ok",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1021,13 +1021,13 @@ func TestManagementSendInventory(t *testing.T) {
 		},
 		{
 			Name:     "ko, missing auth",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 
 			HTTPStatus: 401,
 		},
 		{
 			Name:     "ko, other error",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1042,7 +1042,7 @@ func TestManagementSendInventory(t *testing.T) {
 		},
 		{
 			Name:     "ko, device not connected",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
@@ -1057,7 +1057,7 @@ func TestManagementSendInventory(t *testing.T) {
 		},
 		{
 			Name:     "ko, publish error",
-			DeviceID: "1234567890",
+			DeviceID: "123456789012345678901234",
 			Identity: &identity.Identity{
 				Subject: "00000000-0000-0000-0000-000000000000",
 				Tenant:  "000000000000000000000000",
