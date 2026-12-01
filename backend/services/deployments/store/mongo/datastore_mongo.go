@@ -370,6 +370,7 @@ const (
 	StorageKeyReleaseImageProvidesIdx = StorageKeyReleaseArtifacts + "." +
 		StorageKeyImageProvidesIdx
 
+	StorageKeyDeviceDeploymentLog         = "log"
 	StorageKeyDeviceDeploymentLogMessages = "log.messages"
 
 	StorageKeyDeviceDeploymentAssignedImage   = "image"
@@ -1279,8 +1280,9 @@ func (db *DataStoreMongo) FindOldestActiveDeviceDeployment(
 
 	// Find the oldest one by sorting the creation timestamp
 	// in ascending order.
-	findOptions := mopts.FindOne()
-	findOptions.SetSort(bson.D{{Key: "created", Value: 1}})
+	findOptions := mopts.FindOne().
+		SetSort(bson.D{{Key: "created", Value: 1}}).
+		SetProjection(bson.D{{Key: StorageKeyDeviceDeploymentLog, Value: 0}})
 
 	// Select only the oldest one that have not been finished yet.
 	deployment := new(model.DeviceDeployment)
@@ -1322,8 +1324,9 @@ func (db *DataStoreMongo) FindLatestInactiveDeviceDeployment(
 
 	// Find the latest one by sorting by the creation timestamp
 	// in ascending order.
-	findOptions := mopts.FindOne()
-	findOptions.SetSort(bson.D{{Key: "created", Value: -1}})
+	findOptions := mopts.FindOne().
+		SetSort(bson.D{{Key: "created", Value: -1}}).
+		SetProjection(bson.D{{Key: StorageKeyDeviceDeploymentLog, Value: 0}})
 
 	// Select only the latest one that have not been finished yet.
 	var deployment *model.DeviceDeployment
@@ -1392,8 +1395,10 @@ func (db *DataStoreMongo) UpdateDeviceDeploymentStatus(
 	}
 
 	var old model.DeviceDeployment
+	findOpts := mopts.FindOneAndUpdate().
+		SetProjection(bson.D{{Key: StorageKeyDeviceDeploymentLog, Value: 0}})
 
-	if err := collDevs.FindOneAndUpdate(ctx, query, update).
+	if err := collDevs.FindOneAndUpdate(ctx, query, update, findOpts).
 		Decode(&old); err != nil {
 		if err == mongo.ErrNoDocuments {
 			return model.DeviceDeploymentStatusNull, ErrStorageNotFound
@@ -1540,7 +1545,10 @@ func (db *DataStoreMongo) GetDeviceStatusesForDeployment(ctx context.Context,
 		},
 	}
 
-	cursor, err := collDevs.Find(ctx, query)
+	findOpts := mopts.Find().
+		SetProjection(bson.D{{Key: StorageKeyDeviceDeploymentLog, Value: 0}})
+
+	cursor, err := collDevs.Find(ctx, query, findOpts)
 	if err != nil {
 		return nil, err
 	}
@@ -1615,7 +1623,8 @@ func (db *DataStoreMongo) GetDevicesListForDeployment(ctx context.Context,
 		}
 	}
 
-	options := mopts.Find()
+	options := mopts.Find().
+		SetProjection(bson.D{{Key: StorageKeyDeviceDeploymentLog, Value: 0}})
 	sortFieldQuery := bson.D{
 		{Key: StorageKeyDeviceDeploymentStatus, Value: 1},
 		{Key: StorageKeyDeviceDeploymentDeviceId, Value: 1},
@@ -1719,7 +1728,8 @@ func (db *DataStoreMongo) GetDeviceDeploymentsForDevice(ctx context.Context,
 		}
 	}
 
-	options := mopts.Find()
+	options := mopts.Find().
+		SetProjection(bson.D{{Key: StorageKeyDeviceDeploymentLog, Value: 0}})
 	sortFieldQuery := bson.D{
 		{Key: StorageKeyDeviceDeploymentCreated, Value: -1},
 		{Key: StorageKeyDeviceDeploymentStatus, Value: -1},
@@ -1763,7 +1773,6 @@ func (db *DataStoreMongo) GetDeviceDeploymentsForDevice(ctx context.Context,
 func (db *DataStoreMongo) HasDeploymentForDevice(ctx context.Context,
 	deploymentID string, deviceID string) (bool, error) {
 
-	var dep model.DeviceDeployment
 	collDevs := db.database.Collection(CollectionDevices)
 
 	query := bson.D{
@@ -1775,15 +1784,12 @@ func (db *DataStoreMongo) HasDeploymentForDevice(ctx context.Context,
 		}},
 	}
 
-	if err := collDevs.FindOne(ctx, query).Decode(&dep); err != nil {
-		if err == mongo.ErrNoDocuments {
-			return false, nil
-		} else {
-			return false, err
-		}
+	i, err := collDevs.CountDocuments(ctx, query, mopts.Count().SetLimit(1))
+	if err != nil {
+		return false, err
 	}
 
-	return true, nil
+	return i > 0, nil
 }
 
 func (db *DataStoreMongo) AbortDeviceDeployments(ctx context.Context,
@@ -1891,8 +1897,11 @@ func (db *DataStoreMongo) GetDeviceDeployment(ctx context.Context, deploymentID 
 		}
 	}
 
-	opts := mopts.FindOne()
-	opts.SetSort(bson.D{{Key: "created", Value: -1}})
+	opts := mopts.FindOne().
+		SetSort(bson.D{{Key: "created", Value: -1}}).
+		SetProjection(bson.D{
+			{Key: StorageKeyDeviceDeploymentLog, Value: 0},
+		})
 
 	var dd model.DeviceDeployment
 	if err := collDevs.FindOne(ctx, filter, opts).Decode(&dd); err != nil {
@@ -1937,8 +1946,11 @@ func (db *DataStoreMongo) GetDeviceDeployments(
 		}
 	}
 
-	opts := mopts.Find()
-	opts.SetSort(bson.D{{Key: "created", Value: -1}})
+	opts := mopts.Find().
+		SetSort(bson.D{{Key: "created", Value: -1}}).
+		SetProjection(bson.D{
+			{Key: StorageKeyDeviceDeploymentLog, Value: 0},
+		})
 	if skip > 0 {
 		opts.SetSkip(int64(skip))
 	}
