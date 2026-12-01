@@ -833,7 +833,7 @@ test:prep:
   tags:
     - k8s
   allow_failure:
-    exit_codes: 464
+    exit_codes: 208
 
 test:staging-deployment:chrome:
   extends: .template:test:staging-deployment
