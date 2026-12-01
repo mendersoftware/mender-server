@@ -15,7 +15,7 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 
 import test, { expect } from '../../fixtures/fixtures';
-import { compareImages } from '../../utils/commands';
+import { compareImages, triggerDockerClientUpdateCheck } from '../../utils/commands';
 import { selectors, timeouts } from '../../utils/constants';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -97,13 +97,7 @@ test.describe('Device details', () => {
     const connectionButton = await page.getByRole('button', { name: /connect/i });
     await connectionButton.first().click();
     await page.getByText('Connection with the device established').waitFor({ timeout: timeouts.tenSeconds });
-    const quickActionMenu = await page.getByText(/quick commands/i);
-    await quickActionMenu.scrollIntoViewIfNeeded();
-    await quickActionMenu.click();
-    const updateLoadingIndicator = page.locator('li .miniLoaderContainer');
-    await expect(updateLoadingIndicator).not.toBeVisible();
-    await page.getByRole('menuitem', { name: 'Trigger update check' }).click();
-    await expect(updateLoadingIndicator).toBeVisible();
+    const updateLoadingIndicator = await triggerDockerClientUpdateCheck({ page });
     await updateLoadingIndicator.waitFor({ state: 'hidden', timeout: timeouts.tenSeconds });
     await expect(updateLoadingIndicator).not.toBeVisible();
   });

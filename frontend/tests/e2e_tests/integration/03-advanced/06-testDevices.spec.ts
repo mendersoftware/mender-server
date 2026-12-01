@@ -73,7 +73,7 @@ test.describe('Test devices', () => {
       expect(page.getByText(/Select a Release to deploy/i)).toHaveCount(0, { timeout: timeouts.tenSeconds })
     );
     // a rate limited client honours the Retry-After header of the server and won't poll for deployments again on its own for a long time
-    await triggerDockerClientUpdateCheck();
+    await triggerDockerClientUpdateCheck({ page });
     await page.waitForTimeout(2 * timeouts.fifteenSeconds);
     await page.goto(`${baseUrl}ui/deployments?open=true&id=${deploymentId}`);
     const deploymentDetails = page.getByRole('dialog');
@@ -94,7 +94,7 @@ test.describe('Test devices', () => {
     await additionDialog.getByRole('button', { name: 'Set as test device', exact: true }).click();
     await expect(testDeviceChip).toBeVisible();
     // a rate limited client honours the Retry-After header of the server and won't poll for deployments again on its own for a long time
-    await triggerDockerClientUpdateCheck();
+    await triggerDockerClientUpdateCheck({ page });
     await page.goto(`${baseUrl}ui/deployments?open=true&id=${deploymentId}`);
     const deploymentDetails = page.getByRole('dialog');
     const deviceDeploymentsIndicator = deploymentDetails.getByRole('heading', { name: 'Devices', exact: true });
