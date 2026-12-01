@@ -123,6 +123,13 @@ services:
     labels:
       io.mender.e2e.client-version: '5.1.0'
       io.mender.e2e.connect-version: '3.0.0'
+  compat-client-6-1-0:
+    <<: *compat-client
+    image: ${MIRROR_REGISTRY:-docker.io}/mendersoftware/mender-client-docker-addons:client-6.1.0
+    hostname: compat-client-6-1-0
+    labels:
+      io.mender.e2e.client-version: '5.2.0'
+      io.mender.e2e.connect-version: '3.1.0'
 
 configs:
   client_json:
