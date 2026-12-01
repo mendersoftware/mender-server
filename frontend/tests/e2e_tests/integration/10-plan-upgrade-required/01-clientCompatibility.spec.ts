@@ -246,7 +246,11 @@ test.describe('Client compatibility', () => {
 });
 
 const downloadFile = (request: APIRequestContext, baseUrl: string, { deviceId, headers }: LegacyDevice, path: string) =>
-  request.get(`${baseUrl}api/management/v1/deviceconnect/devices/${deviceId}/download`, { headers, params: { path } });
+  request.get(`${baseUrl}api/management/v1/deviceconnect/devices/${deviceId}/download`, {
+    headers,
+    params: { path },
+    timeout: 2 * timeouts.sixtySeconds
+  });
 
 const uploadFile = (
   request: APIRequestContext,
@@ -292,6 +296,7 @@ test.describe('filetransfer with a legacy mender-connect', () => {
   });
 
   test('transfers a large file intact in both directions', async ({ baseUrl, legacyDevice: device, request }) => {
+    test.setTimeout(5 * timeouts.sixtySeconds);
     // big enough to span many chunks and exercise the acknowledgement sliding window of the legacy protocol
     const content = randomBytes(40 * 1024 * 1024);
     const uid = `${randomInt(100, 201)}`;
