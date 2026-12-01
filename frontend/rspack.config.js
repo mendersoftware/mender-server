@@ -36,7 +36,7 @@ export default (env, argv) => {
           }),
           ...(isServe ? [new ReactRefreshRspackPlugin()] : [])
         ];
-  const { GIT_COMMIT_SHA, SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_URL, MOCKS } = process.env;
+  const { GIT_COMMIT_SHA, SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_URL, MOCKS, PROXY_TARGET = 'https://docker.mender.io' } = process.env;
   const mocksEnabled = MOCKS === 'true';
   if (SENTRY_URL && SENTRY_AUTH_TOKEN && argv.mode === 'production') {
     plugins.push(
@@ -74,7 +74,7 @@ export default (env, argv) => {
         ]
       },
       devMiddleware: { publicPath, writeToDisk: false },
-      proxy: mocksEnabled ? [] : [{ context: ['/api'], target: 'https://docker.mender.io', secure: false, changeOrigin: true }]
+      proxy: mocksEnabled ? [] : [{ context: ['/api'], target: PROXY_TARGET, secure: false, changeOrigin: true, ws: true }]
     },
     entry: './src/js/main.tsx',
     module: {
