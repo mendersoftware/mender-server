@@ -23,7 +23,7 @@ import Loader from '@northern.tech/common-ui/Loader';
 import PageTitle from '@northern.tech/common-ui/PageTitle';
 import storeActions from '@northern.tech/store/actions';
 import { TIMEOUTS } from '@northern.tech/store/constants';
-import { getRecaptchaKey } from '@northern.tech/store/selectors';
+import { getCurrentUser, getRecaptchaKey } from '@northern.tech/store/selectors';
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { createOrganizationTrial } from '@northern.tech/store/thunks';
 import { stringToBoolean } from '@northern.tech/utils/helpers';
@@ -127,7 +127,7 @@ export const Signup = () => {
   const [formValues, setFormValues] = useState<FormData>({ ...defaultValues });
 
   const { campaign = '' } = useParams();
-  const currentUserId = useAppSelector(state => state.users.currentUserId);
+  const { id: currentUserId } = useAppSelector(getCurrentUser);
   const recaptchaSiteKey = useAppSelector(getRecaptchaKey);
   const dispatch = useAppDispatch();
   const { classes } = useStyles();

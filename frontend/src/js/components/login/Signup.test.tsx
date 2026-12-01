@@ -11,9 +11,7 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import { Route, Routes } from 'react-router';
-
-import { render } from '@/testUtils';
+import { defaultState, render } from '@/testUtils';
 import { TIMEOUTS } from '@northern.tech/store/constants';
 import { getIsFirstLogin } from '@northern.tech/store/selectors';
 import { undefineds } from '@northern.tech/testing/mockData';
@@ -23,9 +21,11 @@ import { vi } from 'vitest';
 
 import Signup from './Signup';
 
+const preloadedState = { ...defaultState, users: { ...defaultState.users, currentUser: null } };
+
 describe('Signup Component', () => {
   it('renders correctly', async () => {
-    const { baseElement } = render(<Signup match={{ params: { campaign: '' } }} />);
+    const { baseElement } = render(<Signup match={{ params: { campaign: '' } }} />, { preloadedState });
     const view = baseElement.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
@@ -35,15 +35,8 @@ describe('Signup Component', () => {
   it('allows signing up', { timeout: 2 * TIMEOUTS.fiveSeconds }, async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
-    const ui = (
-      <>
-        <Signup />
-        <Routes>
-          <Route path="/" element={<div>signed up</div>} />
-        </Routes>
-      </>
-    );
-    const { container, store } = render(ui);
+    const ui = <Signup />;
+    const { container, store } = render(ui, { preloadedState });
     expect(screen.getByText('Sign up with:')).toBeInTheDocument();
     await user.type(screen.getByLabelText(/Email/i), 'test@example.com');
     const passwordInput = screen.getByLabelText('Password *');
