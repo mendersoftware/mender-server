@@ -1,0 +1,17 @@
+{
+  "name": "mender-virtual-devices-tools",
+  "private": true,
+  "description": "Dev server (assets + Wisp relay) and image builder for the Mender UI's virtual devices",
+  "type": "module",
+  "scripts": {
+    "serve": "node dev-server.mjs",
+    "build-images": "node --experimental-wasm-jspi images/build.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "unkernel": "0.2.0-261124-75694e2",
+    "ws": "8.23.0"
+  }
+}
