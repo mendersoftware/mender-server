@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": ["./scripts", "./tests/", "**/*.test.tsx", "**/*.test.ts"]
+}

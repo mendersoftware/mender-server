@@ -129,6 +129,7 @@
     "serve:mocked": "MOCKS=true rspack serve --mode development",
     "test": "vitest --dir src/js",
     "test-types": "tsc --project ./tsconfig-test.json",
+    "typecheck": "tsc --noEmit --project ./tsconfig.typecheck.json",
     "watch": "rspack --watch --mode development",
     "yalc:init": "yalc add @northern.tech/store @northern.tech/themes @northern.tech/utils @northern.tech/testing",
     "yalc:clean": "yalc remove --all && npm install"
