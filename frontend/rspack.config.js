@@ -70,15 +70,27 @@ export default (env, argv) => {
         verbose: true,
         rewrites: [
           { from: /^\/ui\/env\.js$/, to: false },
+          { from: /^\/ui\/virtual-device\.html$/, to: `${publicPath}virtual-device.html` },
           { from: /^\/ui\/.*$/, to: `${publicPath}index.html` }
         ]
       },
       devMiddleware: { publicPath, writeToDisk: false },
       proxy: mocksEnabled ? [] : [{ context: ['/api'], target: PROXY_TARGET, secure: false, changeOrigin: true, ws: true }]
     },
-    entry: './src/js/main.tsx',
+    entry: {
+      main: './src/js/main.tsx',
+      // the virtual device window (onboarding): boots a Linux device in the browser via unkernel
+      'virtual-device': './src/js/virtual-device/main.ts'
+    },
     module: {
       rules: [
+        {
+          // unkernel references its kernel and renderer binaries via new URL(..., import.meta.url); the
+          // virtual device window loads the kernel from the configured assets location instead (it is
+          // versioned together with the disk images), so don't emit those binaries into the UI build
+          test: /node_modules[\\/]unkernel[\\/]/,
+          parser: { url: false }
+        },
         {
           test: /\.m?[jt]sx?$/,
           exclude: [/node_modules/, /\.test\./, /__snapshots__/],
@@ -151,9 +163,16 @@ export default (env, argv) => {
         XTERM_SEARCH_VERSION: JSON.stringify(pkg.dependencies['@xterm/addon-search'])
       }),
       new rspack.HtmlRspackPlugin({
+        chunks: ['main'],
         favicon: './src/favicon.svg',
         hash: true,
         template: './src/index.html'
+      }),
+      new rspack.HtmlRspackPlugin({
+        chunks: ['virtual-device'],
+        filename: 'virtual-device.html',
+        hash: true,
+        template: './src/virtual-device.html'
       }),
       new rspack.CssExtractRspackPlugin({
         filename: '[name].css',

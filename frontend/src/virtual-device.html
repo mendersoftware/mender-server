@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mender virtual device</title>
+    <link rel="icon" href="/ui/favicon.ico" sizes="any" />
+  </head>
+  <body>
+    <header>
+      <h1 id="title">Mender virtual device</h1>
+      <span id="status" data-state="idle">starting…</span>
+      <span id="meta"></span>
+      <button id="poweroff" disabled>Power off</button>
+    </header>
+    <p id="message" hidden></p>
+    <main>
+      <section>
+        <h2>Mender client logs</h2>
+        <div class="term" id="logs"></div>
+      </section>
+      <section>
+        <h2>Device shell (root)</h2>
+        <div class="term" id="shell"></div>
+      </section>
+    </main>
+    <script type="application/javascript">
+      mender_environment = { features: {}, services: {} };
+    </script>
+    <script type="application/javascript" src="/ui/env.js"></script>
+  </body>
+</html>
