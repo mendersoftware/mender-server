@@ -18,6 +18,7 @@ import AuditLogs from '../components/auditlogs/AuditLogs';
 import Dashboard from '../components/dashboard/Dashboard';
 import Deployments from '../components/deployments/Deployments';
 import Devices from '../components/devices/DeviceGroups';
+import GetStarted from '../components/getstarted/GetStarted';
 import Help from '../components/help/Help';
 import Activate from '../components/login/Activate';
 import Login from '../components/login/Login';
@@ -51,6 +52,7 @@ export const routeConfigs: RouteConfigs = {
   deployments: { path: 'deployments', element: <Deployments />, title: 'Deployments' },
   devices: { path: 'devices', element: <Devices />, title: 'Devices' },
   emailChange: { path: 'email-change/:secretHash', element: <Activate />, title: 'Email change' },
+  getStarted: { path: 'get-started', element: <GetStarted />, title: 'Get started' },
   help: { path: 'help', element: <Help />, title: 'Help & support' },
   login: { path: 'login', element: <Login />, title: 'Tenants', isPublic: true },
   password: { path: 'password', element: <Password />, title: 'Tenants', isPublic: true },
@@ -79,6 +81,7 @@ export const PrivateRoutes = () => (
   <Routes>
     <Route element={<LocationValidator />}>
       <Route path={routeConfigs.auditlog.path} element={routeConfigs.auditlog.element} />
+      <Route path={routeConfigs.getStarted.path} element={routeConfigs.getStarted.element} />
       <Route path={routeConfigs.devices.path} element={routeConfigs.devices.element}>
         <Route path=":status" element={null} />
       </Route>
