@@ -85,9 +85,10 @@ try {
   } else {
     console.log(chalk.red('💥 Test runner failed!'));
   }
-  if (existsSync('storage/allowed-to-fail')) {
+  if (exitCode !== 0 && existsSync('storage/allowed-to-fail')) {
     console.log(chalk.red(`🧘 it's ok to fail sometimes - this is such a time!`));
-    process.exit(464); // would equate to `incompatible protocol` as in test version & deployed version have diverged slightly - so failures might be tolerable
+    // test version & deployed version have diverged slightly - so failures might be tolerable
+    process.exit(208);
   }
   process.exit(exitCode);
 }
