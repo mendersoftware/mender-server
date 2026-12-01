@@ -27,7 +27,6 @@ import { ControlledSelect } from '@northern.tech/common-ui/forms/ControlledSelec
 import Form from '@northern.tech/common-ui/forms/Form';
 import NumberInput from '@northern.tech/common-ui/forms/NumberInput';
 import TextInput from '@northern.tech/common-ui/forms/TextInput';
-import type { Addon as OrgAddon } from '@northern.tech/store/api/types';
 import type { Addon, AddonId, AvailableAddon, AvailablePlans } from '@northern.tech/store/constants';
 import { TIMEOUTS } from '@northern.tech/store/constants';
 import type { PricePreview, ProductConfig, ProductTier } from '@northern.tech/store/organizationSlice/types';
@@ -41,7 +40,7 @@ import {
   getUserSubscription,
   requestPlanChange
 } from '@northern.tech/store/thunks';
-import type { DeviceTierLimits } from '@northern.tech/types/MenderTypes';
+import type { DeviceTierLimits, Addon as OrgAddon } from '@northern.tech/types/MenderTypes';
 import { useDebounce } from '@northern.tech/utils/debouncehook';
 import { Elements } from '@stripe/react-stripe-js';
 

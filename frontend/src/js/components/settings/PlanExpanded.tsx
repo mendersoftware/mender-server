@@ -21,7 +21,7 @@ import BaseDrawer from '@northern.tech/common-ui/BaseDrawer';
 import { findCountry } from '@northern.tech/common-ui/forms/CountrySelect';
 import Form from '@northern.tech/common-ui/forms/Form';
 import storeActions from '@northern.tech/store/actions';
-import type { Address } from '@northern.tech/store/api/types';
+import type { Address } from '@northern.tech/types/MenderTypes';
 import type { Plan } from '@northern.tech/store/constants';
 import type { BillingProfile, Card, Organization } from '@northern.tech/store/organizationSlice/types';
 import { getCurrentUser } from '@northern.tech/store/selectors';

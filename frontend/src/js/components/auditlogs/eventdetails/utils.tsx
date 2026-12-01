@@ -19,10 +19,11 @@ import { ContentSection } from '@northern.tech/common-ui/ContentSection';
 import Loader from '@northern.tech/common-ui/Loader';
 import Time from '@northern.tech/common-ui/Time';
 import { TwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
-import type { AuditLog, Device, Object } from '@northern.tech/store/api/types';
+import type { Device } from '@northern.tech/store/devicesSlice';
 import { getAuditlogDevice, getIdAttribute, getUserCapabilities } from '@northern.tech/store/selectors';
 import { useAppDispatch } from '@northern.tech/store/store';
 import { getDeviceById, getSessionDetails } from '@northern.tech/store/thunks';
+import type { AuditLog, Object } from '@northern.tech/types/MenderTypes';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration.js';
 

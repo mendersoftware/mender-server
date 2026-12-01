@@ -27,7 +27,7 @@ import type { ClassesOverrides } from '@northern.tech/common-ui/List';
 import Time from '@northern.tech/common-ui/Time';
 import { TwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
 import actions from '@northern.tech/store/actions';
-import type { Event } from '@northern.tech/store/api/types';
+import type { Event } from '@northern.tech/types/MenderTypes';
 import type { Webhook } from '@northern.tech/store/constants';
 import { EXTERNAL_PROVIDER, emptyWebhook } from '@northern.tech/store/constants';
 import { getTenantCapabilities, getWebhookEventInfo } from '@northern.tech/store/selectors';
