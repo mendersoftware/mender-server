@@ -17,6 +17,7 @@ import userEvent from '@testing-library/user-event';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import GetStarted from './GetStarted';
+import GetStartedDialog from './GetStartedDialog';
 
 const wasm = WebAssembly as unknown as Record<string, unknown>;
 
@@ -66,5 +67,28 @@ describe('GetStarted Component', () => {
       expect.any(String)
     );
     openSpy.mockRestore();
+  });
+
+  it('shows the progress and the next step in a floating panel on every page', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<GetStartedDialog />);
+    await act(async () => vi.runAllTicks());
+    const panel = screen.getByRole('region', { name: /get started/i });
+    expect(panel).toBeVisible();
+    expect(screen.getByText('0/4')).toBeVisible();
+    expect(screen.getByText('Next: Start a virtual device')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Start' })).toBeEnabled();
+    expect(screen.getByRole('link', { name: 'All steps & details' })).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'collapse' }));
+    expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument();
+    expect(screen.getByText('Next: Start a virtual device')).toBeVisible();
+    expect(window.localStorage.setItem).toHaveBeenCalledWith('vdev:get-started-collapsed', 'true');
+    await user.click(screen.getByRole('button', { name: 'expand' }));
+    expect(screen.getByRole('button', { name: 'Start' })).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'dismiss' }));
+    expect(screen.queryByRole('region', { name: /get started/i })).not.toBeInTheDocument();
+    expect(window.localStorage.setItem).toHaveBeenCalledWith('vdev:get-started-dismissed', 'true');
   });
 });

@@ -38,6 +38,7 @@ import {
   getSentryConfig,
   getSnackbar,
   getTrackerCode,
+  getUserCapabilities,
   getUserSettings
 } from '@northern.tech/store/selectors';
 import { useAppDispatch } from '@northern.tech/store/store';
@@ -59,6 +60,8 @@ import DeviceConnectionDialog from './devices/dialogs/DeviceConnectionDialog';
 import ConfirmDismissHelptips from './dialogs/ConfirmDismissHelpTips';
 import FeedbackDialog from './dialogs/Feedback';
 import StartupNotificationDialog from './dialogs/StartupNotification';
+import GetStartedDialog from './getstarted/GetStartedDialog';
+import { canGetStarted } from './getstarted/setup';
 import Header from './header/Header';
 
 const { setShowConnectingDialog, setSnackbar } = storeActions;
@@ -143,6 +146,7 @@ export const AppRoot = () => {
   const showDeviceConnectionDialog = useSelector(state => state.users.showConnectDeviceDialog);
   const showStartupNotification = useSelector(state => state.users.showStartupNotification);
   const showFeedbackDialog = useSelector(state => state.users.showFeedbackDialog);
+  const userCapabilities = useSelector(getUserCapabilities);
   const snackbar = useSelector(getSnackbar);
   const trackingCode = useSelector(getTrackerCode);
   const { location: sentryLocation, replaysSessionSampleRate, tracesSampleRate } = useSelector(getSentryConfig);
@@ -268,6 +272,8 @@ export const AppRoot = () => {
             {showDeviceConnectionDialog && <DeviceConnectionDialog onCancel={() => dispatch(setShowConnectingDialog(false))} />}
             {showStartupNotification && <StartupNotificationDialog />}
             {showFeedbackDialog && <FeedbackDialog />}
+            {/* both sit in the bottom right corner - the feedback dialog is short-lived, so it goes first */}
+            {!showFeedbackDialog && canGetStarted(userCapabilities) && <GetStartedDialog />}
           </div>
         ) : (
           <div className={classes.public}>
