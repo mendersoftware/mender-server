@@ -995,11 +995,11 @@ func (a *UserAdministrationAndAuthenticationInternalAPIAPIService) UseradmCheckL
 type ApiUseradmCreateTenantRequest struct {
 	ctx context.Context
 	ApiService UserAdministrationAndAuthenticationInternalAPIAPI
-	tenantNew *TenantNew
+	newTenant *NewTenant
 }
 
-func (r ApiUseradmCreateTenantRequest) TenantNew(tenantNew TenantNew) ApiUseradmCreateTenantRequest {
-	r.tenantNew = &tenantNew
+func (r ApiUseradmCreateTenantRequest) NewTenant(newTenant NewTenant) ApiUseradmCreateTenantRequest {
+	r.newTenant = &newTenant
 	return r
 }
 
@@ -1038,8 +1038,8 @@ func (a *UserAdministrationAndAuthenticationInternalAPIAPIService) UseradmCreate
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.tenantNew == nil {
-		return nil, reportError("tenantNew is required and must be specified")
+	if r.newTenant == nil {
+		return nil, reportError("newTenant is required and must be specified")
 	}
 
 	// to determine the Content-Type header
@@ -1060,7 +1060,7 @@ func (a *UserAdministrationAndAuthenticationInternalAPIAPIService) UseradmCreate
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	// body params
-	localVarPostBody = r.tenantNew
+	localVarPostBody = r.newTenant
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err

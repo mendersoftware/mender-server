@@ -15,11 +15,13 @@ package http
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/google/uuid"
 	"github.com/pkg/errors"
 
@@ -270,8 +272,10 @@ func (u *UserAdmApiHandlers) CreateTenantUserHandler(c *gin.Context) {
 		rest.RenderError(c, http.StatusNotFound, errors.New("Entity not found"))
 		return
 	}
-	if err := rules.ObjectId(tenantId); err != nil {
-		rest.RenderError(c, http.StatusBadRequest, err)
+	if err := validation.Validate(tenantId, rules.Func(rules.TenantID)); err != nil {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			fmt.Errorf("invalid path parameter tenant_id: %w", err))
 		return
 	}
 
@@ -344,15 +348,14 @@ func (u *UserAdmApiHandlers) GetUsersHandler(c *gin.Context) {
 }
 
 func (u *UserAdmApiHandlers) GetTenantUsersHandler(c *gin.Context) {
-	tenantId := c.Param("id")
-	if err := rules.ObjectId(tenantId); err != nil {
+	ctx := c.Request.Context()
+	tenantID, err := rest.PathParam(c, "id", rules.Func(rules.TenantID))
+	if err != nil {
 		rest.RenderError(c, http.StatusBadRequest, err)
 		return
 	}
-
-	ctx := c.Request.Context()
 	ctx = identity.WithContext(ctx, &identity.Identity{
-		Tenant: c.Param("id"),
+		Tenant: tenantID,
 	})
 	c.Request = c.Request.WithContext(ctx)
 	u.GetUsersHandler(c)
@@ -578,9 +581,7 @@ func (u *UserAdmApiHandlers) CreateTenantHandler(c *gin.Context) {
 		return
 	}
 
-	err := u.userAdm.CreateTenant(ctx, model.NewTenant{
-		ID: newTenant.ID,
-	})
+	err := u.userAdm.CreateTenant(ctx, newTenant)
 	if err != nil {
 		rest.RenderInternalError(c, err)
 		return
@@ -611,6 +612,12 @@ func (u *UserAdmApiHandlers) DeleteTokensHandler(c *gin.Context) {
 	tenantId := c.Request.URL.Query().Get("tenant_id")
 	if tenantId == "" {
 		rest.RenderError(c, http.StatusBadRequest, errors.New("tenant_id must be provided"))
+		return
+	}
+	if err := validation.Validate(tenantId, rules.Func(rules.TenantID)); err != nil {
+		rest.RenderError(c, http.StatusBadRequest,
+			fmt.Errorf("invalid path parameter tenant_id: %w", err),
+		)
 		return
 	}
 	userId := c.Request.URL.Query().Get("user_id")
