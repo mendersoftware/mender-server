@@ -15,9 +15,12 @@
 package model
 
 import (
+	"strings"
 	"time"
 
 	"github.com/pkg/errors"
+
+	"github.com/mendersoftware/mender-server/services/workflows/utils"
 )
 
 // Status
@@ -75,6 +78,37 @@ type InputParameter struct {
 }
 
 type InputParameters []InputParameter
+
+func NewInputParametersFromMap(inputParameters map[string]any) InputParameters {
+	jobInputParameters := make(InputParameters, 0, len(inputParameters))
+	for key, value := range inputParameters {
+		valueSlice, ok := value.([]interface{})
+		if ok {
+			values := make([]string, 0, len(valueSlice))
+			for _, value := range valueSlice {
+				valueString, err := utils.ConvertAnythingToString(value)
+				if err == nil {
+					values = append(values, valueString)
+				}
+			}
+			jobInputParameters = append(jobInputParameters, InputParameter{
+				Name:  key,
+				Value: strings.Join(values, ","),
+				Raw:   value,
+			})
+		} else {
+			valueString, err := utils.ConvertAnythingToString(value)
+			if err == nil {
+				jobInputParameters = append(jobInputParameters, InputParameter{
+					Name:  key,
+					Value: valueString,
+					Raw:   value,
+				})
+			}
+		}
+	}
+	return jobInputParameters
+}
 
 func (param InputParameters) Map() map[string]interface{} {
 	var ret = map[string]interface{}{}
