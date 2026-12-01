@@ -11,16 +11,15 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import { useSelector } from 'react-redux';
-
 import { LinearProgress, Typography } from '@mui/material';
 
 import Link from '@northern.tech/common-ui/Link';
 import { getTestDeviceCount, getTestDeviceLimit } from '@northern.tech/store/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 
 export const useTestDeviceLimit = () => {
-  const used = useSelector(getTestDeviceCount);
-  const limit = useSelector(getTestDeviceLimit);
+  const used = useAppSelector(getTestDeviceCount);
+  const limit = useAppSelector(getTestDeviceLimit);
   const unlimited = limit === -1;
   return { used, limit, unlimited, isAtLimit: !unlimited && limit > 0 && used >= limit };
 };

@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Add as AddIcon } from '@mui/icons-material';
 // material ui
@@ -33,7 +32,7 @@ import {
   getSelectedGroupInfo,
   getUserCapabilities
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeviceAttributes, saveGlobalSettings, setDeviceListState } from '@northern.tech/store/thunks';
 import { filtersFilter } from '@northern.tech/store/utils';
 import { deepCompare, toggle } from '@northern.tech/utils/helpers';
@@ -57,13 +56,13 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
   const [newFilter, setNewFilter] = useState(emptyFilter);
 
   const dispatch = useAppDispatch();
-  const { canManageUsers } = useSelector(getUserCapabilities);
-  const { groupFilters, selectedGroup } = useSelector(getSelectedGroupInfo);
-  const attributes = useSelector(getFilterAttributes);
-  const filters = useSelector(getDeviceFilters);
-  const enabledTiers = useSelector(getEnabledTiers);
-  const isEnterprise = useSelector(getIsEnterprise);
-  const { previousFilters = [] } = useSelector(getGlobalSettings);
+  const { canManageUsers } = useAppSelector(getUserCapabilities);
+  const { groupFilters, selectedGroup } = useAppSelector(getSelectedGroupInfo);
+  const attributes = useAppSelector(getFilterAttributes);
+  const filters = useAppSelector(getDeviceFilters);
+  const enabledTiers = useAppSelector(getEnabledTiers);
+  const isEnterprise = useAppSelector(getIsEnterprise);
+  const { previousFilters = [] } = useAppSelector(getGlobalSettings);
 
   useEffect(() => {
     if (open) {

@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Button, Table, TableBody, TableCell, TableHead, TableRow, Typography, buttonClasses, tableCellClasses } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
@@ -27,7 +26,7 @@ import { getToken } from '@northern.tech/store/auth';
 import { DEVICE_LIST_DEFAULTS, deploymentStatesToSubstates } from '@northern.tech/store/constants';
 import { generateReleasesPath } from '@northern.tech/store/locationutils';
 import { getDeploymentById as getDeploymentByIdSelector, getFeatures, getIsPreview } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeviceDeployments, getDeviceLog, getSingleDeployment, resetDeviceDeployments } from '@northern.tech/store/thunks';
 import { isDarkMode } from '@northern.tech/store/utils';
 
@@ -153,11 +152,11 @@ export const Deployments = ({ device }) => {
   const [isChecking, setIsChecking] = useState(false);
   const [showsDeploymentLogForId, setShowsDeploymentLogForId] = useState('');
   const { classes } = useStyles();
-  const { hasAiEnabled, isHosted } = useSelector(getFeatures);
-  const isPreview = useSelector(getIsPreview);
+  const { hasAiEnabled, isHosted } = useAppSelector(getFeatures);
+  const isPreview = useAppSelector(getIsPreview);
   const canAi = isHosted && (isPreview || hasAiEnabled);
   const dispatch = useAppDispatch();
-  const deployment = useSelector(state => getDeploymentByIdSelector(state, showsDeploymentLogForId));
+  const deployment = useAppSelector(state => getDeploymentByIdSelector(state, showsDeploymentLogForId));
 
   useEffect(() => {
     if (!device?.id) {

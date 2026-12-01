@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { InfoOutlined as InfoIcon } from '@mui/icons-material';
 import { Autocomplete, TextField, Typography } from '@mui/material';
@@ -34,7 +33,7 @@ import {
   getOrganization,
   getTenantCapabilities
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { advanceOnboarding, setOnboardingApproach, setOnboardingDeviceType } from '@northern.tech/store/thunks';
 
 import type { DebConfigurationProps } from '../../../utils/helpers';
@@ -189,18 +188,18 @@ const integrationProvider = EXTERNAL_PROVIDER['iot-hub'].provider;
 
 export const PhysicalDeviceOnboarding = ({ progress }) => {
   const [selection, setSelection] = useState('');
-  const hasExternalIntegration = useSelector(state => {
+  const hasExternalIntegration = useAppSelector(state => {
     const { credentials = {} } = state.organization.externalDeviceIntegrations.find(integration => integration.provider === integrationProvider) ?? {};
     const { [EXTERNAL_PROVIDER['iot-hub'].credentialsAttribute]: azureConnectionString = '' } = credentials;
     return !!azureConnectionString;
   });
-  const ipAddress = useSelector(getHostAddress) || '';
-  const { isHosted } = useSelector(getFeatures);
-  const isPreRelease = useSelector(getIsPreview);
-  const onboardingState = useSelector(getOnboardingState);
-  const { trial: isTrial, tenant_token: tenantToken } = useSelector(getOrganization);
-  const { token } = useSelector(getCurrentSession);
-  const { hasMonitor } = useSelector(getTenantCapabilities);
+  const ipAddress = useAppSelector(getHostAddress) || '';
+  const { isHosted } = useAppSelector(getFeatures);
+  const isPreRelease = useAppSelector(getIsPreview);
+  const onboardingState = useAppSelector(getOnboardingState);
+  const { trial: isTrial, tenant_token: tenantToken } = useAppSelector(getOrganization);
+  const { token } = useAppSelector(getCurrentSession);
+  const { hasMonitor } = useAppSelector(getTenantCapabilities);
   const dispatch = useAppDispatch();
 
   useEffect(() => {

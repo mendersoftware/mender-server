@@ -13,7 +13,6 @@
 //    limitations under the License.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Dropzone from 'react-dropzone';
-import { useSelector } from 'react-redux';
 import { Link as RouterLink } from 'react-router';
 
 import { Button, Typography, alpha } from '@mui/material';
@@ -24,7 +23,7 @@ import Time from '@northern.tech/common-ui/Time';
 import { BEGINNING_OF_TIME, TIMEOUTS } from '@northern.tech/store/constants';
 import { getCurrentSession, getTenantCapabilities, getUserCapabilities } from '@northern.tech/store/selectors';
 import { useSession } from '@northern.tech/store/sockethook';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { triggerDeviceUpdate } from '@northern.tech/store/thunks';
 import dayjs from 'dayjs';
 import durationDayJs from 'dayjs/plugin/duration';
@@ -106,9 +105,9 @@ export const TroubleshootContent = ({ device, onDownload, setSocketClosed, setUp
   const { classes } = useStyles();
   const termRef = useRef({ terminal: React.createRef(), terminalRef: React.createRef() });
 
-  const { hasAuditlogs } = useSelector(getTenantCapabilities);
-  const { canAuditlog } = useSelector(getUserCapabilities);
-  const { token } = useSelector(getCurrentSession);
+  const { hasAuditlogs } = useAppSelector(getTenantCapabilities);
+  const { canAuditlog } = useAppSelector(getUserCapabilities);
+  const { token } = useAppSelector(getCurrentSession);
   const dispatch = useAppDispatch();
 
   const onMessageReceived = useCallback(message => {

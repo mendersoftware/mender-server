@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Delete as DeleteIcon } from '@mui/icons-material';
 import { Button, Checkbox, FormControlLabel, Typography, formControlLabelClasses } from '@mui/material';
@@ -27,7 +26,7 @@ import Form from '@northern.tech/common-ui/forms/Form';
 import actions from '@northern.tech/store/actions';
 import { generateTenantPathById } from '@northern.tech/store/locationutils';
 import { getSpLimits, getSsoConfig } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { editTenant, removeTenant } from '@northern.tech/store/thunks';
 import copy from 'copy-to-clipboard';
 
@@ -52,12 +51,12 @@ const { setSnackbar } = actions;
 
 export const ExpandedTenant = (props: ExpandedTenantProps) => {
   const { onCloseClick, tenant } = props;
-  const spLimits = useSelector(getSpLimits);
+  const spLimits = useAppSelector(getSpLimits);
   const { name, id, created_at, status, device_limits } = tenant;
   const [shouldDelete, setShouldDelete] = useState<boolean>(false);
   const [limitEdit, setLimitEdit] = useState<boolean>(false);
   const currentDeviceLimits = Object.fromEntries(Object.values(device_limits).map(limit => [limit.id, limit.limit]));
-  const ssoConfig = useSelector(getSsoConfig);
+  const ssoConfig = useAppSelector(getSsoConfig);
 
   const { classes } = useStyles();
   const dispatch = useAppDispatch();

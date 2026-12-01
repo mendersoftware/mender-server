@@ -13,7 +13,6 @@
 //    limitations under the License.
 import { useCallback, useEffect, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 
 import { ErrorOutlined as ErrorOutlineIcon } from '@mui/icons-material';
 import { Alert, Checkbox, FormControlLabel, FormHelperText, Typography } from '@mui/material';
@@ -29,7 +28,7 @@ import NumberInput from '@northern.tech/common-ui/forms/NumberInput';
 import TextInput from '@northern.tech/common-ui/forms/TextInput';
 import { TIMEOUTS, rolesByName } from '@northern.tech/store/constants';
 import { getSpLimits, getSsoConfig } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { addTenant, checkEmailExists, getSsoConfigs } from '@northern.tech/store/thunks';
 import { useDebounce } from '@northern.tech/utils/debouncehook';
 
@@ -200,8 +199,8 @@ export const TenantCreateForm = (props: TenantCreateFormProps) => {
   const { onCloseClick, open } = props;
   const [adminExists, setAdminExists] = useState<boolean>(false);
   const [hasError, setHasError] = useState<boolean>(false);
-  const ssoConfig = useSelector(getSsoConfig);
-  const spLimits = useSelector(getSpLimits);
+  const ssoConfig = useAppSelector(getSsoConfig);
+  const spLimits = useAppSelector(getSpLimits);
   const dispatch = useAppDispatch();
 
   const { classes } = useStyles();

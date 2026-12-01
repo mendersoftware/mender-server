@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router';
 
 import { Typography } from '@mui/material';
@@ -34,7 +33,7 @@ import {
   getUserCapabilities,
   getUsersById
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getAuditLogs, getAuditLogsCsvLink, getUserList, setAuditlogsState } from '@northern.tech/store/thunks';
 import { createDownload, getISOStringBoundaries } from '@northern.tech/utils/helpers';
 import dayjs from 'dayjs';
@@ -60,16 +59,16 @@ export const AuditLogs = () => {
   const [date] = useState(getISOStringBoundaries(new Date()));
   const [auditLogsTypes, setAuditLogsTypes] = useState(AUDIT_LOGS_TYPES);
 
-  const events = useSelector(getAuditLog);
-  const eventItem = useSelector(getAuditLogEntry);
-  const { isHosted } = useSelector(getFeatures);
-  const groups = useSelector(getGroupNames);
-  const selectionState = useSelector(getAuditLogSelectionState);
-  const userCapabilities = useSelector(getUserCapabilities);
-  const tenantCapabilities = useSelector(getTenantCapabilities);
-  const users = useSelector(getUsersById);
-  const { token } = useSelector(getCurrentSession);
-  const isSP = useSelector(getIsServiceProvider);
+  const events = useAppSelector(getAuditLog);
+  const eventItem = useAppSelector(getAuditLogEntry);
+  const { isHosted } = useAppSelector(getFeatures);
+  const groups = useAppSelector(getGroupNames);
+  const selectionState = useAppSelector(getAuditLogSelectionState);
+  const userCapabilities = useAppSelector(getUserCapabilities);
+  const tenantCapabilities = useAppSelector(getTenantCapabilities);
+  const users = useAppSelector(getUsersById);
+  const { token } = useAppSelector(getCurrentSession);
+  const isSP = useAppSelector(getIsServiceProvider);
 
   const { start: today, end: tonight } = date;
   const location = useLocation();

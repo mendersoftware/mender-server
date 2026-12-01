@@ -12,14 +12,13 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useMemo, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { ContentSection } from '@northern.tech/common-ui/ContentSection';
 import DetailsIndicator from '@northern.tech/common-ui/DetailsIndicator';
 import DetailsTable from '@northern.tech/common-ui/DetailsTable';
 import { EXTERNAL_PROVIDER } from '@northern.tech/store/constants';
 import { getWebhooks } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { deleteIntegration } from '@northern.tech/store/thunks';
 
 import WebhookManagement from './Management';
@@ -32,7 +31,7 @@ const columns = [
 
 export const Webhooks = () => {
   const [selectedWebhook, setSelectedWebhook] = useState();
-  const webhooks = useSelector(getWebhooks);
+  const webhooks = useAppSelector(getWebhooks);
   const dispatch = useAppDispatch();
 
   const onCancel = () => setSelectedWebhook();

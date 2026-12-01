@@ -13,7 +13,6 @@
 //    limitations under the License.
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router';
 
 import { CloudUpload } from '@mui/icons-material';
@@ -39,7 +38,7 @@ import {
   getUserCapabilities
 } from '@northern.tech/store/selectors';
 import type { RootState } from '@northern.tech/store/store';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { selectManifest, selectRelease, setManifestsListState, setReleasesListState } from '@northern.tech/store/thunks';
 import { useDebounce } from '@northern.tech/utils/debouncehook';
 
@@ -128,7 +127,7 @@ const useStyles = makeStyles()(theme => ({
 
 const Header = ({ canUpload, tab, onTabChanged, onUploadClick, tabs }) => {
   const { classes } = useStyles();
-  const isEnterprise = useSelector(getIsEnterprise);
+  const isEnterprise = useAppSelector(getIsEnterprise);
 
   const { Filters: FilterComponent, upload } = tabbedComponents[tab] ?? {};
   const uploadDisabled = tab === tabbedComponents.manifests.key && !isEnterprise;
@@ -149,14 +148,14 @@ const Header = ({ canUpload, tab, onTabChanged, onUploadClick, tabs }) => {
 };
 
 export const Releases = () => {
-  const tab = useSelector(getActiveTab) ?? tabbedComponents.releases.key;
-  const listState = useSelector(tabbedComponents[tab].getListState);
+  const tab = useAppSelector(getActiveTab) ?? tabbedComponents.releases.key;
+  const listState = useAppSelector(tabbedComponents[tab].getListState);
   const { searchTerm, sort = {}, page, perPage, selectedTags, type } = listState;
-  const selectedRelease = useSelector(getSelectedRelease);
-  const selectedManifest = useSelector(getSelectedManifest);
-  const selectedJob = useSelector(getSelectedJob);
-  const { canUploadReleases } = useSelector(getUserCapabilities);
-  const features = useSelector(getFeatures);
+  const selectedRelease = useAppSelector(getSelectedRelease);
+  const selectedManifest = useAppSelector(getSelectedManifest);
+  const selectedJob = useAppSelector(getSelectedJob);
+  const { canUploadReleases } = useAppSelector(getUserCapabilities);
+  const features = useAppSelector(getFeatures);
   const dispatch = useAppDispatch();
   const { classes } = useStyles();
 

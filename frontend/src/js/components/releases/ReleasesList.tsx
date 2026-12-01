@@ -13,7 +13,6 @@
 //    limitations under the License.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Dropzone from 'react-dropzone';
-import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
 
 import { Typography } from '@mui/material';
@@ -35,7 +34,7 @@ import {
   getSelectedReleases,
   getUserCapabilities
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getExistingReleaseTags, getReleases, getUpdateTypes, removeReleases, selectRelease, setReleasesListState } from '@northern.tech/store/thunks';
 
 import ReleaseDetails, { DeleteReleasesConfirmationDialog, ReleaseQuickActions } from './ReleaseDetails';
@@ -108,8 +107,8 @@ export const ReleasesList = ({ className = '', onFileUploadClick }) => {
   const repoRef = useRef();
   const dropzoneRef = useRef();
   const artifactTimer = useRef<ReturnType<typeof setInterval> | undefined>();
-  const uploading = useSelector(getIsUploading);
-  const releasesListState = useSelector(getReleaseListState);
+  const uploading = useAppSelector(getIsUploading);
+  const releasesListState = useAppSelector(getReleaseListState);
   const {
     isLoading,
     page = defaultPage,
@@ -122,11 +121,11 @@ export const ReleasesList = ({ className = '', onFileUploadClick }) => {
     total,
     type
   } = releasesListState;
-  const hasReleases = useSelector(getHasReleases);
-  const features = useSelector(getFeatures);
-  const releases = useSelector(getReleasesList);
-  const userCapabilities = useSelector(getUserCapabilities);
-  const selectedReleases = useSelector(getSelectedReleases);
+  const hasReleases = useAppSelector(getHasReleases);
+  const features = useAppSelector(getFeatures);
+  const releases = useAppSelector(getReleasesList);
+  const userCapabilities = useAppSelector(getUserCapabilities);
+  const selectedReleases = useAppSelector(getSelectedReleases);
   const dispatch = useAppDispatch();
   const { classes } = useStyles();
   const [addTagsDialog, setAddTagsDialog] = useState(false);

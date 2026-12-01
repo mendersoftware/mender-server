@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { Navigate, useParams } from 'react-router';
 
 import { ChevronRight, InfoOutlined as InfoIcon } from '@mui/icons-material';
@@ -25,7 +24,7 @@ import PageTitle from '@northern.tech/common-ui/PageTitle';
 import storeActions from '@northern.tech/store/actions';
 import { TIMEOUTS } from '@northern.tech/store/constants';
 import { getRecaptchaKey } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { createOrganizationTrial } from '@northern.tech/store/thunks';
 import { stringToBoolean } from '@northern.tech/utils/helpers';
 import Cookies from 'universal-cookie';
@@ -128,8 +127,8 @@ export const Signup = () => {
   const [formValues, setFormValues] = useState<FormData>({ ...defaultValues });
 
   const { campaign = '' } = useParams();
-  const currentUserId = useSelector(state => state.users.currentUserId);
-  const recaptchaSiteKey = useSelector(getRecaptchaKey);
+  const currentUserId = useAppSelector(state => state.users.currentUserId);
+  const recaptchaSiteKey = useAppSelector(getRecaptchaKey);
   const dispatch = useAppDispatch();
   const { classes } = useStyles();
 

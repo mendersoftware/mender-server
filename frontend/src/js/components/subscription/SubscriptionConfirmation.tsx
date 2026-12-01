@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { TaskAlt as TaskAltIcon } from '@mui/icons-material';
 import { Alert, AlertTitle, Button, DialogContent, IconButton, Typography } from '@mui/material';
@@ -22,6 +21,7 @@ import { cleanUp } from '@northern.tech/store/auth';
 import type { AvailableAddon, Plan } from '@northern.tech/store/constants';
 import { getOrganization } from '@northern.tech/store/organizationSlice/selectors';
 import { getProducts } from '@northern.tech/store/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 
 import type { DeviceTypes } from './SubscriptionPage';
 import { formatPrice } from './utils';
@@ -36,11 +36,11 @@ interface SubscriptionConfirmationProps {
 }
 export const SubscriptionConfirmation = (props: SubscriptionConfirmationProps) => {
   const { plan, products, price, orderedAddons, deviceTypes, willLogout } = props;
-  const { plan: currentPlan } = useSelector(getOrganization);
+  const { plan: currentPlan } = useAppSelector(getOrganization);
 
   const productsList = products.map(({ id, quantity }) => `${quantity} ${deviceTypes[id].summaryLabel}`).join(', ');
   const [count, setCount] = useState<number>(60);
-  const backendProducts = useSelector(getProducts);
+  const backendProducts = useAppSelector(getProducts);
   const { addons: ADDONS } = backendProducts!;
 
   const logOut = () => {

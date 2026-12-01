@@ -13,7 +13,6 @@
 //    limitations under the License.
 import { useEffect, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 
 import { Alert, Button, Divider, FormHelperText, Typography, alpha } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
@@ -25,7 +24,7 @@ import { Select } from '@northern.tech/common-ui/forms/Select';
 import TextInput from '@northern.tech/common-ui/forms/TextInput';
 import { EXTERNAL_PROVIDER } from '@northern.tech/store/constants';
 import { getExternalIntegrations, getFeatures, getIsPreview } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { changeIntegration, createIntegration, deleteIntegration, getIntegrations } from '@northern.tech/store/thunks';
 import type { Integration } from '@northern.tech/types/MenderTypes';
 import { customSort } from '@northern.tech/utils/helpers';
@@ -93,7 +92,7 @@ export const IntegrationConfiguration = ({ integration, isLast, onCancel, onDele
   const { credentials = {}, provider } = integration;
   const [isEditing, setIsEditing] = useState(isUnconfigured(credentials));
   const [isDeleting, setIsDeleting] = useState(false);
-  const { hasMultitenancy } = useSelector(getFeatures);
+  const { hasMultitenancy } = useAppSelector(getFeatures);
 
   const { classes } = useStyles();
 
@@ -189,8 +188,8 @@ export const Integrations = () => {
   const [availableIntegrations, setAvailableIntegrations] = useState([]);
   const [configuredIntegrations, setConfiguredIntegrations] = useState<Integration[]>([]);
   const [isConfiguringWebhook, setIsConfiguringWebhook] = useState(false);
-  const integrations = useSelector(getExternalIntegrations);
-  const isPreRelease = useSelector(getIsPreview);
+  const integrations = useAppSelector(getExternalIntegrations);
+  const isPreRelease = useAppSelector(getIsPreview);
   const dispatch = useAppDispatch();
 
   const { classes } = useStyles();

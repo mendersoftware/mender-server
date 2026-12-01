@@ -13,7 +13,6 @@
 //    limitations under the License.
 /* eslint-disable react-hooks/exhaustive-deps */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { Link as RouterLink, useLocation } from 'react-router';
 
 import { Button, Tab, Tabs, Typography, tabClasses } from '@mui/material';
@@ -31,7 +30,7 @@ import {
   getSelectedDeploymentData,
   getUserCapabilities
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { abortDeployment, advanceOnboarding, getDynamicGroups, getGroups, setDeploymentsState } from '@northern.tech/store/thunks';
 import { getISOStringBoundaries } from '@northern.tech/utils/helpers';
 import { useWindowSize } from '@northern.tech/utils/resizehook';
@@ -64,15 +63,15 @@ const routes = {
 };
 
 export const Deployments = () => {
-  const groupsById = useSelector(getGroupsByIdWithoutUngrouped);
-  const devicesById = useSelector(getDevicesById);
-  const isEnterprise = useSelector(getIsEnterprise);
-  const onboardingState = useSelector(getOnboardingState);
-  const pastCount = useSelector(state => state.deployments.byStatus.finished.total);
-  const releases = useSelector(getReleasesById);
-  const selectionState = useSelector(state => state.deployments.selectionState);
-  const { deployment: selectedDeployment } = useSelector(getSelectedDeploymentData);
-  const userCapabilities = useSelector(getUserCapabilities);
+  const groupsById = useAppSelector(getGroupsByIdWithoutUngrouped);
+  const devicesById = useAppSelector(getDevicesById);
+  const isEnterprise = useAppSelector(getIsEnterprise);
+  const onboardingState = useAppSelector(getOnboardingState);
+  const pastCount = useAppSelector(state => state.deployments.byStatus.finished.total);
+  const releases = useAppSelector(getReleasesById);
+  const selectionState = useAppSelector(state => state.deployments.selectionState);
+  const { deployment: selectedDeployment } = useAppSelector(getSelectedDeploymentData);
+  const userCapabilities = useAppSelector(getUserCapabilities);
   const dispatch = useAppDispatch();
 
   const [deploymentObject, setDeploymentObject] = useState<DeploymentPrefill>({});

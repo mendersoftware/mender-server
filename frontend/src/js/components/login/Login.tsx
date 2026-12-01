@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect } from 'react';
-import { useSelector } from 'react-redux';
 
 import { ChevronRight } from '@mui/icons-material';
 import { Button, Typography } from '@mui/material';
@@ -25,7 +24,7 @@ import storeActions from '@northern.tech/store/actions';
 import { getToken } from '@northern.tech/store/auth';
 import { TIMEOUTS, useradmApiUrl } from '@northern.tech/store/constants';
 import { getCurrentUser, getFeatures, getIsEnterprise } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { loginUser, logoutUser } from '@northern.tech/store/thunks';
 import { clearAllRetryTimers } from '@northern.tech/utils/retrytimer';
 import Cookies from 'universal-cookie';
@@ -134,9 +133,9 @@ export const OAuthHeader = ({ buttonProps, type }) => (
 
 export const Login = () => {
   const dispatch = useAppDispatch();
-  const currentUser = useSelector(getCurrentUser);
-  const { isHosted } = useSelector(getFeatures);
-  const isEnterprise = useSelector(getIsEnterprise);
+  const currentUser = useAppSelector(getCurrentUser);
+  const { isHosted } = useAppSelector(getFeatures);
+  const isEnterprise = useAppSelector(getIsEnterprise);
   const { classes } = useStyles();
 
   useEffect(() => {

@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Paper, Typography } from '@mui/material';
 
@@ -30,7 +29,7 @@ import {
   getOnboardingState,
   getUserCapabilities
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeploymentsByStatus, setDeploymentsState } from '@northern.tech/store/thunks';
 import { useWindowSize } from '@northern.tech/utils/resizehook';
 import { clearAllRetryTimers, clearRetryTimer, setRetryTimer } from '@northern.tech/utils/retrytimer';
@@ -44,19 +43,19 @@ const { setSnackbar } = storeActions;
 export const minimalRefreshDeploymentsLength = 2000;
 
 export const Progress = ({ createClick, ...remainder }) => {
-  const { canDeploy } = useSelector(getUserCapabilities);
-  const idAttribute = useSelector(getIdAttribute);
-  const onboardingState = useSelector(getOnboardingState);
-  const isEnterprise = useSelector(getIsEnterprise);
+  const { canDeploy } = useAppSelector(getUserCapabilities);
+  const idAttribute = useAppSelector(getIdAttribute);
+  const onboardingState = useAppSelector(getOnboardingState);
+  const isEnterprise = useAppSelector(getIsEnterprise);
   const {
     finished: { total: pastDeploymentsCount },
     pending: { total: pendingCount },
     inprogress: { total: progressCount }
-  } = useSelector(getDeploymentsByStatusSelector);
-  const progress = useSelector(state => getMappedDeploymentSelection(state, DEPLOYMENT_STATES.inprogress));
-  const pending = useSelector(state => getMappedDeploymentSelection(state, DEPLOYMENT_STATES.pending));
-  const selectionState = useSelector(getDeploymentsSelectionState);
-  const devices = useSelector(getDevicesById);
+  } = useAppSelector(getDeploymentsByStatusSelector);
+  const progress = useAppSelector(state => getMappedDeploymentSelection(state, DEPLOYMENT_STATES.inprogress));
+  const pending = useAppSelector(state => getMappedDeploymentSelection(state, DEPLOYMENT_STATES.pending));
+  const selectionState = useAppSelector(getDeploymentsSelectionState);
+  const devices = useAppSelector(getDevicesById);
   const dispatch = useAppDispatch();
   const dispatchedSetSnackbar = useCallback((...args) => dispatch(setSnackbar(...args)), [dispatch]);
 

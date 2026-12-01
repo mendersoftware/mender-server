@@ -11,8 +11,6 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import { useSelector } from 'react-redux';
-
 import { Chip, Typography } from '@mui/material';
 
 import { mdiFlaskOutline as TestIcon } from '@mdi/js';
@@ -24,6 +22,7 @@ import { TwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
 import { MenderTooltipClickable } from '@northern.tech/common-ui/helptips/MenderTooltip';
 import { DEVICE_STATES } from '@northern.tech/store/constants';
 import { getTestDeviceCount } from '@northern.tech/store/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 
 import { TestDeviceLimit } from '../widgets/TestDeviceLimit';
 import AuthStatus from './AuthStatus';
@@ -42,7 +41,7 @@ const TestDeviceTooltip = ({ testDeviceUsed }: { testDeviceUsed: number }) => (
 export const DeviceIdentity = ({ device, setSnackbar }) => {
   const { created_ts, tier, id, identity_data = {}, status = DEVICE_STATES.accepted, flags = {} } = device;
   const isTestDevice = !!flags.test_device;
-  const testDeviceCount = useSelector(getTestDeviceCount);
+  const testDeviceCount = useAppSelector(getTestDeviceCount);
   const { mac, status: _status, ...remainingIdentity } = identity_data;
 
   const content = {

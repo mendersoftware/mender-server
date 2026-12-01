@@ -13,7 +13,7 @@
 //    limitations under the License.
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { useIdleTimer, workerTimers } from 'react-idle-timer';
-import { Provider, useSelector } from 'react-redux';
+import { Provider } from 'react-redux';
 import { BrowserRouter, useLocation, useNavigate } from 'react-router';
 
 import createCache from '@emotion/cache';
@@ -40,7 +40,7 @@ import {
   getTrackerCode,
   getUserSettings
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { logoutUser } from '@northern.tech/store/thunks';
 import { dark as darkTheme, light as lightTheme } from '@northern.tech/themes/Mender';
 import '@northern.tech/themes/Mender/styles/main.css';
@@ -138,20 +138,20 @@ export const AppRoot = () => {
   const { pathname = '', hash } = useLocation();
 
   const dispatch = useAppDispatch();
-  const { id: currentUser } = useSelector(getCurrentUser);
-  const showDismissHelptipsDialog = useSelector(state => !state.onboarding.complete && state.onboarding.showTipsDialog);
-  const showDeviceConnectionDialog = useSelector(state => state.users.showConnectDeviceDialog);
-  const showStartupNotification = useSelector(state => state.users.showStartupNotification);
-  const showFeedbackDialog = useSelector(state => state.users.showFeedbackDialog);
-  const snackbar = useSelector(getSnackbar);
-  const trackingCode = useSelector(getTrackerCode);
-  const { location: sentryLocation, replaysSessionSampleRate, tracesSampleRate } = useSelector(getSentryConfig);
-  const commit = useSelector(getCommit);
-  const { mode = preferredMode } = useSelector(getUserSettings);
+  const { id: currentUser } = useAppSelector(getCurrentUser);
+  const showDismissHelptipsDialog = useAppSelector(state => !state.onboarding.complete && state.onboarding.showTipsDialog);
+  const showDeviceConnectionDialog = useAppSelector(state => state.users.showConnectDeviceDialog);
+  const showStartupNotification = useAppSelector(state => state.users.showStartupNotification);
+  const showFeedbackDialog = useAppSelector(state => state.users.showFeedbackDialog);
+  const snackbar = useAppSelector(getSnackbar);
+  const trackingCode = useAppSelector(getTrackerCode);
+  const { location: sentryLocation, replaysSessionSampleRate, tracesSampleRate } = useAppSelector(getSentryConfig);
+  const commit = useAppSelector(getCommit);
+  const { mode = preferredMode } = useAppSelector(getUserSettings);
   const { token: storedToken } = getSessionInfo();
-  const { expiresAt, token = storedToken } = useSelector(getCurrentSession);
-  const { id: tenantId } = useSelector(getOrganization);
-  const isUploading = useSelector(getIsUploading);
+  const { expiresAt, token = storedToken } = useAppSelector(getCurrentSession);
+  const { id: tenantId } = useAppSelector(getOrganization);
+  const isUploading = useAppSelector(getIsUploading);
 
   const trackLocationChange = useCallback(pathname => {
     let page = pathname;
@@ -250,7 +250,7 @@ export const AppRoot = () => {
   const globalCssVars = useMemo(() => cssVariables({ theme })['@global'], [theme]);
 
   const dispatchedSetSnackbar = useCallback(message => dispatch(setSnackbar(message)), [dispatch]);
-  const isSP = useSelector(getIsServiceProvider);
+  const isSP = useAppSelector(getIsServiceProvider);
 
   return (
     <ThemeProvider theme={theme}>

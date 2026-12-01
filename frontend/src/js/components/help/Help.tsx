@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { Navigate, useLocation, useParams } from 'react-router';
 
 import { Launch as LaunchIcon } from '@mui/icons-material';
@@ -22,6 +21,7 @@ import LeftNav from '@northern.tech/common-ui/LeftNav';
 import PageTitle from '@northern.tech/common-ui/PageTitle';
 import { SettingsSection } from '@northern.tech/common-ui/SettingsSection';
 import { getFeatures } from '@northern.tech/store/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 
 import Downloads from './Downloads';
 import GetStarted from './GettingStarted';
@@ -82,7 +82,7 @@ export const Help = () => {
   const { pathname } = useLocation();
   const { section } = useParams();
 
-  const { isHosted } = useSelector(getFeatures);
+  const { isHosted } = useAppSelector(getFeatures);
 
   useEffect(() => {
     // generate sidebar links

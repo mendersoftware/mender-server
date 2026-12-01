@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
 
 import { Delete as DeleteIcon, Settings, Square } from '@mui/icons-material';
@@ -24,7 +23,7 @@ import { ConfirmModal } from '@northern.tech/common-ui/ConfirmModal';
 import Loader from '@northern.tech/common-ui/Loader';
 import { ALL_DEVICES, TIMEOUTS, chartTypes, rootfsImageVersion, softwareIndicator, softwareTitleMap } from '@northern.tech/store/constants';
 import { getDeviceReports, getGroupsById } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getReportDataWithoutBackendSupport, updateReportData } from '@northern.tech/store/thunks';
 import { ensureVersionString } from '@northern.tech/store/utils';
 import { isEmpty, toggle } from '@northern.tech/utils/helpers';
@@ -209,8 +208,8 @@ export const DistributionReport = ({ onClick, onSave, selection = {}, software: 
   const [removing, setRemoving] = useState(false);
   const navigate = useNavigate();
   const { classes } = useStyles();
-  const reportsData = useSelector(getDeviceReports);
-  const groupsById = useSelector(getGroupsById);
+  const reportsData = useAppSelector(getDeviceReports);
+  const groupsById = useAppSelector(getGroupsById);
   const dispatch = useAppDispatch();
   const hasGroupDefinition = !!groupsById[group];
   const report = reportsData[reportIndex];

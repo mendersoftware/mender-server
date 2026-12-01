@@ -14,7 +14,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Calendar, dayjsLocalizer } from 'react-big-calendar';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
-import { useSelector } from 'react-redux';
 
 import { CalendarToday as CalendarTodayIcon, List as ListIcon } from '@mui/icons-material';
 import { ToggleButton, ToggleButtonGroup, Typography, alpha } from '@mui/material';
@@ -33,7 +32,7 @@ import {
   getTenantCapabilities,
   getUserCapabilities
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeploymentsByStatus, setDeploymentsState } from '@northern.tech/store/thunks';
 import { isDarkMode } from '@northern.tech/store/utils';
 import { clearAllRetryTimers, clearRetryTimer, setRetryTimer } from '@northern.tech/utils/retrytimer';
@@ -141,16 +140,16 @@ export const Scheduled = ({ createClick, openReport, ...remainder }) => {
   const [calendarEvents, setCalendarEvents] = useState([]);
   const [tabIndex, setTabIndex] = useState(tabs.list.index);
   const timer = useRef();
-  const { canDeploy } = useSelector(getUserCapabilities);
+  const { canDeploy } = useAppSelector(getUserCapabilities);
   const {
     scheduled: { total: count }
-  } = useSelector(getDeploymentsByStatusSelector);
-  const idAttribute = useSelector(getIdAttribute);
-  const devices = useSelector(getDevicesById);
+  } = useAppSelector(getDeploymentsByStatusSelector);
+  const idAttribute = useAppSelector(getIdAttribute);
+  const devices = useAppSelector(getDevicesById);
   // TODO: isEnterprise is misleading here, but is passed down to the DeploymentListItem, this should be renamed
-  const { canDelta: isEnterprise } = useSelector(getTenantCapabilities);
-  const { scheduled: scheduledState } = useSelector(getDeploymentsSelectionState);
-  const items = useSelector(state => getMappedDeploymentSelection(state, type));
+  const { canDelta: isEnterprise } = useAppSelector(getTenantCapabilities);
+  const { scheduled: scheduledState } = useAppSelector(getDeploymentsSelectionState);
+  const items = useAppSelector(state => getMappedDeploymentSelection(state, type));
   const dispatch = useAppDispatch();
   const dispatchedSetSnackbar = useCallback((...args) => dispatch(setSnackbar(...args)), [dispatch]);
   const { classes } = useStyles();

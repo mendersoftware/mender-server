@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { Link as RouterLink } from 'react-router';
 
 import { Launch as LaunchIcon } from '@mui/icons-material';
@@ -38,7 +37,7 @@ import {
 } from '@northern.tech/store/constants';
 import { formatAuditlogs } from '@northern.tech/store/locationutils';
 import { getCurrentSession, getTenantCapabilities, getUserCapabilities } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeviceFileDownloadLink } from '@northern.tech/store/thunks';
 import { createDownload } from '@northern.tech/utils/helpers';
 
@@ -114,10 +113,10 @@ export const DeviceConnection = ({ device }) => {
   const closeTimer = useRef();
   const initTimer = useRef();
 
-  const userCapabilities = useSelector(getUserCapabilities);
+  const userCapabilities = useAppSelector(getUserCapabilities);
   const { canAuditlog, canTroubleshoot } = userCapabilities;
-  const { hasAuditlogs, hasDeviceConnect } = useSelector(getTenantCapabilities);
-  const { token } = useSelector(getCurrentSession);
+  const { hasAuditlogs, hasDeviceConnect } = useAppSelector(getTenantCapabilities);
+  const { token } = useAppSelector(getCurrentSession);
   const { classes } = useStyles();
   const { connect_status, connect_updated_ts, isOffline, tier } = device;
   const [connectionStatus, setConnectionStatus] = useState(connect_status);

@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
 
 // material ui
 import { Button } from '@mui/material';
@@ -22,7 +21,7 @@ import { makeStyles } from 'tss-react/mui';
 import { ConfirmModal } from '@northern.tech/common-ui/ConfirmModal';
 import { DEVICE_DISMISSAL_STATE, DEVICE_STATES, onboardingSteps } from '@northern.tech/store/constants';
 import { getUserCapabilities } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { advanceOnboarding, deleteAuthset, updateDeviceAuth } from '@northern.tech/store/thunks';
 import pluralize from 'pluralize';
 
@@ -45,7 +44,7 @@ export const Authsets = ({ decommission, device, listRef }) => {
   const [confirmDecommission, setConfirmDecommission] = useState(false);
   const [loading, setLoading] = useState<string>();
   const dispatch = useAppDispatch();
-  const userCapabilities = useSelector(getUserCapabilities);
+  const userCapabilities = useAppSelector(getUserCapabilities);
   const { classes } = useStyles();
   const { auth_sets = [], status = DEVICE_STATES.accepted } = device;
   const { canManageDevices } = userCapabilities;

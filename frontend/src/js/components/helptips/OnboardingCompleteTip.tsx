@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useRef } from 'react';
-import { useSelector } from 'react-redux';
 
 import { CheckCircle as CheckCircleIcon } from '@mui/icons-material';
 import { Button, Typography } from '@mui/material';
@@ -21,14 +20,14 @@ import Loader from '@northern.tech/common-ui/Loader';
 import { MenderTooltipClickable } from '@northern.tech/common-ui/helptips/MenderTooltip';
 import { DEVICE_STATES, onboardingSteps } from '@northern.tech/store/constants';
 import { getDemoDeviceAddress } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeviceById, getDevicesByStatus, setOnboardingComplete } from '@northern.tech/store/thunks';
 import type { PositioningStrategy } from '@popperjs/core';
 
 export const OnboardingCompleteTip = ({ anchor, targetUrl }) => {
   const timer = useRef();
   const dispatch = useAppDispatch();
-  const url = useSelector(getDemoDeviceAddress) || targetUrl;
+  const url = useAppSelector(getDemoDeviceAddress) || targetUrl;
 
   useEffect(() => {
     dispatch(getDevicesByStatus({ status: DEVICE_STATES.accepted }))

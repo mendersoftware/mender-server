@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import {
   AutoAwesomeOutlined as AutoAwesomeIcon,
@@ -26,7 +25,7 @@ import { makeStyles } from 'tss-react/mui';
 import { Link } from '@northern.tech/common-ui/Link';
 import { SparkleAnimation } from '@northern.tech/common-ui/Sparkles';
 import { getGlobalSettings, getUserRoles } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { generateDeploymentLogAnalysis, submitUserFeedback } from '@northern.tech/store/thunks';
 import copy from 'copy-to-clipboard';
 import dayjs from 'dayjs';
@@ -120,8 +119,8 @@ export const AiLogAnalysis = ({ deployment, deviceId }: AiLogAnalysisProps) => {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState('');
   const [analysisError, setAnalysisError] = useState<string | null>(null);
-  const { aiFeatures = {} } = useSelector(getGlobalSettings);
-  const { isAdmin } = useSelector(getUserRoles);
+  const { aiFeatures = {} } = useAppSelector(getGlobalSettings);
+  const { isAdmin } = useAppSelector(getUserRoles);
 
   const { enabled: isAiEnabled } = aiFeatures;
   const slideOutRef = useRef<HTMLDivElement | null>(null);

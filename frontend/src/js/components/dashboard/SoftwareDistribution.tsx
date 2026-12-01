@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useMemo, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { BarChart as BarChartIcon } from '@mui/icons-material';
 import { Typography } from '@mui/material';
@@ -29,7 +28,7 @@ import {
   getIsEnterprise,
   getUserSettingsInitialized
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeviceAttributes, getReportDataWithoutBackendSupport, saveUserSettings } from '@northern.tech/store/thunks';
 import { isEmpty } from '@northern.tech/utils/helpers';
 
@@ -106,15 +105,15 @@ const checkRequestLimitReached = (reports, deviceRetrievalLimit, total) => {
 };
 
 export const SoftwareDistribution = () => {
-  const reports = useSelector(getDeviceReportsForUser);
-  const groups = useSelector(getGroupsByIdWithoutUngrouped);
-  const attributes = useSelector(getAttributesList);
-  const { accepted: total } = useSelector(getDeviceCountsByStatus);
+  const reports = useAppSelector(getDeviceReportsForUser);
+  const groups = useAppSelector(getGroupsByIdWithoutUngrouped);
+  const attributes = useAppSelector(getAttributesList);
+  const { accepted: total } = useAppSelector(getDeviceCountsByStatus);
   const hasDevices = !!total;
-  const isEnterprise = useSelector(getIsEnterprise);
-  const hasUserSettingsInitialized = useSelector(getUserSettingsInitialized);
-  const deviceRetrievalLimit = useSelector(state => state.deployments.deploymentDeviceLimit);
-  const reportsData = useSelector(getDeviceReports);
+  const isEnterprise = useAppSelector(getIsEnterprise);
+  const hasUserSettingsInitialized = useAppSelector(getUserSettingsInitialized);
+  const deviceRetrievalLimit = useAppSelector(state => state.deployments.deploymentDeviceLimit);
+  const reportsData = useAppSelector(getDeviceReports);
   const hasReportsData = reportsData.every(report => !isEmpty(report));
   const [visibleCount, setVisibleCount] = useState(hasReportsData ? reportsData.length : 1);
   const dispatch = useAppDispatch();

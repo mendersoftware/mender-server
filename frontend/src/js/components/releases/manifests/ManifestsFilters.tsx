@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Typography } from '@mui/material';
 
@@ -21,14 +20,14 @@ import { ControlledCheckboxAutocomplete } from '@northern.tech/common-ui/forms/C
 import ClickFilter from '@northern.tech/common-ui/forms/ClickFilter';
 import { Filters } from '@northern.tech/common-ui/forms/Filters';
 import { getIsEnterprise, getManifestTags, getManifestsListState } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { setManifestsListState } from '@northern.tech/store/thunks';
 import pluralize from 'pluralize';
 
 export const ManifestsFilters = ({ classes }: { classes: Record<string, string> }) => {
-  const { selectedTags = [], searchTerm = '', searchTotal, total } = useSelector(getManifestsListState);
-  const existingTags = useSelector(getManifestTags);
-  const isEnterprise = useSelector(getIsEnterprise);
+  const { selectedTags = [], searchTerm = '', searchTotal, total } = useAppSelector(getManifestsListState);
+  const existingTags = useAppSelector(getManifestTags);
+  const isEnterprise = useAppSelector(getIsEnterprise);
   const dispatch = useAppDispatch();
 
   const manifestSearchUpdated = useCallback(searchTerm => dispatch(setManifestsListState({ searchTerm })), [dispatch]);

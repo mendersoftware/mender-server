@@ -13,7 +13,6 @@
 //    limitations under the License.
 import { useEffect } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 
 import { Button, DialogActions, DialogContent, FormControl, FormHelperText, TextField, Typography } from '@mui/material';
 
@@ -22,13 +21,13 @@ import { BaseDialog } from '@northern.tech/common-ui/dialogs/BaseDialog';
 import { ControlledAutoComplete } from '@northern.tech/common-ui/forms/Autocomplete';
 import { getDeviceIdentityAttributes } from '@northern.tech/store/devicesSlice/selectors';
 import { getDeviceAttributes } from '@northern.tech/store/devicesSlice/thunks';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getIdAttribute } from '@northern.tech/store/usersSlice/selectors';
 import { saveGlobalSettings } from '@northern.tech/store/usersSlice/thunks';
 
 export const DeviceIdentityDialog = ({ open, onClose }) => {
-  const attributes = useSelector(getDeviceIdentityAttributes);
-  const selectedAttribute = useSelector(getIdAttribute);
+  const attributes = useAppSelector(getDeviceIdentityAttributes);
+  const selectedAttribute = useAppSelector(getIdAttribute);
   const dispatch = useAppDispatch();
   const selectedOption = attributes.find(({ value }) => value === selectedAttribute.attribute) ?? null;
   const methods = useForm({ defaultValues: { attribute: selectedOption } });

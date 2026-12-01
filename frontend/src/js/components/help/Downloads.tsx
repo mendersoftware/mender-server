@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import React, { useCallback, useMemo, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { ArrowDropDown, ExpandMore, FileDownloadOutlined as FileDownloadIcon, Launch } from '@mui/icons-material';
 import { Accordion, AccordionDetails, AccordionSummary, Chip, Menu, MenuItem, Typography } from '@mui/material';
@@ -21,7 +20,7 @@ import CommonDocsLink from '@northern.tech/common-ui/DocsLink';
 import storeActions from '@northern.tech/store/actions';
 import { canAccess } from '@northern.tech/store/constants';
 import { getCurrentSession, getCurrentUser, getIsEnterprise, getTenantCapabilities } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { detectOsIdentifier, toggle } from '@northern.tech/utils/helpers';
 import copy from 'copy-to-clipboard';
 import Cookies from 'universal-cookie';
@@ -315,10 +314,10 @@ export const Downloads = () => {
   const [currentLocation, setCurrentLocation] = useState('');
   const [os] = useState(detectOsIdentifier());
   const dispatch = useAppDispatch();
-  const { tokens = [] } = useSelector(getCurrentUser);
-  const { token } = useSelector(getCurrentSession);
-  const isEnterprise = useSelector(getIsEnterprise);
-  const tenantCapabilities = useSelector(getTenantCapabilities);
+  const { tokens = [] } = useAppSelector(getCurrentUser);
+  const { token } = useAppSelector(getCurrentSession);
+  const isEnterprise = useAppSelector(getIsEnterprise);
+  const tenantCapabilities = useAppSelector(getTenantCapabilities);
 
   const availableTools = useMemo(
     () =>

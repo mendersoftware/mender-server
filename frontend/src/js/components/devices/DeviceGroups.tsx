@@ -46,7 +46,7 @@ import {
   getTenantCapabilities,
   getUserCapabilities
 } from '@northern.tech/store/selectors';
-import { useAppDispatch, useAppSelector as useSelector } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import {
   addDynamicGroup,
   addStaticGroup,
@@ -110,18 +110,18 @@ export const DeviceGroups = () => {
   const deviceConnectionRef = useRef();
   const { status: statusParam } = useParams();
 
-  const { groupCount, selectedGroup, groupFilters = [] } = useSelector(getSelectedGroupInfo);
-  const filteringAttributes = useSelector(getSortedFilteringAttributes);
-  const userCapabilities = useSelector(getUserCapabilities);
-  const tenantCapabilities = useSelector(getTenantCapabilities);
+  const { groupCount, selectedGroup, groupFilters = [] } = useAppSelector(getSelectedGroupInfo);
+  const filteringAttributes = useAppSelector(getSortedFilteringAttributes);
+  const userCapabilities = useAppSelector(getUserCapabilities);
+  const tenantCapabilities = useAppSelector(getTenantCapabilities);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { groupNames, ...groupsByType } = useSelector(getGroupsSelector);
-  const deviceListState = useSelector(state => state.devices.deviceList);
-  const filters = useSelector(getDeviceFilters);
-  const { accepted: acceptedCount, pending: pendingCount } = useSelector(getDeviceCountsByStatus);
-  const showDeviceConnectionDialog = useSelector(state => state.users.showConnectDeviceDialog);
-  const onboardingState = useSelector(getOnboardingState);
-  const isEnterprise = useSelector(getIsEnterprise);
+  const { groupNames, ...groupsByType } = useAppSelector(getGroupsSelector);
+  const deviceListState = useAppSelector(state => state.devices.deviceList);
+  const filters = useAppSelector(getDeviceFilters);
+  const { accepted: acceptedCount, pending: pendingCount } = useAppSelector(getDeviceCountsByStatus);
+  const showDeviceConnectionDialog = useAppSelector(state => state.users.showConnectDeviceDialog);
+  const onboardingState = useAppSelector(getOnboardingState);
+  const isEnterprise = useAppSelector(getIsEnterprise);
   const dispatch = useAppDispatch();
   const isInitialized = useRef(false);
   const location = useLocation();
@@ -135,8 +135,8 @@ export const DeviceGroups = () => {
   });
 
   const { refreshTrigger, selectedId, state: selectedState } = deviceListState;
-  const selectedDevice = useSelector(state => getDeviceById(state, selectedId));
-  const idAttribute = useSelector(getIdAttribute);
+  const selectedDevice = useAppSelector(state => getDeviceById(state, selectedId));
+  const idAttribute = useAppSelector(getIdAttribute);
 
   useEffect(() => {
     dispatch(getTestDeviceCount());

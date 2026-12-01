@@ -11,12 +11,11 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import { useSelector } from 'react-redux';
-
 import { Alert, Button, Typography } from '@mui/material';
 
 import { SupportLink } from '@northern.tech/common-ui/SupportLink';
 import { getBillingProfile, getCard, getOrganization } from '@northern.tech/store/organizationSlice/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 
 import { CardDetails } from './Billing';
 
@@ -42,9 +41,9 @@ const Address = props => {
 
 export const BillingDetails = props => {
   const { setChangeBilling, hideCard, editDisabled } = props;
-  const card = useSelector(getCard);
-  const organization = useSelector(getOrganization);
-  const billing = useSelector(getBillingProfile);
+  const card = useAppSelector(getCard);
+  const organization = useAppSelector(getOrganization);
+  const billing = useAppSelector(getBillingProfile);
   const { trial: isTrial } = organization;
 
   return (

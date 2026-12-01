@@ -12,13 +12,13 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useWatch } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 
 import { Button, DialogActions, DialogContent } from '@mui/material';
 
 import { BaseDialog } from '@northern.tech/common-ui/dialogs/BaseDialog';
 import Form from '@northern.tech/common-ui/forms/Form';
 import { getGroups } from '@northern.tech/store/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 
 import GroupDefinition from './GroupDefinition';
 
@@ -47,7 +47,7 @@ const CreateGroupContent = ({ groups, onClose, selectedDevices }) => {
 export const CreateGroup = ({ addListOfDevices, onClose, selectedDevices }) => {
   const title = `Add ${selectedDevices.length ? 'selected ' : ''}devices to group`;
 
-  const { static: staticGroups } = useSelector(getGroups);
+  const { static: staticGroups } = useAppSelector(getGroups);
   const groups = staticGroups.map(g => g.groupId);
 
   const onSubmit = ({ group }) => addListOfDevices(selectedDevices, group);

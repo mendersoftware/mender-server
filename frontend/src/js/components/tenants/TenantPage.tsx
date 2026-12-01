@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { Link as RouterLink } from 'react-router';
 
 import { Button, Paper, Typography } from '@mui/material';
@@ -21,7 +20,7 @@ import { makeStyles } from 'tss-react/mui';
 import { Link } from '@northern.tech/common-ui/Link';
 import PageTitle from '@northern.tech/common-ui/PageTitle';
 import { getSpLimits, getTenantListWithLimits } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getTenants } from '@northern.tech/store/thunks';
 import { isEmpty, toggle } from '@northern.tech/utils/helpers';
 
@@ -62,8 +61,8 @@ export const TenantPage = () => {
   const [showCreate, setShowCreate] = useState<boolean>(false);
   const { classes } = useStyles();
 
-  const { selectedTenant, tenants } = useSelector(getTenantListWithLimits);
-  const spLimits = useSelector(getSpLimits);
+  const { selectedTenant, tenants } = useAppSelector(getTenantListWithLimits);
+  const spLimits = useAppSelector(getSpLimits);
 
   const onToggleCreation = useCallback(() => setShowCreate(toggle), []);
   const tenant = selectedTenant && tenants.find((tenant: Tenant) => selectedTenant === tenant.id);

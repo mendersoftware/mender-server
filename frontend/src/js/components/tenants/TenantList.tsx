@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useRef } from 'react';
-import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router';
 
 import { Alert, Tooltip, Typography } from '@mui/material';
@@ -25,7 +24,7 @@ import Time from '@northern.tech/common-ui/Time';
 import { SORTING_OPTIONS } from '@northern.tech/store/constants';
 import { useLocationParams } from '@northern.tech/store/liststatehook';
 import { getDisabledTiers, getTenantListWithLimits } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { setTenantsListState } from '@northern.tech/store/thunks';
 
 import { getLimitStatus } from '../header/DeviceNotifications';
@@ -105,8 +104,8 @@ const columns: ColumnDefinition<Tenant>[] = [
 ];
 
 export const TenantList = () => {
-  const disabledTiers: string[] = useSelector(getDisabledTiers);
-  const tenantListState = useSelector(getTenantListWithLimits);
+  const disabledTiers: string[] = useAppSelector(getDisabledTiers);
+  const tenantListState = useAppSelector(getTenantListWithLimits);
   const { tenants, page = 1, perPage, selectedTenant, sort = {}, total } = tenantListState;
   const dispatch = useAppDispatch();
   const isInitialized = useRef(false);

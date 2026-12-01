@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Alert, Button, Chip, Collapse, Switch, Typography } from '@mui/material';
 
@@ -21,7 +20,7 @@ import { SettingsItem } from '@northern.tech/common-ui/SettingsItem';
 import storeActions from '@northern.tech/store/actions';
 import { twoFAStates } from '@northern.tech/store/constants';
 import { getCurrentUser, getHas2FA } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { disableUser2fa, enableUser2fa, get2FAQRCode, verify2FA, verifyEmailStart } from '@northern.tech/store/thunks';
 
 import AuthSetup from './twofactorauth-steps/AuthSetup';
@@ -30,9 +29,9 @@ import EmailVerification from './twofactorauth-steps/EmailVerification';
 const { setSnackbar } = storeActions;
 
 export const TwoFactorAuthSetup = ({ needsVerification, setShowNotice }) => {
-  const currentUser = useSelector(getCurrentUser);
-  const has2FA = useSelector(getHas2FA);
-  const qrImage = useSelector(state => state.users.qrCode);
+  const currentUser = useAppSelector(getCurrentUser);
+  const has2FA = useAppSelector(getHas2FA);
+  const qrImage = useAppSelector(state => state.users.qrCode);
   const [confirmDisable, setConfirmDisable] = useState(false);
   const [qrExpanded, setQrExpanded] = useState(false);
   const [is2FAEnabled, setIs2FAEnabled] = useState(has2FA);

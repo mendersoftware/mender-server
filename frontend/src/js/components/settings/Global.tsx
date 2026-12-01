@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { AutoAwesomeOutlined as AutoAwesomeIcon, Edit as EditIcon } from '@mui/icons-material';
 import { Button, Checkbox, FormControlLabel, Typography, outlinedInputClasses } from '@mui/material';
@@ -39,7 +38,7 @@ import {
   getUserCapabilities,
   getUserRoles
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { changeNotificationSetting, getDeviceAttributes, getGlobalSettings, saveGlobalSettings } from '@northern.tech/store/thunks';
 import type { Scope } from '@northern.tech/types/MenderTypes';
 import { useDebounce } from '@northern.tech/utils/debouncehook';
@@ -101,14 +100,14 @@ export const IdAttributeSelection = ({ attributes, onSave, selectedAttribute = '
 
 export const GlobalSettings = () => {
   const dispatch = useAppDispatch();
-  const attributes = useSelector(getDeviceIdentityAttributes) as DisplayableAttribute[];
-  const { isAdmin } = useSelector(getUserRoles);
-  const notificationChannelSettings = useSelector(state => state.monitor.settings.global.channels);
-  const offlineThresholdSettings = useSelector(getOfflineThresholdSettings);
-  const { attribute: selectedAttribute } = useSelector(getIdAttribute);
-  const settings = useSelector(getGlobalSettingsSelector);
-  const tenantCapabilities = useSelector(getTenantCapabilities);
-  const userCapabilities = useSelector(getUserCapabilities);
+  const attributes = useAppSelector(getDeviceIdentityAttributes) as DisplayableAttribute[];
+  const { isAdmin } = useAppSelector(getUserRoles);
+  const notificationChannelSettings = useAppSelector(state => state.monitor.settings.global.channels);
+  const offlineThresholdSettings = useAppSelector(getOfflineThresholdSettings);
+  const { attribute: selectedAttribute } = useAppSelector(getIdAttribute);
+  const settings = useAppSelector(getGlobalSettingsSelector);
+  const tenantCapabilities = useAppSelector(getTenantCapabilities);
+  const userCapabilities = useAppSelector(getUserCapabilities);
   // settings & the deployments API store retries; the UI presents attempts = retries + 1
   const persistedAttempts = Number(settings.retries ?? 0) + 1;
   const [channelSettings, setChannelSettings] = useState(notificationChannelSettings);
@@ -123,10 +122,10 @@ export const GlobalSettings = () => {
   const { enabled: isAiEnabled, trainingEnabled: isAiTrainingEnabled } = aiFeatures;
   const { hasMonitor, isEnterprise } = tenantCapabilities;
   const { canManageReleases, canManageUsers } = userCapabilities;
-  const { trial: isTrial = true } = useSelector(getOrganization);
-  const { hasDelta: hasDeltaArtifactGeneration } = useSelector(state => state.deployments.config) ?? {};
-  const { hasAiEnabled, hasMultitenancy, isHosted } = useSelector(getFeatures);
-  const isPreview = useSelector(getIsPreview);
+  const { trial: isTrial = true } = useAppSelector(getOrganization);
+  const { hasDelta: hasDeltaArtifactGeneration } = useAppSelector(state => state.deployments.config) ?? {};
+  const { hasAiEnabled, hasMultitenancy, isHosted } = useAppSelector(getFeatures);
+  const isPreview = useAppSelector(getIsPreview);
   const canPersistSettings = window.sessionStorage.getItem(settingsKeys.initialized) && timer.current && canManageUsers;
 
   const isValidInterval = (value: number | null): value is number => value != null && value > 0 && value <= maxOfflineIntervalDays;

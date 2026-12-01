@@ -12,12 +12,11 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 // material ui
-import { useSelector } from 'react-redux';
-
 import { CheckCircle as CheckIcon } from '@mui/icons-material';
 import { Skeleton, Tooltip, Typography } from '@mui/material';
 
 import { getDeviceLimitStats, getFeatures } from '@northern.tech/store/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 import pluralize from 'pluralize';
 
 import { DeviceLimit } from '../../header/DeviceNotifications';
@@ -29,8 +28,8 @@ export const AcceptedDevices = props => {
   const { devicesCount, onClick } = props;
   const onWidgetClick = () => onClick({ route: '/devices/accepted' });
 
-  const mappedLimits = useSelector(getDeviceLimitStats);
-  const { isHosted } = useSelector(getFeatures);
+  const mappedLimits = useAppSelector(getDeviceLimitStats);
+  const { isHosted } = useAppSelector(getFeatures);
 
   const limits = mappedLimits.map(({ type, total, limit }) => (
     <Tooltip

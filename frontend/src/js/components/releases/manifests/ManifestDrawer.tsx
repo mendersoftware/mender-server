@@ -14,7 +14,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Dropzone from 'react-dropzone';
 import { FormProvider, useForm } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 
 import { Close, UploadFile } from '@mui/icons-material';
 import { ExpandLess as ExpandLessIcon, ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
@@ -33,7 +32,7 @@ import TextInput from '@northern.tech/common-ui/forms/TextInput';
 import { tagValidationRules } from '@northern.tech/common-ui/forms/validations';
 import { getManifestTags } from '@northern.tech/store/releasesSlice/selectors';
 import { checkReleasesExistence, generateManifest, getManifest, getSoftware, uploadManifest } from '@northern.tech/store/releasesSlice/thunks';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getExistingSoftwareTags } from '@northern.tech/store/thunks';
 import type { ManifestContent, Software } from '@northern.tech/types/MenderTypes';
 import { parseAllDocuments, stringify } from 'yaml';
@@ -136,7 +135,7 @@ export const AddManifestDrawer = ({ copyFromManifest, onClose, open }: AddManife
   const [existingReleases, setExistingReleases] = useState<Record<string, boolean>>({});
   const { classes } = useStyles();
   const dispatch = useAppDispatch();
-  const existingTags = useSelector(getManifestTags);
+  const existingTags = useAppSelector(getManifestTags);
   useEffect(() => {
     if (!parsedManifest?.component_types) {
       return;

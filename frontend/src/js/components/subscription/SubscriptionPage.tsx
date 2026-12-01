@@ -13,7 +13,6 @@
 //    limitations under the License.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useFormContext, useWatch } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router';
 
 import { Alert, Button, Checkbox, FormControl, FormControlLabel, Radio, RadioGroup, Typography, outlinedInputClasses } from '@mui/material';
@@ -31,7 +30,7 @@ import type { Addon, AddonId, AvailableAddon, AvailablePlans } from '@northern.t
 import { TIMEOUTS } from '@northern.tech/store/constants';
 import type { PricePreview, ProductConfig, ProductTier } from '@northern.tech/store/organizationSlice/types';
 import { getAcceptedDevices, getAppInitDone, getDeviceLimits, getOrganization, getProducts, getStripeKey } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import {
   getBillingPreview,
   getCurrentCard,
@@ -157,10 +156,10 @@ const SubscriptionForm = ({
   initialPreviewPrice
 }: SubscriptionFormProps) => {
   const { setValue, watch, control, setFocus } = useFormContext<FormData>();
-  const currentDeviceLimits = useSelector(getDeviceLimits);
-  const { counts: accepted } = useSelector(getAcceptedDevices);
-  const deviceStatisticsLoaded = useSelector(getAppInitDone);
-  const org = useSelector(getOrganization);
+  const currentDeviceLimits = useAppSelector(getDeviceLimits);
+  const { counts: accepted } = useAppSelector(getAcceptedDevices);
+  const deviceStatisticsLoaded = useAppSelector(getAppInitDone);
+  const org = useAppSelector(getOrganization);
   const dispatch = useAppDispatch();
   const { plans: PLANS, addons: ADDONS } = products;
   const planOrder = Object.keys(PLANS);
@@ -577,10 +576,10 @@ const SubscriptionForm = ({
 };
 
 export const SubscriptionPageContent = () => {
-  const currentDeviceTierLimits = useSelector(getDeviceLimits);
-  const stripeAPIKey = useSelector(getStripeKey);
-  const org = useSelector(getOrganization);
-  const products = useSelector(getProducts);
+  const currentDeviceTierLimits = useAppSelector(getDeviceLimits);
+  const stripeAPIKey = useAppSelector(getStripeKey);
+  const org = useAppSelector(getOrganization);
+  const products = useAppSelector(getProducts);
   const dispatch = useAppDispatch();
   const { plans: PLANS = {}, tiers: backendTiers = [] } = products || {};
   const deviceTypes = useMemo(
@@ -732,7 +731,7 @@ export const SubscriptionPageContent = () => {
 };
 
 export const SubscriptionPage = () => {
-  const products = useSelector(getProducts);
+  const products = useAppSelector(getProducts);
   const dispatch = useAppDispatch();
 
   const isLoaded = products && typeof products === 'object';

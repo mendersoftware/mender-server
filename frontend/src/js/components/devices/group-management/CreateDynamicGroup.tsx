@@ -11,20 +11,19 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import { useSelector } from 'react-redux';
-
 import { Button, DialogActions, DialogContent, Typography } from '@mui/material';
 
 import { BaseDialog } from '@northern.tech/common-ui/dialogs/BaseDialog';
 import Form from '@northern.tech/common-ui/forms/Form';
 import TextInput from '@northern.tech/common-ui/forms/TextInput';
 import { getGroupNames } from '@northern.tech/store/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 
 import { groupNameValidationRules } from './GroupDefinition';
 
 export const CreateDynamicGroup = ({ onClose, onCreate }) => {
   // a dynamic group can't reuse the name of any existing group, static or dynamic
-  const groups = useSelector(getGroupNames);
+  const groups = useAppSelector(getGroupNames);
 
   const onSubmit = ({ groupName }) => onCreate(groupName);
 

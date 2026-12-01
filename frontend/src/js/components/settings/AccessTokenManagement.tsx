@@ -13,7 +13,6 @@
 //    limitations under the License.
 import { useEffect, useMemo, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 
 // material ui
 import { Alert, Button, DialogActions, DialogContent, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
@@ -28,7 +27,7 @@ import TextInput from '@northern.tech/common-ui/forms/TextInput';
 import type { Role } from '@northern.tech/store/constants';
 import { canAccess as canShow } from '@northern.tech/store/constants';
 import { getCurrentUser, getIsEnterprise, getRolesById } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { generateToken, getTokens, revokeToken } from '@northern.tech/store/thunks';
 import type { PersonalAccessToken } from '@northern.tech/types/MenderTypes';
 import { customSort, toggle } from '@northern.tech/utils/helpers';
@@ -170,9 +169,9 @@ export const AccessTokenManagement = () => {
   const [showGeneration, setShowGeneration] = useState(false);
   const [newToken, setNewToken] = useState<string>();
   const [tokenToRevoke, setTokenToRevoke] = useState<PersonalAccessToken>();
-  const isEnterprise = useSelector(getIsEnterprise);
-  const { tokens = [], roles: userRoles = [], id } = useSelector(getCurrentUser);
-  const rolesById = useSelector(getRolesById);
+  const isEnterprise = useAppSelector(getIsEnterprise);
+  const { tokens = [], roles: userRoles = [], id } = useAppSelector(getCurrentUser);
+  const rolesById = useAppSelector(getRolesById);
   const dispatch = useAppDispatch();
 
   useEffect(() => {

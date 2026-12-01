@@ -11,10 +11,9 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import { useSelector } from 'react-redux';
-
 import Loader from '@northern.tech/common-ui/Loader';
 import { getCurrentSession } from '@northern.tech/store/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 
 import TerminalPlayer from './TerminalPlayer';
 import type { EventDetailsProps } from './utils';
@@ -22,7 +21,7 @@ import { SessionInfo, useSessionDetails } from './utils';
 
 export const TerminalSession = ({ item, onClose }: EventDetailsProps) => {
   const { sessionDetails, isLoading, sessionMeta } = useSessionDetails(item);
-  const { token } = useSelector(getCurrentSession);
+  const { token } = useAppSelector(getCurrentSession);
 
   if (isLoading) {
     return <Loader show={true} />;

@@ -13,7 +13,6 @@
 //    limitations under the License.
 import { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 
 import { Typography } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
@@ -22,7 +21,7 @@ import PageTitle from '@northern.tech/common-ui/PageTitle';
 import Form from '@northern.tech/common-ui/forms/Form';
 import TextInput from '@northern.tech/common-ui/forms/TextInput';
 import { getOrganization } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { requestPlanChange } from '@northern.tech/store/thunks';
 
 const useStyles = makeStyles()(() => ({
@@ -53,7 +52,7 @@ const RequestForm = () => {
 };
 
 export const LimitChangeRequestForm = () => {
-  const { id: tenantId } = useSelector(getOrganization);
+  const { id: tenantId } = useAppSelector(getOrganization);
   const { classes } = useStyles();
 
   const dispatch = useAppDispatch();

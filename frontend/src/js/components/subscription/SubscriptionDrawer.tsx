@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { CheckCircleOutlined as CheckCircleOutlinedIcon, ErrorOutlined as ErrorOutlineIcon } from '@mui/icons-material';
 import { Alert, AlertTitle, Button, CircularProgress, Typography } from '@mui/material';
@@ -28,7 +27,7 @@ import Form from '@northern.tech/common-ui/forms/Form';
 import type { AvailableAddon, Plan } from '@northern.tech/store/constants';
 import type { Organization, ProductPlan } from '@northern.tech/store/organizationSlice/types';
 import { getBillingProfile, getCard, getCurrentUser, getSubscription } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import {
   confirmCardUpdate,
   createBillingProfile,
@@ -76,10 +75,10 @@ const emptyAddress: Address = { city: '', country: '', line1: '', postal_code: '
 export const SubscriptionDrawer = (props: SubscriptionDrawerProps) => {
   const { onClose, previewPrice, order, isTrial, plan: selectedPlan, organization, currentPlan, deviceTypes } = props;
   const { id: currentPlanId, name: currentPlanName } = currentPlan;
-  const { email } = useSelector(getCurrentUser);
-  const card = useSelector(getCard);
-  const billing = useSelector(getBillingProfile);
-  const currentSubscription = useSelector(getSubscription);
+  const { email } = useAppSelector(getCurrentUser);
+  const card = useAppSelector(getCard);
+  const billing = useAppSelector(getBillingProfile);
+  const currentSubscription = useAppSelector(getSubscription);
   const initialValues = { email, name: organization?.name || '', line1: '', city: '', postal_code: '', country: null };
   const [formInitialValues, setFormInitialValues] = useState(initialValues);
   const [isValid, setIsValid] = useState(false);

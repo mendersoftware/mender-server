@@ -11,8 +11,6 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import { useSelector } from 'react-redux';
-
 import { Schedule as HelpIcon } from '@mui/icons-material';
 import { Button } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
@@ -21,7 +19,7 @@ import DocsLink from '@northern.tech/common-ui/DocsLink';
 import storeActions from '@northern.tech/store/actions';
 import { ALL_DEVICES, onboardingSteps } from '@northern.tech/store/constants';
 import { getOnboardingState } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { advanceOnboarding, setOnboardingComplete } from '@northern.tech/store/thunks';
 
 import BaseOnboardingTip, { BaseOnboardingTooltip } from './BaseOnoardingTip';
@@ -76,7 +74,7 @@ const useStyles = makeStyles()(() => ({
 }));
 export const DevicesAcceptedOnboarding = props => {
   const dispatch = useAppDispatch();
-  const { approach } = useSelector(getOnboardingState);
+  const { approach } = useAppSelector(getOnboardingState);
   const isMcu = approach === 'mcu';
   const { classes } = useStyles();
   return (

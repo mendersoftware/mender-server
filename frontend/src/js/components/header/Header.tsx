@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { Link as RouterLink } from 'react-router';
 
 import { AccountCircle as AccountCircleIcon, LogoutOutlined as ExitIcon, ExpandMore } from '@mui/icons-material';
@@ -60,7 +59,7 @@ import {
   getUserSettings,
   getUserSettingsInitialized
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import {
   cancelFileUpload,
   getAllDeviceCounts,
@@ -171,13 +170,13 @@ const AccountMenu = () => {
   const [anchorEl, setAnchorEl] = useState(null);
   const [tenantSwitcherShowing, setTenantSwitcherShowing] = useState(false);
   const [showLogoutConfirmation, setShowLogoutConfirmation] = useState(false);
-  const uploads = useSelector(getUploads);
-  const hasReadHelptips = useSelector(getReadAllHelptips);
-  const { email, tenants = [] } = useSelector(getCurrentUser);
-  const tooltips = useSelector(getTooltipsById);
-  const { name } = useSelector(getOrganization);
-  const isEnterprise = useSelector(getIsEnterprise);
-  const { hasMultitenancy, isHosted } = useSelector(getFeatures);
+  const uploads = useAppSelector(getUploads);
+  const hasReadHelptips = useAppSelector(getReadAllHelptips);
+  const { email, tenants = [] } = useAppSelector(getCurrentUser);
+  const tooltips = useAppSelector(getTooltipsById);
+  const { name } = useAppSelector(getOrganization);
+  const isEnterprise = useAppSelector(getIsEnterprise);
+  const { hasMultitenancy, isHosted } = useAppSelector(getFeatures);
   const multitenancy = hasMultitenancy || isEnterprise || isHosted;
   const dispatch = useAppDispatch();
   const { classes } = useStyles();
@@ -307,21 +306,21 @@ export const Header = ({ isDarkMode }) => {
   const { classes } = useStyles();
   const [hasOfferCookie, setHasOfferCookie] = useState(false);
 
-  const organization = useSelector(getOrganization);
-  const announcement = useSelector(getHostedAnnouncement);
-  const feedbackProbability = useSelector(getFeedbackProbability);
-  const firstLoginAfterSignup = useSelector(getIsFirstLogin);
-  const { feedbackCollectedAt, trackingConsentGiven: hasTrackingEnabled, firstLoginTimestamp } = useSelector(getUserSettings);
-  const { isAdmin } = useSelector(getUserRoles);
-  const { inprogress: inprogressDeployments } = useSelector(getDeploymentsByStatus);
+  const organization = useAppSelector(getOrganization);
+  const announcement = useAppSelector(getHostedAnnouncement);
+  const feedbackProbability = useAppSelector(getFeedbackProbability);
+  const firstLoginAfterSignup = useAppSelector(getIsFirstLogin);
+  const { feedbackCollectedAt, trackingConsentGiven: hasTrackingEnabled, firstLoginTimestamp } = useAppSelector(getUserSettings);
+  const { isAdmin } = useAppSelector(getUserRoles);
+  const { inprogress: inprogressDeployments } = useAppSelector(getDeploymentsByStatus);
   const { total: inProgress } = inprogressDeployments;
-  const isEnterprise = useSelector(getIsEnterprise);
-  const { hasFeedbackEnabled, isHosted } = useSelector(getFeatures);
-  const { accepted: acceptedDevices, pending: pendingDevices } = useSelector(getDeviceCountsByStatus);
-  const userSettingInitialized = useSelector(getUserSettingsInitialized);
-  const user = useSelector(getCurrentUser);
-  const { token } = useSelector(getCurrentSession);
-  const isSp = useSelector(getIsServiceProvider);
+  const isEnterprise = useAppSelector(getIsEnterprise);
+  const { hasFeedbackEnabled, isHosted } = useAppSelector(getFeatures);
+  const { accepted: acceptedDevices, pending: pendingDevices } = useAppSelector(getDeviceCountsByStatus);
+  const userSettingInitialized = useAppSelector(getUserSettingsInitialized);
+  const user = useAppSelector(getCurrentUser);
+  const { token } = useAppSelector(getCurrentSession);
+  const isSp = useAppSelector(getIsServiceProvider);
   const dispatch = useAppDispatch();
   const deviceTimer = useRef();
   const feedbackTimer = useRef();
