@@ -21,8 +21,8 @@ from typing import Optional
 from typing_extensions import Annotated
 from mender_client.models.new_configuration_deployment import NewConfigurationDeployment
 from mender_client.models.new_configuration_deployment_response import NewConfigurationDeploymentResponse
-from mender_client.models.new_tenant import NewTenant
 from mender_client.models.provision_device import ProvisionDevice
+from mender_client.models.provision_tenant import ProvisionTenant
 
 from mender_client.api_client import ApiClient, RequestSerialized
 from mender_client.api_response import ApiResponse
@@ -1673,7 +1673,7 @@ class DeviceConfigureInternalAPIApi:
     @validate_call
     def device_config_internal_provision_tenant(
         self,
-        new_tenant: Optional[NewTenant] = None,
+        provision_tenant: Optional[ProvisionTenant] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1690,8 +1690,8 @@ class DeviceConfigureInternalAPIApi:
         """Initialize internal state for a new tenant
 
 
-        :param new_tenant:
-        :type new_tenant: NewTenant
+        :param provision_tenant:
+        :type provision_tenant: ProvisionTenant
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1715,7 +1715,7 @@ class DeviceConfigureInternalAPIApi:
         """ # noqa: E501
 
         _param = self._device_config_internal_provision_tenant_serialize(
-            new_tenant=new_tenant,
+            provision_tenant=provision_tenant,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1741,7 +1741,7 @@ class DeviceConfigureInternalAPIApi:
     @validate_call
     def device_config_internal_provision_tenant_with_http_info(
         self,
-        new_tenant: Optional[NewTenant] = None,
+        provision_tenant: Optional[ProvisionTenant] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1758,8 +1758,8 @@ class DeviceConfigureInternalAPIApi:
         """Initialize internal state for a new tenant
 
 
-        :param new_tenant:
-        :type new_tenant: NewTenant
+        :param provision_tenant:
+        :type provision_tenant: ProvisionTenant
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1783,7 +1783,7 @@ class DeviceConfigureInternalAPIApi:
         """ # noqa: E501
 
         _param = self._device_config_internal_provision_tenant_serialize(
-            new_tenant=new_tenant,
+            provision_tenant=provision_tenant,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1809,7 +1809,7 @@ class DeviceConfigureInternalAPIApi:
     @validate_call
     def device_config_internal_provision_tenant_without_preload_content(
         self,
-        new_tenant: Optional[NewTenant] = None,
+        provision_tenant: Optional[ProvisionTenant] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1826,8 +1826,8 @@ class DeviceConfigureInternalAPIApi:
         """Initialize internal state for a new tenant
 
 
-        :param new_tenant:
-        :type new_tenant: NewTenant
+        :param provision_tenant:
+        :type provision_tenant: ProvisionTenant
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1851,7 +1851,7 @@ class DeviceConfigureInternalAPIApi:
         """ # noqa: E501
 
         _param = self._device_config_internal_provision_tenant_serialize(
-            new_tenant=new_tenant,
+            provision_tenant=provision_tenant,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1872,7 +1872,7 @@ class DeviceConfigureInternalAPIApi:
 
     def _device_config_internal_provision_tenant_serialize(
         self,
-        new_tenant,
+        provision_tenant,
         _request_auth,
         _content_type,
         _headers,
@@ -1898,8 +1898,8 @@ class DeviceConfigureInternalAPIApi:
         # process the header parameters
         # process the form parameters
         # process the body parameter
-        if new_tenant is not None:
-            _body_params = new_tenant
+        if provision_tenant is not None:
+            _body_params = provision_tenant
 
 
         # set the HTTP header `Accept`

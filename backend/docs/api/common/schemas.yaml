@@ -175,7 +175,7 @@ components:
         body:
           type: string
       type: object
-    NewTenant:
+    ProvisionTenant:
       type: object
       properties:
         tenant_id:

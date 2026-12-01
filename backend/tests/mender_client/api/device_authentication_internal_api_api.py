@@ -23,7 +23,7 @@ from mender_client.models.count import Count
 from mender_client.models.device import Device
 from mender_client.models.external_device import ExternalDevice
 from mender_client.models.limit import Limit
-from mender_client.models.new_tenant import NewTenant
+from mender_client.models.provision_tenant import ProvisionTenant
 from mender_client.models.status import Status
 from mender_client.models.udpate_device_auth import UdpateDeviceAuth
 
@@ -1081,7 +1081,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_create_tenant(
         self,
-        new_tenant: NewTenant,
+        provision_tenant: ProvisionTenant,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1099,8 +1099,8 @@ class DeviceAuthenticationInternalAPIApi:
 
         Sets up all tenant-related infrastructure, e.g. a migrated tenant's database.
 
-        :param new_tenant: (required)
-        :type new_tenant: NewTenant
+        :param provision_tenant: (required)
+        :type provision_tenant: ProvisionTenant
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1124,7 +1124,7 @@ class DeviceAuthenticationInternalAPIApi:
         """ # noqa: E501
 
         _param = self._device_auth_internal_create_tenant_serialize(
-            new_tenant=new_tenant,
+            provision_tenant=provision_tenant,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1150,7 +1150,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_create_tenant_with_http_info(
         self,
-        new_tenant: NewTenant,
+        provision_tenant: ProvisionTenant,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1168,8 +1168,8 @@ class DeviceAuthenticationInternalAPIApi:
 
         Sets up all tenant-related infrastructure, e.g. a migrated tenant's database.
 
-        :param new_tenant: (required)
-        :type new_tenant: NewTenant
+        :param provision_tenant: (required)
+        :type provision_tenant: ProvisionTenant
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1193,7 +1193,7 @@ class DeviceAuthenticationInternalAPIApi:
         """ # noqa: E501
 
         _param = self._device_auth_internal_create_tenant_serialize(
-            new_tenant=new_tenant,
+            provision_tenant=provision_tenant,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1219,7 +1219,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_create_tenant_without_preload_content(
         self,
-        new_tenant: NewTenant,
+        provision_tenant: ProvisionTenant,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1237,8 +1237,8 @@ class DeviceAuthenticationInternalAPIApi:
 
         Sets up all tenant-related infrastructure, e.g. a migrated tenant's database.
 
-        :param new_tenant: (required)
-        :type new_tenant: NewTenant
+        :param provision_tenant: (required)
+        :type provision_tenant: ProvisionTenant
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1262,7 +1262,7 @@ class DeviceAuthenticationInternalAPIApi:
         """ # noqa: E501
 
         _param = self._device_auth_internal_create_tenant_serialize(
-            new_tenant=new_tenant,
+            provision_tenant=provision_tenant,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1283,7 +1283,7 @@ class DeviceAuthenticationInternalAPIApi:
 
     def _device_auth_internal_create_tenant_serialize(
         self,
-        new_tenant,
+        provision_tenant,
         _request_auth,
         _content_type,
         _headers,
@@ -1309,8 +1309,8 @@ class DeviceAuthenticationInternalAPIApi:
         # process the header parameters
         # process the form parameters
         # process the body parameter
-        if new_tenant is not None:
-            _body_params = new_tenant
+        if provision_tenant is not None:
+            _body_params = provision_tenant
 
 
         # set the HTTP header `Accept`

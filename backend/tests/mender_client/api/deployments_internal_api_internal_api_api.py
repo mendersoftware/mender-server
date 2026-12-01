@@ -24,7 +24,7 @@ from mender_client.models.deployment_v1_internal import DeploymentV1Internal
 from mender_client.models.device_deployment import DeviceDeployment
 from mender_client.models.last_device_deployment_req import LastDeviceDeploymentReq
 from mender_client.models.last_device_deployments_statuses import LastDeviceDeploymentsStatuses
-from mender_client.models.new_tenant import NewTenant
+from mender_client.models.provision_tenant import ProvisionTenant
 from mender_client.models.storage_limit import StorageLimit
 from mender_client.models.storage_settings import StorageSettings
 from mender_client.models.storage_usage import StorageUsage
@@ -870,7 +870,7 @@ class DeploymentsInternalAPIInternalAPIApi:
     @validate_call
     def deployments_internal_create_tenant(
         self,
-        new_tenant: Annotated[NewTenant, Field(description="New tenant descriptor.")],
+        provision_tenant: Annotated[ProvisionTenant, Field(description="New tenant descriptor.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -888,8 +888,8 @@ class DeploymentsInternalAPIInternalAPIApi:
 
         Sets up all tenant-related infrastructure, e.g. a migrated tenant's database. 
 
-        :param new_tenant: New tenant descriptor. (required)
-        :type new_tenant: NewTenant
+        :param provision_tenant: New tenant descriptor. (required)
+        :type provision_tenant: ProvisionTenant
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -913,7 +913,7 @@ class DeploymentsInternalAPIInternalAPIApi:
         """ # noqa: E501
 
         _param = self._deployments_internal_create_tenant_serialize(
-            new_tenant=new_tenant,
+            provision_tenant=provision_tenant,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -939,7 +939,7 @@ class DeploymentsInternalAPIInternalAPIApi:
     @validate_call
     def deployments_internal_create_tenant_with_http_info(
         self,
-        new_tenant: Annotated[NewTenant, Field(description="New tenant descriptor.")],
+        provision_tenant: Annotated[ProvisionTenant, Field(description="New tenant descriptor.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -957,8 +957,8 @@ class DeploymentsInternalAPIInternalAPIApi:
 
         Sets up all tenant-related infrastructure, e.g. a migrated tenant's database. 
 
-        :param new_tenant: New tenant descriptor. (required)
-        :type new_tenant: NewTenant
+        :param provision_tenant: New tenant descriptor. (required)
+        :type provision_tenant: ProvisionTenant
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -982,7 +982,7 @@ class DeploymentsInternalAPIInternalAPIApi:
         """ # noqa: E501
 
         _param = self._deployments_internal_create_tenant_serialize(
-            new_tenant=new_tenant,
+            provision_tenant=provision_tenant,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1008,7 +1008,7 @@ class DeploymentsInternalAPIInternalAPIApi:
     @validate_call
     def deployments_internal_create_tenant_without_preload_content(
         self,
-        new_tenant: Annotated[NewTenant, Field(description="New tenant descriptor.")],
+        provision_tenant: Annotated[ProvisionTenant, Field(description="New tenant descriptor.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1026,8 +1026,8 @@ class DeploymentsInternalAPIInternalAPIApi:
 
         Sets up all tenant-related infrastructure, e.g. a migrated tenant's database. 
 
-        :param new_tenant: New tenant descriptor. (required)
-        :type new_tenant: NewTenant
+        :param provision_tenant: New tenant descriptor. (required)
+        :type provision_tenant: ProvisionTenant
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1051,7 +1051,7 @@ class DeploymentsInternalAPIInternalAPIApi:
         """ # noqa: E501
 
         _param = self._deployments_internal_create_tenant_serialize(
-            new_tenant=new_tenant,
+            provision_tenant=provision_tenant,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1072,7 +1072,7 @@ class DeploymentsInternalAPIInternalAPIApi:
 
     def _deployments_internal_create_tenant_serialize(
         self,
-        new_tenant,
+        provision_tenant,
         _request_auth,
         _content_type,
         _headers,
@@ -1098,8 +1098,8 @@ class DeploymentsInternalAPIInternalAPIApi:
         # process the header parameters
         # process the form parameters
         # process the body parameter
-        if new_tenant is not None:
-            _body_params = new_tenant
+        if provision_tenant is not None:
+            _body_params = provision_tenant
 
 
         # set the HTTP header `Accept`

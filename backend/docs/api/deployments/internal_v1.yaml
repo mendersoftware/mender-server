@@ -173,7 +173,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: ../common/schemas.yaml#/components/schemas/NewTenant
+              $ref: ../common/schemas.yaml#/components/schemas/ProvisionTenant
         description: New tenant descriptor.
         required: true
       responses:

@@ -24,9 +24,9 @@ from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
-class NewTenant(BaseModel):
+class ProvisionTenant(BaseModel):
     """
-    NewTenant
+    ProvisionTenant
     """ # noqa: E501
     tenant_id: Annotated[str, Field(strict=True, max_length=24)] = Field(description="Tenant identifier")
     __properties: ClassVar[List[str]] = ["tenant_id"]
@@ -56,7 +56,7 @@ class NewTenant(BaseModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of NewTenant from a JSON string"""
+        """Create an instance of ProvisionTenant from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -81,7 +81,7 @@ class NewTenant(BaseModel):
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of NewTenant from a dict"""
+        """Create an instance of ProvisionTenant from a dict"""
         if obj is None:
             return None
 

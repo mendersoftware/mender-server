@@ -184,7 +184,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: ../common/schemas.yaml#/components/schemas/NewTenant
+              $ref: ../common/schemas.yaml#/components/schemas/ProvisionTenant
       responses:
         '201':
           description: Tenant was successfully provisioned.

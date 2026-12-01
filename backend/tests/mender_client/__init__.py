@@ -143,7 +143,6 @@ __all__ = [
     "NewDeployment",
     "NewDeploymentSpec",
     "NewDeviceInternalProvision",
-    "NewTenant",
     "OwnUserUpdateV2",
     "PersonalAccessToken",
     "PersonalAccessTokenRequest",
@@ -152,6 +151,7 @@ __all__ = [
     "PlanLimits",
     "PreAuthSet",
     "ProvisionDevice",
+    "ProvisionTenant",
     "ReleaseUpdate",
     "ReleaseV1",
     "ReleaseV2",
@@ -317,7 +317,6 @@ from mender_client.models.new_configuration_deployment_response import NewConfig
 from mender_client.models.new_deployment import NewDeployment as NewDeployment
 from mender_client.models.new_deployment_spec import NewDeploymentSpec as NewDeploymentSpec
 from mender_client.models.new_device_internal_provision import NewDeviceInternalProvision as NewDeviceInternalProvision
-from mender_client.models.new_tenant import NewTenant as NewTenant
 from mender_client.models.own_user_update_v2 import OwnUserUpdateV2 as OwnUserUpdateV2
 from mender_client.models.personal_access_token import PersonalAccessToken as PersonalAccessToken
 from mender_client.models.personal_access_token_request import PersonalAccessTokenRequest as PersonalAccessTokenRequest
@@ -326,6 +325,7 @@ from mender_client.models.plan_binding_details import PlanBindingDetails as Plan
 from mender_client.models.plan_limits import PlanLimits as PlanLimits
 from mender_client.models.pre_auth_set import PreAuthSet as PreAuthSet
 from mender_client.models.provision_device import ProvisionDevice as ProvisionDevice
+from mender_client.models.provision_tenant import ProvisionTenant as ProvisionTenant
 from mender_client.models.release_update import ReleaseUpdate as ReleaseUpdate
 from mender_client.models.release_v1 import ReleaseV1 as ReleaseV1
 from mender_client.models.release_v2 import ReleaseV2 as ReleaseV2

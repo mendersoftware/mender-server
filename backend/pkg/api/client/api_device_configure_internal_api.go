@@ -827,11 +827,11 @@ func (a *DeviceConfigureInternalAPIAPIService) DeviceConfigInternalProvisionDevi
 type ApiDeviceConfigInternalProvisionTenantRequest struct {
 	ctx context.Context
 	ApiService DeviceConfigureInternalAPIAPI
-	newTenant *NewTenant
+	provisionTenant *ProvisionTenant
 }
 
-func (r ApiDeviceConfigInternalProvisionTenantRequest) NewTenant(newTenant NewTenant) ApiDeviceConfigInternalProvisionTenantRequest {
-	r.newTenant = &newTenant
+func (r ApiDeviceConfigInternalProvisionTenantRequest) ProvisionTenant(provisionTenant ProvisionTenant) ApiDeviceConfigInternalProvisionTenantRequest {
+	r.provisionTenant = &provisionTenant
 	return r
 }
 
@@ -889,7 +889,7 @@ func (a *DeviceConfigureInternalAPIAPIService) DeviceConfigInternalProvisionTena
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	// body params
-	localVarPostBody = r.newTenant
+	localVarPostBody = r.provisionTenant
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err

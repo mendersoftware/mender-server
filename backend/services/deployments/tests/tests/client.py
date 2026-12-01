@@ -505,7 +505,7 @@ class InternalApiClient(BaseApiClient):
 
     def create_tenant(self, tenant_id):
         r = internal_v1_client().deployments_internal_create_tenant_with_http_info(
-            new_tenant=mender_client.NewTenant(tenant_id=tenant_id)
+            provision_tenant=mender_client.ProvisionTenant(tenant_id=tenant_id)
         )
         return r.status_code
 

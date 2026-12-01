@@ -120,7 +120,6 @@ mender_client/models/new_configuration_deployment_response.py
 mender_client/models/new_deployment.py
 mender_client/models/new_deployment_spec.py
 mender_client/models/new_device_internal_provision.py
-mender_client/models/new_tenant.py
 mender_client/models/own_user_update_v2.py
 mender_client/models/personal_access_token.py
 mender_client/models/personal_access_token_request.py
@@ -129,6 +128,7 @@ mender_client/models/plan_binding_details.py
 mender_client/models/plan_limits.py
 mender_client/models/pre_auth_set.py
 mender_client/models/provision_device.py
+mender_client/models/provision_tenant.py
 mender_client/models/release_update.py
 mender_client/models/release_v1.py
 mender_client/models/release_v2.py

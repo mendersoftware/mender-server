@@ -19,7 +19,7 @@ from typing_extensions import Annotated
 from pydantic import Field, StrictInt, StrictStr, field_validator
 from typing import List, Optional
 from typing_extensions import Annotated
-from mender_client.models.new_tenant import NewTenant
+from mender_client.models.provision_tenant import ProvisionTenant
 from mender_client.models.user import User
 from mender_client.models.user_new_internal import UserNewInternal
 
@@ -1768,7 +1768,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
     @validate_call
     def useradm_create_tenant(
         self,
-        new_tenant: NewTenant,
+        provision_tenant: ProvisionTenant,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1785,8 +1785,8 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
         """Create a tenant with provided configuration.
 
 
-        :param new_tenant: (required)
-        :type new_tenant: NewTenant
+        :param provision_tenant: (required)
+        :type provision_tenant: ProvisionTenant
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1810,7 +1810,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
         """ # noqa: E501
 
         _param = self._useradm_create_tenant_serialize(
-            new_tenant=new_tenant,
+            provision_tenant=provision_tenant,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1836,7 +1836,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
     @validate_call
     def useradm_create_tenant_with_http_info(
         self,
-        new_tenant: NewTenant,
+        provision_tenant: ProvisionTenant,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1853,8 +1853,8 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
         """Create a tenant with provided configuration.
 
 
-        :param new_tenant: (required)
-        :type new_tenant: NewTenant
+        :param provision_tenant: (required)
+        :type provision_tenant: ProvisionTenant
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1878,7 +1878,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
         """ # noqa: E501
 
         _param = self._useradm_create_tenant_serialize(
-            new_tenant=new_tenant,
+            provision_tenant=provision_tenant,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1904,7 +1904,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
     @validate_call
     def useradm_create_tenant_without_preload_content(
         self,
-        new_tenant: NewTenant,
+        provision_tenant: ProvisionTenant,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1921,8 +1921,8 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
         """Create a tenant with provided configuration.
 
 
-        :param new_tenant: (required)
-        :type new_tenant: NewTenant
+        :param provision_tenant: (required)
+        :type provision_tenant: ProvisionTenant
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1946,7 +1946,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
         """ # noqa: E501
 
         _param = self._useradm_create_tenant_serialize(
-            new_tenant=new_tenant,
+            provision_tenant=provision_tenant,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1967,7 +1967,7 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
 
     def _useradm_create_tenant_serialize(
         self,
-        new_tenant,
+        provision_tenant,
         _request_auth,
         _content_type,
         _headers,
@@ -1993,8 +1993,8 @@ class UserAdministrationAndAuthenticationInternalAPIApi:
         # process the header parameters
         # process the form parameters
         # process the body parameter
-        if new_tenant is not None:
-            _body_params = new_tenant
+        if provision_tenant is not None:
+            _body_params = provision_tenant
 
 
         # set the HTTP header `Accept`
