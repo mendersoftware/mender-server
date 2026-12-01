@@ -32,6 +32,7 @@ import { DEVICE_STATES, TIMEOUTS, UNGROUPED_GROUP, onboardingSteps } from '@nort
 import { advanceOnboarding } from '@northern.tech/store/onboardingSlice/thunks';
 import {
   getDeviceById,
+  getDeviceListState,
   getFeatures,
   getMappedDevicesList,
   getOnboardingState,
@@ -150,7 +151,7 @@ export const DeviceQuickActions = ({ actionCallbacks, deviceId, selectedGroup })
   const userCapabilities = useAppSelector(getUserCapabilities);
   const { isAtLimit: isAtTestDeviceLimit } = useTestDeviceLimit();
 
-  const { selection: selectedRows } = useAppSelector(state => state.devices.deviceList);
+  const { selection: selectedRows } = useAppSelector(getDeviceListState);
   const singleDevice = useAppSelector(state => getDeviceById(state, deviceId));
   const devices = useAppSelector(state => getMappedDevicesList(state, 'deviceList'));
   const deviceActionRef = useRef<HTMLDivElement>();

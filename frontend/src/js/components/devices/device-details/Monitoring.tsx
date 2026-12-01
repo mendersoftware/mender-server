@@ -111,7 +111,7 @@ const MonitoringAlerts = ({ alerts, onDetailsClick, muted = false }) => {
 
 const paginationCutoff = defaultPerPage;
 export const DeviceMonitoring = ({ device, onDetailsClick }) => {
-  const { hasMonitor } = useAppSelector(state => getTenantCapabilities(state));
+  const { hasMonitor } = useAppSelector(getTenantCapabilities);
   const { alerts = [], latest: latestAlerts = [] } = useAppSelector(state => state.monitor.alerts.byDeviceId[device.id]) ?? {};
   const alertListState = useAppSelector(state => state.monitor.alerts.alertList) ?? {};
   const offlineThresholdSettings = useAppSelector(getOfflineThresholdSettings);

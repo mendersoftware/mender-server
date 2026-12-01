@@ -22,6 +22,7 @@ import storeActions from '@northern.tech/store/actions';
 import { ALL_DEVICES, DEPLOYMENT_ROUTES, DEPLOYMENT_STATES, listDefaultsByState, onboardingSteps } from '@northern.tech/store/constants';
 import { useLocationParams } from '@northern.tech/store/liststatehook';
 import {
+  getDeploymentsSelectionState,
   getDevicesById,
   getGroupsByIdWithoutUngrouped,
   getIsEnterprise,
@@ -69,7 +70,7 @@ export const Deployments = () => {
   const onboardingState = useAppSelector(getOnboardingState);
   const pastCount = useAppSelector(state => state.deployments.byStatus.finished.total);
   const releases = useAppSelector(getReleasesById);
-  const selectionState = useAppSelector(state => state.deployments.selectionState);
+  const selectionState = useAppSelector(getDeploymentsSelectionState);
   const { deployment: selectedDeployment } = useAppSelector(getSelectedDeploymentData);
   const userCapabilities = useAppSelector(getUserCapabilities);
   const dispatch = useAppDispatch();

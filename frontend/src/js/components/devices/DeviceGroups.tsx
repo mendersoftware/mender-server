@@ -37,6 +37,7 @@ import {
   getDeviceById,
   getDeviceCountsByStatus,
   getDeviceFilters,
+  getDeviceListState,
   getGroups as getGroupsSelector,
   getIdAttribute,
   getIsEnterprise,
@@ -116,7 +117,7 @@ export const DeviceGroups = () => {
   const tenantCapabilities = useAppSelector(getTenantCapabilities);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { groupNames, ...groupsByType } = useAppSelector(getGroupsSelector);
-  const deviceListState = useAppSelector(state => state.devices.deviceList);
+  const deviceListState = useAppSelector(getDeviceListState);
   const filters = useAppSelector(getDeviceFilters);
   const { accepted: acceptedCount, pending: pendingCount } = useAppSelector(getDeviceCountsByStatus);
   const showDeviceConnectionDialog = useAppSelector(state => state.users.showConnectDeviceDialog);

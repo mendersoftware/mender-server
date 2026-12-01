@@ -29,6 +29,7 @@ import {
   getAvailableIssueOptionsByType,
   getDeviceCountsByStatus,
   getDeviceFilters,
+  getDeviceListState,
   getFilterAttributes,
   getIdAttribute,
   getMappedDevicesList,
@@ -170,7 +171,7 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
   const allCount = acceptedCount + rejectedCount;
   const availableIssueOptions = useAppSelector(getAvailableIssueOptionsByType);
   const customColumnSizes = useAppSelector(state => state.users.customColumns);
-  const deviceListState = useAppSelector(state => state.devices.deviceList);
+  const deviceListState = useAppSelector(getDeviceListState);
   const { total: deviceCount } = deviceListState;
   const filters = useAppSelector(getDeviceFilters);
   const idAttribute = useAppSelector(getIdAttribute);

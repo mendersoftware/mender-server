@@ -27,7 +27,7 @@ import Form from '@northern.tech/common-ui/forms/Form';
 import PasswordInput from '@northern.tech/common-ui/forms/PasswordInput';
 import TextInput from '@northern.tech/common-ui/forms/TextInput';
 import { DARK_MODE, LIGHT_MODE, OWN_USER_ID, settingsKeys } from '@northern.tech/store/constants';
-import { getCurrentSession, getCurrentUser, getFeatures, getIsEnterprise, getUserSettings } from '@northern.tech/store/selectors';
+import { getCurrentSession, getCurrentUser, getFeatures, getIsEnterprise, getTrackerCode, getUserSettings } from '@northern.tech/store/selectors';
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import {
   cancelEmailChange,
@@ -93,7 +93,7 @@ export const SelfUserManagement = () => {
   const { isOAuth2, isSSO, provider } = getUserSSOState(currentUser);
   const canHave2FA = (isEnterprise || isHosted) && !isSSO;
   const { email, id: userId } = currentUser;
-  const hasTracking = useAppSelector(state => !!state.app.trackerCode);
+  const hasTracking = !!useAppSelector(getTrackerCode);
   const { trackingConsentGiven: hasTrackingConsent } = useAppSelector(getUserSettings);
   const isDarkMode = useTheme().palette.mode === DARK_MODE;
   const { token } = useAppSelector(getCurrentSession);
