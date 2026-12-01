@@ -407,7 +407,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NewTenant'
+              $ref: '#/components/schemas/ProvisionTenant'
         description: New tenant descriptor.
         required: true
       responses:
@@ -3137,7 +3137,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NewTenant'
+              $ref: '#/components/schemas/ProvisionTenant'
       responses:
         '201':
           description: Tenant was successfully provisioned.
@@ -3847,7 +3847,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NewTenant'
+              $ref: '#/components/schemas/ProvisionTenant'
       responses:
         '201':
           description: Tenant initialized successfully.
@@ -4713,7 +4713,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NewTenant'
+              $ref: '#/components/schemas/ProvisionTenant'
         required: true
       responses:
         '201':
@@ -6487,7 +6487,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/NewTenant'
+              $ref: '#/components/schemas/ProvisionTenant'
         required: true
       responses:
         '201':
@@ -7688,7 +7688,7 @@ components:
         body:
           type: string
       type: object
-    NewTenant:
+    ProvisionTenant:
       type: object
       properties:
         tenant_id:

@@ -783,11 +783,11 @@ func (a *DeviceInventoryInternalAPIAPIService) InventoryInternalCheckLivelinessE
 type ApiInventoryInternalCreateTenantRequest struct {
 	ctx context.Context
 	ApiService DeviceInventoryInternalAPIAPI
-	newTenant *NewTenant
+	provisionTenant *ProvisionTenant
 }
 
-func (r ApiInventoryInternalCreateTenantRequest) NewTenant(newTenant NewTenant) ApiInventoryInternalCreateTenantRequest {
-	r.newTenant = &newTenant
+func (r ApiInventoryInternalCreateTenantRequest) ProvisionTenant(provisionTenant ProvisionTenant) ApiInventoryInternalCreateTenantRequest {
+	r.provisionTenant = &provisionTenant
 	return r
 }
 
@@ -829,8 +829,8 @@ func (a *DeviceInventoryInternalAPIAPIService) InventoryInternalCreateTenantExec
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
-	if r.newTenant == nil {
-		return nil, reportError("newTenant is required and must be specified")
+	if r.provisionTenant == nil {
+		return nil, reportError("provisionTenant is required and must be specified")
 	}
 
 	// to determine the Content-Type header
@@ -851,7 +851,7 @@ func (a *DeviceInventoryInternalAPIAPIService) InventoryInternalCreateTenantExec
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
 	// body params
-	localVarPostBody = r.newTenant
+	localVarPostBody = r.provisionTenant
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return nil, err

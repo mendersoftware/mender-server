@@ -116,7 +116,6 @@ model_new_configuration_deployment_response.go
 model_new_deployment.go
 model_new_deployment_spec.go
 model_new_device_internal_provision.go
-model_new_tenant.go
 model_own_user_update_v2.go
 model_personal_access_token.go
 model_personal_access_token_request.go
@@ -125,6 +124,7 @@ model_plan_binding_details.go
 model_plan_limits.go
 model_pre_auth_set.go
 model_provision_device.go
+model_provision_tenant.go
 model_release_update.go
 model_release_v1.go
 model_release_v2.go

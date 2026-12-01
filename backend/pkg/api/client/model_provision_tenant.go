@@ -16,38 +16,38 @@ import (
 	"fmt"
 )
 
-// checks if the NewTenant type satisfies the MappedNullable interface at compile time
-var _ MappedNullable = &NewTenant{}
+// checks if the ProvisionTenant type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &ProvisionTenant{}
 
-// NewTenant struct for NewTenant
-type NewTenant struct {
+// ProvisionTenant struct for ProvisionTenant
+type ProvisionTenant struct {
 	// Tenant identifier
 	TenantId string `json:"tenant_id" validate:"regexp=^([0-9a-fA-F]{24}|)$"`
 	AdditionalProperties map[string]interface{}
 }
 
-type _NewTenant NewTenant
+type _ProvisionTenant ProvisionTenant
 
-// NewNewTenant instantiates a new NewTenant object
+// NewProvisionTenant instantiates a new ProvisionTenant object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewNewTenant(tenantId string) *NewTenant {
-	this := NewTenant{}
+func NewProvisionTenant(tenantId string) *ProvisionTenant {
+	this := ProvisionTenant{}
 	this.TenantId = tenantId
 	return &this
 }
 
-// NewNewTenantWithDefaults instantiates a new NewTenant object
+// NewProvisionTenantWithDefaults instantiates a new ProvisionTenant object
 // This constructor will only assign default values to properties that have it defined,
 // but it doesn't guarantee that properties required by API are set
-func NewNewTenantWithDefaults() *NewTenant {
-	this := NewTenant{}
+func NewProvisionTenantWithDefaults() *ProvisionTenant {
+	this := ProvisionTenant{}
 	return &this
 }
 
 // GetTenantId returns the TenantId field value
-func (o *NewTenant) GetTenantId() string {
+func (o *ProvisionTenant) GetTenantId() string {
 	if o == nil {
 		var ret string
 		return ret
@@ -58,7 +58,7 @@ func (o *NewTenant) GetTenantId() string {
 
 // GetTenantIdOk returns a tuple with the TenantId field value
 // and a boolean to check if the value has been set.
-func (o *NewTenant) GetTenantIdOk() (*string, bool) {
+func (o *ProvisionTenant) GetTenantIdOk() (*string, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -66,11 +66,11 @@ func (o *NewTenant) GetTenantIdOk() (*string, bool) {
 }
 
 // SetTenantId sets field value
-func (o *NewTenant) SetTenantId(v string) {
+func (o *ProvisionTenant) SetTenantId(v string) {
 	o.TenantId = v
 }
 
-func (o NewTenant) MarshalJSON() ([]byte, error) {
+func (o ProvisionTenant) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
 		return []byte{}, err
@@ -78,7 +78,7 @@ func (o NewTenant) MarshalJSON() ([]byte, error) {
 	return json.Marshal(toSerialize)
 }
 
-func (o NewTenant) ToMap() (map[string]interface{}, error) {
+func (o ProvisionTenant) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["tenant_id"] = o.TenantId
 
@@ -89,7 +89,7 @@ func (o NewTenant) ToMap() (map[string]interface{}, error) {
 	return toSerialize, nil
 }
 
-func (o *NewTenant) UnmarshalJSON(data []byte) (err error) {
+func (o *ProvisionTenant) UnmarshalJSON(data []byte) (err error) {
 	// This validates that all required properties are included in the JSON object
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
@@ -111,15 +111,15 @@ func (o *NewTenant) UnmarshalJSON(data []byte) (err error) {
 		}
 	}
 
-	varNewTenant := _NewTenant{}
+	varProvisionTenant := _ProvisionTenant{}
 
-	err = json.Unmarshal(data, &varNewTenant)
+	err = json.Unmarshal(data, &varProvisionTenant)
 
 	if err != nil {
 		return err
 	}
 
-	*o = NewTenant(varNewTenant)
+	*o = ProvisionTenant(varProvisionTenant)
 
 	additionalProperties := make(map[string]interface{})
 
@@ -131,38 +131,38 @@ func (o *NewTenant) UnmarshalJSON(data []byte) (err error) {
 	return err
 }
 
-type NullableNewTenant struct {
-	value *NewTenant
+type NullableProvisionTenant struct {
+	value *ProvisionTenant
 	isSet bool
 }
 
-func (v NullableNewTenant) Get() *NewTenant {
+func (v NullableProvisionTenant) Get() *ProvisionTenant {
 	return v.value
 }
 
-func (v *NullableNewTenant) Set(val *NewTenant) {
+func (v *NullableProvisionTenant) Set(val *ProvisionTenant) {
 	v.value = val
 	v.isSet = true
 }
 
-func (v NullableNewTenant) IsSet() bool {
+func (v NullableProvisionTenant) IsSet() bool {
 	return v.isSet
 }
 
-func (v *NullableNewTenant) Unset() {
+func (v *NullableProvisionTenant) Unset() {
 	v.value = nil
 	v.isSet = false
 }
 
-func NewNullableNewTenant(val *NewTenant) *NullableNewTenant {
-	return &NullableNewTenant{value: val, isSet: true}
+func NewNullableProvisionTenant(val *ProvisionTenant) *NullableProvisionTenant {
+	return &NullableProvisionTenant{value: val, isSet: true}
 }
 
-func (v NullableNewTenant) MarshalJSON() ([]byte, error) {
+func (v NullableProvisionTenant) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v.value)
 }
 
-func (v *NullableNewTenant) UnmarshalJSON(src []byte) error {
+func (v *NullableProvisionTenant) UnmarshalJSON(src []byte) error {
 	v.isSet = true
 	return json.Unmarshal(src, &v.value)
 }

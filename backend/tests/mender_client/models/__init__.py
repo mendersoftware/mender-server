@@ -104,7 +104,6 @@ from mender_client.models.new_configuration_deployment_response import NewConfig
 from mender_client.models.new_deployment import NewDeployment
 from mender_client.models.new_deployment_spec import NewDeploymentSpec
 from mender_client.models.new_device_internal_provision import NewDeviceInternalProvision
-from mender_client.models.new_tenant import NewTenant
 from mender_client.models.own_user_update_v2 import OwnUserUpdateV2
 from mender_client.models.personal_access_token import PersonalAccessToken
 from mender_client.models.personal_access_token_request import PersonalAccessTokenRequest
@@ -113,6 +112,7 @@ from mender_client.models.plan_binding_details import PlanBindingDetails
 from mender_client.models.plan_limits import PlanLimits
 from mender_client.models.pre_auth_set import PreAuthSet
 from mender_client.models.provision_device import ProvisionDevice
+from mender_client.models.provision_tenant import ProvisionTenant
 from mender_client.models.release_update import ReleaseUpdate
 from mender_client.models.release_v1 import ReleaseV1
 from mender_client.models.release_v2 import ReleaseV2

@@ -56,7 +56,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "../common/schemas.yaml#/components/schemas/NewTenant"
+              $ref: "../common/schemas.yaml#/components/schemas/ProvisionTenant"
         required: true
       responses:
         "201":

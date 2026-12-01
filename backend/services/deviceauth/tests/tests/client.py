@@ -141,7 +141,7 @@ class InternalClient(SwaggerApiClient):
 
     def create_tenant(self, tenant_id):
         return self.clientInternal.device_auth_internal_create_tenant(
-            new_tenant={"tenant_id": tenant_id}
+            provision_tenant={"tenant_id": tenant_id}
         )
 
     def delete_device(self, device_id, tenant_id="", headers={}):

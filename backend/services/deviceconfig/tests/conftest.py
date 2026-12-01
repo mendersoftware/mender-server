@@ -86,7 +86,7 @@ def tenant(tenant_id=None):
         tenant_id = str(bson.objectid.ObjectId())
     client = DeviceConfigureInternalAPIApi()
     client.device_config_internal_provision_tenant(
-        new_tenant=mender_client.NewTenant(tenant_id=tenant_id)
+        provision_tenant=mender_client.ProvisionTenant(tenant_id=tenant_id)
     )
     yield tenant_id
 
