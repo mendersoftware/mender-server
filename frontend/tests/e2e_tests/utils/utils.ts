@@ -36,7 +36,7 @@ export const acceptPendingDevice = async (page: Page, deviceType = 'qemux86-64')
     await page.getByRole('button', { name: 'device-actions' }).click();
     await page.getByRole('menuitem', { name: /accept/i }).click();
   }
-  await page.getByRole('combobox', { name: /Status/ }).click();
+  await page.getByRole('combobox', { name: /Auth status/ }).click();
   await page.getByRole('option', { name: 'accepted' }).click();
   await page.waitForSelector(`css=${selectors.deviceListItem} >> text=/${deviceType}/`, { timeout: 2 * timeouts.sixtySeconds });
 };

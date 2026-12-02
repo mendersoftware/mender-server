@@ -29,9 +29,9 @@ export const DeviceStateSelection = ({ className = '', onStateChange, selectedSt
   );
 
   return (
-    <div className="flexbox align-items-center">
-      <Typography id="device-status-select-label" variant="body2" className="margin-right-x-small">
-        Status:
+    <div className="flexbox column">
+      <Typography id="device-status-select-label" variant="caption">
+        Auth status:
       </Typography>
       <Select
         className={`capitalized ${className}`}
