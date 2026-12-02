@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { Delete, Info as InfoIcon, InfoOutlined as InfoOutlinedIcon, MoreHoriz as MoreHorizIcon } from '@mui/icons-material';
 import {
   Button,
+  Divider,
   IconButton,
   List,
   ListItem,
@@ -41,18 +42,14 @@ import { MenderHelpTooltip } from '../helptips/MenderTooltip';
 const useStyles = makeStyles()(theme => ({
   header: {
     height: theme.spacing(6),
-    '&.heading-lined span': {
-      padding: 0,
-      minWidth: 70,
-      background: theme.palette.background.default,
-      position: 'absolute'
-    },
-    '.group-border': {
-      background: theme.palette.divider,
-      width: '100%',
-      height: 1
+    '&.heading-lined > div': {
+      paddingLeft: theme.spacing(2),
+      paddingRight: theme.spacing(2),
+      minWidth: 90,
+      background: theme.palette.background.default
     }
   },
+  divider: { flexGrow: 1 },
   list: {
     [`.${listItemButtonClasses.root}.Mui-selected`]: {
       backgroundColor: theme.palette.action.selected
@@ -82,13 +79,13 @@ export const GroupsSubheader = ({ heading }) => {
   return (
     <ListSubheader
       classes={{ root: 'heading-lined' }}
-      className={`flexbox align-items-center relative ${classes.header}`}
+      className={`flexbox align-items-center ${classes.header}`}
       disableGutters
       disableSticky
       key="static-groups-sub"
     >
-      <span>{heading}</span>
-      <div className="group-border" />
+      <div>{heading}</div>
+      <Divider className={classes.divider} />
     </ListSubheader>
   );
 };
@@ -141,17 +138,17 @@ export const GroupItem = ({ canRemove, changeGroup, groupname, selectedGroup, na
   );
 };
 
-export const Groups = ({ acceptedCount, canRemoveGroups, changeGroup, className, groups, onRemoveGroup, openGroupDialog, selectedGroup }) => {
+export const Groups = ({ acceptedCount, canRemoveGroups, changeGroup, groups, onRemoveGroup, openGroupDialog, selectedGroup }) => {
   const { classes } = useStyles();
   const { dynamic: dynamicGroups, static: staticGroups, ungrouped } = groups;
   return (
-    <div className={className}>
-      <div className="flexbox margin-bottom-small margin-top-small">
+    <>
+      <div className="flexbox margin-bottom-small margin-top-small padding-left-small">
         <Typography variant="subtitle1">Groups</Typography>
         {!!acceptedCount && <MenderHelpTooltip id={HELPTOOLTIPS.addGroup.id} className="margin-left-small" />}
       </div>
       <List className={classes.list}>
-        <ListItemButton classes={{ root: 'grouplist' }} key="All" selected={!selectedGroup} onClick={() => changeGroup()}>
+        <ListItemButton classes={{ root: 'grouplist padding-left-large' }} key="All" selected={!selectedGroup} onClick={() => changeGroup()}>
           <ListItemText primary={ALL_DEVICES} />
         </ListItemButton>
         {!!dynamicGroups.length && <GroupsSubheader heading="Dynamic" />}
@@ -183,10 +180,10 @@ export const Groups = ({ acceptedCount, canRemoveGroups, changeGroup, className,
             <GroupItem changeGroup={changeGroup} groupname={name} key={name + index} name={groupId} selectedGroup={selectedGroup} />
           ))}
       </List>
-      <Button className="margin-top" startIcon={<InfoIcon />} onClick={openGroupDialog} color="inherit">
+      <Button className="margin-top margin-left-small" startIcon={<InfoIcon />} onClick={openGroupDialog} color="inherit">
         Create a group
       </Button>
-    </div>
+    </>
   );
 };
 
