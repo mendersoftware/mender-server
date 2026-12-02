@@ -249,7 +249,7 @@ var (
 	IndexDeviceDeploymentsActiveCreated      = "active_deviceid_created"
 	IndexDeviceDeploymentsActiveCreatedModel = mongo.IndexModel{
 		Keys: bson.D{
-			{Key: legacyStorageKeyDeviceDeploymentActive, Value: 1},
+			{Key: StorageKeyDeviceDeploymentActive, Value: 1},
 			{Key: StorageKeyDeviceDeploymentDeviceId, Value: 1},
 			{Key: StorageKeyDeviceDeploymentCreated, Value: 1},
 		},
@@ -377,8 +377,7 @@ const (
 	StorageKeyDeviceDeploymentAssignedImageId = StorageKeyDeviceDeploymentAssignedImage +
 		"." + StorageKeyId
 
-	legacyStorageKeyDeviceDeploymentActive = "active"
-
+	StorageKeyDeviceDeploymentActive       = "active"
 	StorageKeyDeviceDeploymentCreated      = "created"
 	StorageKeyDeviceDeploymentDeviceId     = "deviceid"
 	StorageKeyDeviceDeploymentStatus       = "status"
@@ -1167,6 +1166,7 @@ func (db *DataStoreMongo) GetDeviceDeploymentLog(ctx context.Context,
 
 type DeviceDeployment struct {
 	*model.DeviceDeployment `bson:",inline"`
+	Active                  bool   `bson:"active"`
 	TenantID                string `bson:"tenant_id"`
 }
 
@@ -1184,6 +1184,7 @@ func (db *DataStoreMongo) InsertDeviceDeployment(
 	}
 
 	if _, err := c.InsertOne(ctx, DeviceDeployment{
+		Active:           deviceDeployment.Status.Active(),
 		DeviceDeployment: deviceDeployment,
 		TenantID:         identity.FromContext(ctx).GetTenantID(),
 	}); err != nil {
@@ -1225,6 +1226,7 @@ func (db *DataStoreMongo) InsertMany(ctx context.Context,
 		}
 
 		list = append(list, DeviceDeployment{
+			Active:           deployment.Status.Active(),
 			DeviceDeployment: deployment,
 			TenantID:         tenantID,
 		})
@@ -1271,7 +1273,7 @@ func (db *DataStoreMongo) FindOldestActiveDeviceDeployment(
 	// Device should know only about deployments that are not finished
 	query := bson.D{
 		{Key: StorageKeyTenantId, Value: identity.FromContext(ctx).GetTenantID()},
-		{Key: StorageKeyDeviceDeploymentStatus, Value: deviceDeploymentFilterStatusActive()},
+		{Key: StorageKeyDeviceDeploymentActive, Value: true},
 		{Key: StorageKeyDeviceDeploymentDeviceId, Value: deviceID},
 		{Key: StorageKeyDeviceDeploymentDeleted, Value: bson.D{
 			{Key: "$exists", Value: false},
@@ -1313,9 +1315,7 @@ func (db *DataStoreMongo) FindLatestInactiveDeviceDeployment(
 
 	query := bson.D{
 		{Key: StorageKeyTenantId, Value: identity.FromContext(ctx).GetTenantID()},
-		{Key: StorageKeyDeviceDeploymentStatus, Value: bson.M{
-			"$not": deviceDeploymentFilterStatusActive(),
-		}},
+		{Key: StorageKeyDeviceDeploymentActive, Value: false},
 		{Key: StorageKeyDeviceDeploymentDeviceId, Value: deviceID},
 		{Key: StorageKeyDeviceDeploymentDeleted, Value: bson.D{
 			{Key: "$exists", Value: false},
@@ -1374,6 +1374,7 @@ func (db *DataStoreMongo) UpdateDeviceDeploymentStatus(
 	// update status field
 	set := bson.M{
 		StorageKeyDeviceDeploymentStatus: ddState.Status,
+		StorageKeyDeviceDeploymentActive: ddState.Status.Active(),
 	}
 	// and finish time if provided
 	if ddState.FinishTime != nil {
@@ -1396,7 +1397,7 @@ func (db *DataStoreMongo) UpdateDeviceDeploymentStatus(
 
 	var old model.DeviceDeployment
 	findOpts := mopts.FindOneAndUpdate().
-		SetProjection(bson.D{{Key: StorageKeyDeviceDeploymentLog, Value: 0}})
+		SetProjection(bson.D{{Key: StorageKeyDeviceDeploymentStatus, Value: 1}})
 
 	if err := collDevs.FindOneAndUpdate(ctx, query, update, findOpts).
 		Decode(&old); err != nil {
@@ -1804,7 +1805,7 @@ func (db *DataStoreMongo) AbortDeviceDeployments(ctx context.Context,
 		StorageKeyTenantId: identity.FromContext(ctx).GetTenantID(),
 
 		StorageKeyDeviceDeploymentDeploymentID: deploymentId,
-		StorageKeyDeviceDeploymentStatus:       deviceDeploymentFilterStatusActive(),
+		StorageKeyDeviceDeploymentActive:       false,
 		StorageKeyDeviceDeploymentDeleted: bson.D{
 			{Key: "$exists", Value: false},
 		},
@@ -1813,6 +1814,7 @@ func (db *DataStoreMongo) AbortDeviceDeployments(ctx context.Context,
 	update := bson.M{
 		"$set": bson.M{
 			StorageKeyDeviceDeploymentStatus: model.DeviceDeploymentStatusAborted,
+			StorageKeyDeviceDeploymentActive: false,
 		},
 	}
 
@@ -1830,9 +1832,7 @@ func (db *DataStoreMongo) DeleteDeviceDeploymentsHistory(ctx context.Context,
 		StorageKeyTenantId: identity.FromContext(ctx).GetTenantID(),
 
 		StorageKeyDeviceDeploymentDeviceId: deviceID,
-		StorageKeyDeviceDeploymentStatus: bson.M{
-			"$not": deviceDeploymentFilterStatusActive(),
-		},
+		StorageKeyDeviceDeploymentActive:   false,
 		StorageKeyDeviceDeploymentDeleted: bson.M{
 			"$exists": false,
 		},
@@ -1842,6 +1842,7 @@ func (db *DataStoreMongo) DeleteDeviceDeploymentsHistory(ctx context.Context,
 	update := bson.M{
 		"$set": bson.M{
 			StorageKeyDeviceDeploymentDeleted: &now,
+			StorageKeyDeviceDeploymentActive:  false,
 		},
 	}
 
@@ -1861,7 +1862,7 @@ func (db *DataStoreMongo) DecommissionDeviceDeployments(ctx context.Context,
 		StorageKeyTenantId: identity.FromContext(ctx).GetTenantID(),
 
 		StorageKeyDeviceDeploymentDeviceId: deviceId,
-		StorageKeyDeviceDeploymentStatus:   deviceDeploymentFilterStatusActive(),
+		StorageKeyDeviceDeploymentActive:   true,
 		StorageKeyDeviceDeploymentDeleted: bson.D{
 			{Key: "$exists", Value: false},
 		},
@@ -1870,6 +1871,7 @@ func (db *DataStoreMongo) DecommissionDeviceDeployments(ctx context.Context,
 	update := bson.M{
 		"$set": bson.M{
 			StorageKeyDeviceDeploymentStatus: model.DeviceDeploymentStatusDecommissioned,
+			StorageKeyDeviceDeploymentActive: false,
 		},
 	}
 

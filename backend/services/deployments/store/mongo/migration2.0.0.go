@@ -86,6 +86,7 @@ func (m migration_2_0_0) listAndCheckLegacyDatabases(
 	return dbNames, nil
 }
 
+//nolint:gocyclo
 func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrate.Version) error {
 	logger := log.FromContext(ctx)
 	var indexes = map[string][]mongo.IndexModel{
@@ -155,6 +156,7 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 				Keys: bson.D{
 					{Key: StorageKeyTenantId, Value: 1},
 					{Key: StorageKeyDeviceDeploymentDeviceId, Value: 1},
+					{Key: StorageKeyDeviceDeploymentActive, Value: 1},
 					{Key: StorageKeyDeviceDeploymentCreated, Value: -1},
 				},
 			},
@@ -323,6 +325,9 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 			legacyDB.Collection(CollectionDevices),
 			func(doc DeviceDeployment) DeviceDeployment {
 				doc.TenantID = tenantID
+				doc.Active = doc.Active &&
+					doc.Deleted == nil &&
+					doc.Finished == nil
 				return doc
 			},
 			utils.WithFindOptions(options.Find().
