@@ -15,7 +15,6 @@ package model
 
 import (
 	"fmt"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -128,15 +127,7 @@ func (f FilterPredicate) Validate() error {
 				return err
 			}
 			if f.Type == "$regex" {
-				if value, ok := f.Value.(string); ok {
-					_, err := regexp.Compile(value)
-					if err != nil {
-						return fmt.Errorf(
-							"invalid regular expression: %w",
-							err,
-						)
-					}
-				} else {
+				if _, ok := f.Value.(string); !ok {
 					return fmt.Errorf(
 						"invalid type %T for type $regex: must be string",
 						f.Value,
