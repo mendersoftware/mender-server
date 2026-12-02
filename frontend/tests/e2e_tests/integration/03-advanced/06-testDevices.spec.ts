@@ -72,6 +72,7 @@ test.describe('Test devices', () => {
       page,
       expect(page.getByText(/Select a Release to deploy/i)).toHaveCount(0, { timeout: timeouts.tenSeconds })
     );
+    await openDeviceDetails(page);
     // a rate limited client honours the Retry-After header of the server and won't poll for deployments again on its own for a long time
     await triggerDockerClientUpdateCheck({ page });
     await page.waitForTimeout(2 * timeouts.fifteenSeconds);
