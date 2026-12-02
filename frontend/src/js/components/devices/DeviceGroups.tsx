@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
 
+import { Lock, SyncOutlined } from '@mui/icons-material';
 import { Alert, Button, Typography } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
@@ -23,6 +24,7 @@ import Link from '@northern.tech/common-ui/Link';
 import PageTitle from '@northern.tech/common-ui/PageTitle';
 import storeActions from '@northern.tech/store/actions';
 import {
+  ALL_DEVICES,
   ALL_DEVICE_STATES,
   DEVICE_FILTERING_OPTIONS,
   DEVICE_STATES,
@@ -349,17 +351,33 @@ export const DeviceGroups = () => {
           ) : (
             <div />
           )}
-          {canManageDevices && (
-            <DeviceAdditionWidget
-              onConnectClick={() => dispatch(setShowConnectingDialog(true))}
-              onPreauthClick={setOpenPreauth}
-              userCapabilities={userCapabilities}
-              innerRef={deviceConnectionRef}
-            />
-          )}
-          {onboardingComponent}
-        </span>
-      </div>
+          <div>
+            <div className="flexbox align-items-center">
+              <Typography variant="h6">{groupTitle || ALL_DEVICES}</Typography>
+              {selectedGroup && selectedGroup !== UNGROUPED_GROUP.id && (
+                <Typography variant="subtitle1" className="margin-left flexbox align-items-center">
+                  {groupFilters.length ? (
+                    <>
+                      Dynamic <SyncOutlined className="margin-left-x-small" fontSize="small" />
+                    </>
+                  ) : (
+                    <>
+                      Static <Lock className="margin-left-x-small" fontSize="small" />
+                    </>
+                  )}
+                </Typography>
+              )}
+            </div>
+            {canManageDevices && (
+              <DeviceAdditionWidget
+                onConnectClick={() => dispatch(setShowConnectingDialog(true))}
+                onPreauthClick={setOpenPreauth}
+                userCapabilities={userCapabilities}
+                innerRef={deviceConnectionRef}
+              />
+            )}
+            {onboardingComponent}
+          </div>
       <div className="tab-container with-sub-panels" style={{ padding: 0, height: '100%' }}>
         <Groups
           className="leftFixed"

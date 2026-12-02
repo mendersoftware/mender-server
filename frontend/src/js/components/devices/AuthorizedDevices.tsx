@@ -16,7 +16,7 @@ import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
 
 // material ui
-import { FilterList as FilterListIcon, Lock, SyncOutlined } from '@mui/icons-material';
+import { FilterList as FilterListIcon } from '@mui/icons-material';
 import { Button, Typography } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
@@ -25,7 +25,7 @@ import { defaultTextRender, getDeviceIdentityText } from '@northern.tech/common-
 import DocsLink from '@northern.tech/common-ui/DocsLink';
 import Loader from '@northern.tech/common-ui/Loader';
 import storeActions from '@northern.tech/store/actions';
-import { ALL_DEVICES, DEVICE_STATES, SORTING_OPTIONS, TIMEOUTS, UNGROUPED_GROUP, onboardingSteps } from '@northern.tech/store/constants';
+import { DEVICE_STATES, SORTING_OPTIONS, TIMEOUTS, UNGROUPED_GROUP, onboardingSteps } from '@northern.tech/store/constants';
 import {
   getAvailableIssueOptionsByType,
   getDeviceCountsByStatus,
@@ -424,7 +424,6 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
   const listOptionHandlers = [{ key: 'customize', title: 'Customize', onClick: onToggleCustomizationClick }];
   const EmptyState = currentSelectedState.emptyState;
 
-  const groupLabel = selectedGroup ? decodeURIComponent(selectedGroup) : ALL_DEVICES;
   const isUngroupedGroup = selectedGroup && selectedGroup === UNGROUPED_GROUP.id;
   const selectedStaticGroup = selectedGroup && !groupFilters.length ? selectedGroup : undefined;
 
@@ -432,37 +431,12 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
   const issueOptions = Object.values(availableIssueOptions);
   return (
     <>
-      <div className="margin-left-small">
+      <div>
         <div className="flexbox align-items-center">
-          <Typography className="margin-right" variant="h6">
-            {isUngroupedGroup ? UNGROUPED_GROUP.name : groupLabel}
-          </Typography>
-          <div className="flexbox space-between align-items-center" style={{ flexGrow: 1 }}>
-            <div className="flexbox align-items-center">
-              <DeviceStateSelection className={classes.selection} onStateChange={onDeviceStateSelectionChange} selectedState={selectedState} states={states} />
-              {!!issueOptions.length && (
-                <DeviceIssuesSelection
-                  className={classes.selection}
-                  onChange={onDeviceIssuesSelectionChange}
-                  options={issueOptions}
-                  selection={selectedIssues}
-                />
-              )}
-              {selectedGroup && !isUngroupedGroup && (
-                <Typography variant="subtitle1" className="margin-left flexbox align-items-center">
-                  {!groupFilters.length ? (
-                    <>
-                      Static <Lock className="margin-left-x-small" fontSize="small" />
-                    </>
-                  ) : (
-                    <>
-                      Dynamic <SyncOutlined className="margin-left-x-small" fontSize="small" />
-                    </>
-                  )}
-                </Typography>
-              )}
-            </div>
-          </div>
+          <DeviceStateSelection className={classes.selection} onStateChange={onDeviceStateSelectionChange} selectedState={selectedState} states={states} />
+          {!!issueOptions.length && (
+            <DeviceIssuesSelection className={classes.selection} onChange={onDeviceIssuesSelectionChange} options={issueOptions} selection={selectedIssues} />
+          )}
         </div>
         <div className="flexbox align-items-center space-between margin-top margin-bottom-x-small">
           {!isUngroupedGroup && (
