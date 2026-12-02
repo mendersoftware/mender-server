@@ -336,7 +336,7 @@ exports[`MyOrganization Component > renders correctly 1`] = `
                 <div
                   class="MuiTypography-root MuiTypography-body2 emotion-8"
                 >
-                  1
+                  6afb62f48cfaf505efbbe6b7
                 </div>
                 <div>
                   <button

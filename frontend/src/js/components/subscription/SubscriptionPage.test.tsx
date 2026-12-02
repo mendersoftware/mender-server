@@ -68,7 +68,7 @@ const enterpriseReq = {
     requested_plan: 'Enterprise',
     user_message: 'I want mender so bad'
   },
-  tenantId: '1'
+  tenantId: '6afb62f48cfaf505efbbe6b7'
 };
 
 const professionalReq = {
