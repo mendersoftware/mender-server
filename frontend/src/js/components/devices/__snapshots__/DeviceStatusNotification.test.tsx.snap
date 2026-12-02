@@ -168,7 +168,7 @@ exports[`DeviceStatusNotification Component > renders correctly 1`] = `
 }
 
 <div
-  class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation0 MuiAlert-root MuiAlert-colorInfo MuiAlert-standard margin-left-large margin-right emotion-0"
+  class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation0 MuiAlert-root MuiAlert-colorInfo MuiAlert-standard margin-bottom-small emotion-0"
   role="alert"
   style="--Paper-shadow: none;"
 >

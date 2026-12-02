@@ -5,9 +5,9 @@ exports[`DeviceIssuesSelection Component > renders correctly 1`] = `
   margin: 0;
   font-family: "Roboto","Helvetica","Arial",sans-serif;
   font-weight: 400;
-  font-size: 0.875rem;
-  line-height: 1.43;
-  letter-spacing: 0.01071em;
+  font-size: 0.75rem;
+  line-height: 1.66;
+  letter-spacing: 0.03333em;
 }
 
 .emotion-1 {
@@ -289,13 +289,13 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-2:focus::-ms-input-p
 
 <div>
   <div
-    class="flexbox align-items-center margin-left"
+    class="flexbox column"
   >
-    <p
-      class="MuiTypography-root MuiTypography-body2 margin-right-x-small emotion-0"
+    <span
+      class="MuiTypography-root MuiTypography-caption emotion-0"
     >
       Show:
-    </p>
+    </span>
     <div
       class="MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary capitalized MuiSelect-root emotion-1"
     >
