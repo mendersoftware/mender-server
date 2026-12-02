@@ -327,6 +327,12 @@ export const startDockerClient = async (baseUrl, token) => {
 };
 
 export const triggerDockerClientUpdateCheck = async ({ page }: { page: Page }) => {
+  await page.getByText(/troubleshooting/i).click();
+  // the deviceconnect connection might not be established right away + polling interval is 10s on device details
+  await page.getByText(/Session status/i).waitFor({ timeout: 3 * timeouts.tenSeconds });
+  const connectionButton = await page.getByRole('button', { name: /connect/i });
+  await connectionButton.first().click();
+  await page.getByText('Connection with the device established').waitFor({ timeout: timeouts.tenSeconds });
   const quickActionMenu = await page.getByText(/quick commands/i);
   await quickActionMenu.scrollIntoViewIfNeeded();
   await quickActionMenu.click();
