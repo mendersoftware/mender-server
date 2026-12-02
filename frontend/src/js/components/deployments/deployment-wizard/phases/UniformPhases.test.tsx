@@ -57,10 +57,11 @@ describe('UniformPhaseSettings', () => {
       <FormWrapper
         defaultValues={{
           rolloutMode: rolloutModes.device_count.key,
+          maxDevices: 100,
           phases: [{ batchSize: 50, delay: 2, delayUnit: 'hours' }]
         }}
       >
-        <UniformPhaseSettings deploymentDeviceCount={100} />
+        <UniformPhaseSettings deploymentDeviceCount={10000} />
       </FormWrapper>
     );
     expect(screen.getByText('Batch size')).toBeInTheDocument();
@@ -68,6 +69,7 @@ describe('UniformPhaseSettings', () => {
     expect(screen.queryByText('%')).not.toBeInTheDocument();
     expect(screen.getByText(/phases with 50 devices/)).toBeInTheDocument();
     expect(screen.getByText(/100 devices total/)).toBeInTheDocument();
+    expect(screen.queryByText(/exceeds the maximum limit/)).not.toBeInTheDocument();
   });
 
   it('renders with dynamic group filter showing open-ended summary', () => {
