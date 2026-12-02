@@ -3593,6 +3593,54 @@ func TestApiInventorySearchDevices(t *testing.T) {
 				OutputHeaders:    nil,
 			},
 		},
+		"inventory error, invalid regex": {
+			listDevicesNum: 5,
+			listDevicesErr: errors.Wrap(
+				fmt.Errorf("%w: missing closing parenthesis", store.ErrInvalidRegex),
+				"failed to fetch devices"),
+			listDeviceTotal: 21,
+			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
+				Method: "POST",
+				Path:   "http://localhost/api/management/v2/inventory/filters/search",
+				Auth:   true,
+				Body: model.SearchParams{
+					Page:    4,
+					PerPage: 5,
+					Filters: []model.FilterPredicate{
+						{
+							Scope:     "inventory",
+							Attribute: "foo",
+							Type:      "$eq",
+							Value:     "bar",
+						},
+						{
+							Scope:     "inventory",
+							Attribute: "foo1",
+							Type:      "$eq",
+							Value:     "baz",
+						},
+					},
+					Sort: []model.SortCriteria{
+						{
+							Scope:     "inventory",
+							Attribute: "foo",
+							Order:     "asc",
+						},
+						{
+							Scope:     "inventory",
+							Attribute: "foo1",
+							Order:     "desc",
+						},
+					},
+				},
+			}),
+			resp: JSONResponseParams{
+				OutputStatus: 400,
+				OutputBodyObject: RestError(
+					"failed to fetch devices: invalid regular expression: missing closing parenthesis"),
+				OutputHeaders: nil,
+			},
+		},
 		"valid, plan proffessional": {
 			listDevicesNum:  5,
 			listDevicesErr:  nil,
@@ -4151,6 +4199,53 @@ func TestApiInventoryInternalSearchDevices(t *testing.T) {
 				OutputStatus:     400,
 				OutputBodyObject: RestError("inventory error: BadValue"),
 				OutputHeaders:    nil,
+			},
+		},
+		"inventory error, invalid regex": {
+			listDevicesNum: 5,
+			listDevicesErr: errors.Wrap(
+				fmt.Errorf("%w: missing closing parenthesis", store.ErrInvalidRegex),
+				"failed to fetch devices"),
+			listDeviceTotal: 21,
+			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
+				Method: "POST",
+				Path:   "http://localhost/api/internal/v2/inventory/tenants//filters/search",
+				Body: model.SearchParams{
+					Page:    4,
+					PerPage: 5,
+					Filters: []model.FilterPredicate{
+						{
+							Scope:     "inventory",
+							Attribute: "foo",
+							Type:      "$eq",
+							Value:     "bar",
+						},
+						{
+							Scope:     "inventory",
+							Attribute: "foo1",
+							Type:      "$eq",
+							Value:     "baz",
+						},
+					},
+					Sort: []model.SortCriteria{
+						{
+							Scope:     "inventory",
+							Attribute: "foo",
+							Order:     "asc",
+						},
+						{
+							Scope:     "inventory",
+							Attribute: "foo1",
+							Order:     "desc",
+						},
+					},
+				},
+			}),
+			resp: JSONResponseParams{
+				OutputStatus: 400,
+				OutputBodyObject: RestError(
+					"failed to fetch devices: invalid regular expression: missing closing parenthesis"),
+				OutputHeaders: nil,
 			},
 		},
 	}

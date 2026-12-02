@@ -1210,19 +1210,19 @@ func (db *DataStoreMongo) SearchDevices(
 
 	cursor, err := c.Find(ctx, findQuery, findOptions)
 	if err != nil {
-		return nil, -1, errors.Wrap(err, "failed to search devices")
+		return nil, -1, errors.Wrap(asInvalidRegexError(err), "failed to search devices")
 	}
 	defer cursor.Close(ctx)
 
 	devices := []model.Device{}
 
 	if err = cursor.All(ctx, &devices); err != nil {
-		return nil, -1, errors.Wrap(err, "failed to search devices")
+		return nil, -1, errors.Wrap(asInvalidRegexError(err), "failed to search devices")
 	}
 
 	count, err := c.CountDocuments(ctx, findQuery)
 	if err != nil {
-		return nil, -1, errors.Wrap(err, "failed to search devices")
+		return nil, -1, errors.Wrap(asInvalidRegexError(err), "failed to search devices")
 	}
 
 	return devices, int(count), nil
@@ -1333,6 +1333,25 @@ func (db *DataStoreMongo) SearchDevicesByIdentity(
 	}
 
 	return devices, int(count), nil
+}
+
+// MongoDB server error codes returned when a $regex pattern or its options
+// are rejected.
+const (
+	errCodeInvalidRegex        = 51091
+	errCodeInvalidRegexOptions = 51108
+)
+
+// asInvalidRegexError translates the server errors caused by an invalid
+// $regex predicate into store.ErrInvalidRegex. Other errors are returned as is.
+func asInvalidRegexError(err error) error {
+	var cmdErr mongo.CommandError
+	if errors.As(err, &cmdErr) &&
+		(cmdErr.HasErrorCode(errCodeInvalidRegex) ||
+			cmdErr.HasErrorCode(errCodeInvalidRegexOptions)) {
+		return fmt.Errorf("%w: %s", store.ErrInvalidRegex, strings.TrimSpace(cmdErr.Message))
+	}
+	return err
 }
 
 func (db *DataStoreMongo) GetDeviceTierStatisticsByStatus(

@@ -34,6 +34,10 @@ var (
 
 	// ErrWriteConflict represents a write conflict in the storage layer
 	ErrWriteConflict = errors.New("write conflict")
+
+	// ErrInvalidRegex is returned when a $regex filter predicate holds a
+	// pattern rejected by the database.
+	ErrInvalidRegex = errors.New("invalid regular expression")
 )
 
 //mockery:generate: true
