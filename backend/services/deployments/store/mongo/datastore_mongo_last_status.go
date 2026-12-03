@@ -44,11 +44,12 @@ func (db *DataStoreMongo) GetLastDeviceDeploymentStatus(
 		// For each device ID
 		{{Key: "$match", Value: bson.M{
 			StorageKeyDeviceDeploymentDeviceId: bson.M{"$in": devicesIds},
+			StorageKeyDeviceDeploymentActive:   false,
 			StorageKeyTenantId:                 tenantId,
 		}}},
-		// Sort deployments by last one finished first
+		// Sort deployments by last one created first
 		{{Key: "$sort", Value: bson.M{
-			StorageKeyDeviceDeploymentFinished: -1,
+			StorageKeyDeviceDeploymentCreated: -1,
 		}}},
 		// Pick the first result
 		{{Key: "$group", Value: bson.M{
