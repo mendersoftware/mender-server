@@ -36,10 +36,8 @@ const getSelectionDisplayValue = (selected, options) => {
 };
 
 const DeviceIssuesSelection = ({ className = '', onChange, options, selection }) => (
-  <div className="flexbox align-items-center margin-left">
-    <Typography variant="body2" className="margin-right-x-small">
-      Show:
-    </Typography>
+  <div className="flexbox column">
+    <Typography variant="caption">Show:</Typography>
     <Select
       className={`capitalized ${className}`}
       displayEmpty

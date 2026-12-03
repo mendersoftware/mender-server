@@ -16,8 +16,8 @@ import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
 
 // material ui
-import { FilterList as FilterListIcon, Lock, SyncOutlined } from '@mui/icons-material';
-import { Button, Typography } from '@mui/material';
+import { FilterList as FilterListIcon } from '@mui/icons-material';
+import { Button, Divider, Typography, alpha } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
 import { ConfirmModal } from '@northern.tech/common-ui/ConfirmModal';
@@ -25,7 +25,7 @@ import { defaultTextRender, getDeviceIdentityText } from '@northern.tech/common-
 import DocsLink from '@northern.tech/common-ui/DocsLink';
 import Loader from '@northern.tech/common-ui/Loader';
 import storeActions from '@northern.tech/store/actions';
-import { ALL_DEVICES, DEVICE_STATES, SORTING_OPTIONS, TIMEOUTS, UNGROUPED_GROUP, onboardingSteps } from '@northern.tech/store/constants';
+import { DEVICE_STATES, SORTING_OPTIONS, TIMEOUTS, UNGROUPED_GROUP, onboardingSteps } from '@northern.tech/store/constants';
 import {
   getAvailableIssueOptionsByType,
   getDeviceCountsByStatus,
@@ -54,6 +54,7 @@ import { useDebounce } from '@northern.tech/utils/debouncehook';
 import { toggle } from '@northern.tech/utils/helpers';
 import { useWindowSize } from '@northern.tech/utils/resizehook';
 import { clearAllRetryTimers, setRetryTimer } from '@northern.tech/utils/retrytimer';
+import pluralize from 'pluralize';
 
 import { getOnboardingComponentFor } from '../../utils/onboardingManager';
 import { defaultHeaders, routes as states } from './BaseDevices';
@@ -90,6 +91,12 @@ const headersReducer = (accu, header) => {
 };
 
 const useStyles = makeStyles()(theme => ({
+  filterButton: {
+    marginBottom: 2,
+    '.filters-defined': {
+      backgroundColor: alpha(theme.palette.primary.main, theme.palette.action.hoverOpacity)
+    }
+  },
   filterCommon: {
     borderStyle: 'solid',
     borderWidth: 1,
@@ -102,11 +109,6 @@ const useStyles = makeStyles()(theme => ({
     ['&.filter-wrapper']: {
       padding: `${theme.spacing(3)} ${theme.spacing(2)}`
     }
-  },
-  selection: {
-    fontSize: 13,
-    marginLeft: theme.spacing(0.5),
-    marginTop: 2
   }
 }));
 
@@ -424,7 +426,6 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
   const listOptionHandlers = [{ key: 'customize', title: 'Customize', onClick: onToggleCustomizationClick }];
   const EmptyState = currentSelectedState.emptyState;
 
-  const groupLabel = selectedGroup ? decodeURIComponent(selectedGroup) : ALL_DEVICES;
   const isUngroupedGroup = selectedGroup && selectedGroup === UNGROUPED_GROUP.id;
   const selectedStaticGroup = selectedGroup && !groupFilters.length ? selectedGroup : undefined;
 
@@ -432,54 +433,27 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
   const issueOptions = Object.values(availableIssueOptions);
   return (
     <>
-      <div className="margin-left-small">
-        <div className="flexbox align-items-center">
-          <Typography className="margin-right" variant="h6">
-            {isUngroupedGroup ? UNGROUPED_GROUP.name : groupLabel}
-          </Typography>
-          <div className="flexbox space-between align-items-center" style={{ flexGrow: 1 }}>
-            <div className="flexbox align-items-center">
-              <DeviceStateSelection className={classes.selection} onStateChange={onDeviceStateSelectionChange} selectedState={selectedState} states={states} />
-              {!!issueOptions.length && (
-                <DeviceIssuesSelection
-                  className={classes.selection}
-                  onChange={onDeviceIssuesSelectionChange}
-                  options={issueOptions}
-                  selection={selectedIssues}
-                />
-              )}
-              {selectedGroup && !isUngroupedGroup && (
-                <Typography variant="subtitle1" className="margin-left flexbox align-items-center">
-                  {!groupFilters.length ? (
-                    <>
-                      Static <Lock className="margin-left-x-small" fontSize="small" />
-                    </>
-                  ) : (
-                    <>
-                      Dynamic <SyncOutlined className="margin-left-x-small" fontSize="small" />
-                    </>
-                  )}
-                </Typography>
-              )}
-            </div>
-          </div>
-        </div>
-        <div className="flexbox align-items-center space-between margin-top margin-bottom-x-small">
+      <div className="flexbox align-items-end space-between margin-top-medium margin-bottom-small">
+        <div className="flexbox align-items-end gap-small">
+          <DeviceStateSelection onStateChange={onDeviceStateSelectionChange} selectedState={selectedState} states={states} />
+          {!!issueOptions.length && <DeviceIssuesSelection onChange={onDeviceIssuesSelectionChange} options={issueOptions} selection={selectedIssues} />}
           {!isUngroupedGroup && (
-            <Button
-              className="flexbox"
-              color={showFilters ? 'neutral' : ''}
-              onClick={() => setShowFilters(toggle)}
-              startIcon={<FilterListIcon />}
-              variant={showFilters ? 'contained' : 'text'}
-            >
-              {filters.length > 0 ? `Filters (${filters.length})` : 'Filters'}
-            </Button>
+            <div className={`flexbox align-items-center gap-small ${classes.filterButton}`}>
+              <Divider flexItem orientation="vertical" />
+              <Button
+                className={filters.length ? 'filters-defined' : ''}
+                onClick={() => setShowFilters(toggle)}
+                startIcon={<FilterListIcon />}
+                variant="outlined"
+              >
+                {filters.length ? `${filters.length} ${pluralize('filter', filters.length)}` : 'Filters'}
+              </Button>
+            </div>
           )}
-          <ListOptions options={listOptionHandlers} title="Table options" />
         </div>
-        <Filters className={classes.filterCommon} onGroupClick={onGroupClick} open={showFilters} />
+        <ListOptions className={classes.filterButton} options={listOptionHandlers} title="Table options" />
       </div>
+      <Filters className={classes.filterCommon} onGroupClick={onGroupClick} open={showFilters} />
       <Loader show={!isInitialized} />
       <div className="padding-bottom" ref={deviceListRef}>
         {devices.length > 0 ? (

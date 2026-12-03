@@ -27,7 +27,7 @@ export const DeviceStatusNotification = ({ deviceCount, onClick, state }) => {
   const pluralized = pluralize('device', deviceCount);
   return (
     <Alert
-      className="margin-left-large margin-right"
+      className="margin-bottom-small"
       severity="info"
       action={
         <Button className="nowrap" size="small" onClick={() => onClick(state)}>

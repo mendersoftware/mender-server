@@ -17,12 +17,18 @@ import { ArrowDropDown as ArrowDropDownIcon, ArrowDropUp as ArrowDropUpIcon } fr
 // material ui
 import { Button, Menu, MenuItem } from '@mui/material';
 
-const ListOptions = ({ options, title = 'Table options' }) => {
+const ListOptions = ({ className = '', options, title = 'Table options' }) => {
   const [anchorEl, setAnchorEl] = useState(null);
 
   return (
     <>
-      <Button variant="text" color="inherit" onClick={e => setAnchorEl(e.currentTarget)} endIcon={anchorEl ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}>
+      <Button
+        className={className}
+        variant="text"
+        color="inherit"
+        onClick={e => setAnchorEl(e.currentTarget)}
+        endIcon={anchorEl ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
+      >
         {title}
       </Button>
       <Menu

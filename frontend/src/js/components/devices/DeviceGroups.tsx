@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useParams } from 'react-router';
 
-import { Alert, Button, Typography } from '@mui/material';
+import { Alert, Button, Chip, Typography } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
 import { ConfirmModal } from '@northern.tech/common-ui/ConfirmModal';
@@ -23,6 +23,7 @@ import Link from '@northern.tech/common-ui/Link';
 import PageTitle from '@northern.tech/common-ui/PageTitle';
 import storeActions from '@northern.tech/store/actions';
 import {
+  ALL_DEVICES,
   ALL_DEVICE_STATES,
   DEVICE_FILTERING_OPTIONS,
   DEVICE_STATES,
@@ -87,14 +88,21 @@ const deviceStateTitles = {
 const useStyles = makeStyles()(theme => ({
   container: {
     '&.tab-container': {
-      minHeight: 'max-content',
-      paddingTop: theme.spacing(2)
+      marginLeft: theme.spacing(-4),
+      marginTop: theme.spacing(-4),
+      height: `calc(100% + ${theme.spacing(4)})`,
+      paddingTop: 0,
+      [theme.breakpoints.up('xl')]: {
+        marginLeft: 'inherit'
+      }
     }
   },
   header: {
     display: 'grid',
     gridTemplateColumns: '1fr max-content',
-    alignItems: 'center'
+    alignItems: 'center',
+    columnGap: theme.spacing(2),
+    marginBottom: theme.spacing(3)
   }
 }));
 
@@ -337,41 +345,48 @@ export const DeviceGroups = () => {
   return (
     <>
       <PageTitle segments={selectedDevice.id ? [deviceIdentifier, ...pageTitleSegments] : pageTitleSegments} />
-      <div className={`flexbox align-items-center tab-container with-sub-panels margin-bottom ${classes.container}`}>
-        <Typography variant="h5">Devices</Typography>
-        <span className={`margin-right ${classes.header}`}>
+      <div className={`tab-container with-sub-panels ${classes.container}`}>
+        <div className="leftFixed">
+          <div className={`${classes.header} margin-top margin-left-small`}>
+            <Typography variant="h5">Devices</Typography>
+          </div>
+          <Groups
+            acceptedCount={acceptedCount}
+            changeGroup={onGroupSelect}
+            groups={groupsByType}
+            canRemoveGroups={canManageDevices}
+            onRemoveGroup={setRemoveGroup}
+            openGroupDialog={setCreateGroupExplanation}
+            selectedGroup={selectedGroup}
+          />
+        </div>
+        <div className="rightFluid relative">
           {!!pendingCount && !selectedGroup && selectedState !== DEVICE_STATES.pending && !groupRemoved ? (
             <DeviceStatusNotification deviceCount={pendingCount} state={DEVICE_STATES.pending} onClick={onShowDeviceStateClick} />
           ) : groupRemoved ? (
-            <Alert severity="warning" className="margin-left-medium margin-right-medium">
+            <Alert className="margin-bottom-small" severity="warning">
               Group <i>{groupRemoved}</i> was removed or changed
             </Alert>
           ) : (
             <div />
           )}
-          {canManageDevices && (
-            <DeviceAdditionWidget
-              onConnectClick={() => dispatch(setShowConnectingDialog(true))}
-              onPreauthClick={setOpenPreauth}
-              userCapabilities={userCapabilities}
-              innerRef={deviceConnectionRef}
-            />
-          )}
-          {onboardingComponent}
-        </span>
-      </div>
-      <div className="tab-container with-sub-panels" style={{ padding: 0, height: '100%' }}>
-        <Groups
-          className="leftFixed"
-          acceptedCount={acceptedCount}
-          changeGroup={onGroupSelect}
-          groups={groupsByType}
-          canRemoveGroups={canManageDevices}
-          onRemoveGroup={setRemoveGroup}
-          openGroupDialog={setCreateGroupExplanation}
-          selectedGroup={selectedGroup}
-        />
-        <div className="rightFluid relative" style={{ paddingTop: 0 }}>
+          <div className={classes.header}>
+            <div className="flexbox align-items-center">
+              <Typography variant="h6">{groupTitle || ALL_DEVICES}</Typography>
+              {selectedGroup && selectedGroup !== UNGROUPED_GROUP.id && (
+                <Chip className="margin-left-small" label={groupFilters.length ? 'Dynamic' : 'Static'} size="small" />
+              )}
+            </div>
+            {canManageDevices && (
+              <DeviceAdditionWidget
+                onConnectClick={() => dispatch(setShowConnectingDialog(true))}
+                onPreauthClick={setOpenPreauth}
+                userCapabilities={userCapabilities}
+                innerRef={deviceConnectionRef}
+              />
+            )}
+            {onboardingComponent}
+          </div>
           <DeviceLimitWarning />
           <AuthorizedDevices
             changeLocation={changeLocation}
