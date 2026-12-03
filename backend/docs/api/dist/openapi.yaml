@@ -3394,7 +3394,7 @@ paths:
           schema:
             type: array
             items:
-              type: string
+              $ref: '#/components/schemas/DeviceID'
           style: form
           explode: true
         - name: page
@@ -3513,8 +3513,7 @@ paths:
                   type: array
                   description: Device ID filter. Can be a string for querying for a single device.
                   items:
-                    type: string
-                    description: Device ID
+                    $ref: '#/components/schemas/DeviceID'
       responses:
         '200':
           description: Successful response
@@ -3548,7 +3547,7 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
         - $ref: '#/components/parameters/RequestId'
       responses:
         '200':
@@ -3574,7 +3573,7 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
         - $ref: '#/components/parameters/RequestId'
       responses:
         '204':
@@ -3600,13 +3599,13 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
         - name: aid
           in: path
           description: Authentication data set identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/Identifier'
         - $ref: '#/components/parameters/RequestId'
       responses:
         '204':
@@ -3632,13 +3631,13 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
         - name: aid
           in: path
           description: Authentication data set identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/Identifier'
         - $ref: '#/components/parameters/RequestId'
       requestBody:
         required: true
@@ -3676,13 +3675,13 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
         - name: aid
           in: path
           description: Authentication data set identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/Identifier'
         - $ref: '#/components/parameters/RequestId'
       responses:
         '200':
@@ -3737,7 +3736,7 @@ paths:
           description: Unique token identifier('jti').
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/Identifier'
         - $ref: '#/components/parameters/RequestId'
       responses:
         '204':
