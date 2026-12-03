@@ -146,11 +146,19 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 		},
 		CollectionDevices: {
 			{
+				// First index imposes correctness.
+				// Some APIs assume there is only one device deployment per device for
+				// a given deployment.
 				Keys: bson.D{
 					{Key: StorageKeyTenantId, Value: 1},
 					{Key: StorageKeyDeviceDeploymentDeploymentID, Value: 1},
 					{Key: StorageKeyDeviceDeploymentDeviceId, Value: 1},
 				},
+				Options: options.Index().
+					SetPartialFilterExpression(bson.D{
+						{Key: StorageKeyDeviceDeploymentDeleted, Value: nil},
+					}).
+					SetUnique(true),
 			},
 			{
 				Keys: bson.D{
