@@ -283,7 +283,7 @@ exports[`DeviceConnection Component > renders correctly 1`] = `
         <a
           class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-3"
           data-discover="true"
-          href="/auditlog?objectId=a1&objectType=device&startDate=2016-01-01"
+          href="/auditlog?objectId=5c4f2a1b3d6e7f8091a2b3c4&objectType=device&startDate=2016-01-01"
           tabindex="0"
         >
           List all log entries for this device
@@ -1509,7 +1509,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-40:focus::-ms-input-
         <a
           class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-3"
           data-discover="true"
-          href="/auditlog?objectId=a1&objectType=device&startDate=2016-01-01"
+          href="/auditlog?objectId=5c4f2a1b3d6e7f8091a2b3c4&objectType=device&startDate=2016-01-01"
           tabindex="0"
         >
           List all log entries for this device
@@ -1808,7 +1808,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-40:focus::-ms-input-
               <a
                 class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorInherit margin-left-medium emotion-20"
                 data-discover="true"
-                href="/auditlog?objectType=device&objectId=a1&startDate=2016-01-01T00:00:00.000Z"
+                href="/auditlog?objectType=device&objectId=5c4f2a1b3d6e7f8091a2b3c4&startDate=2016-01-01T00:00:00.000Z"
                 tabindex="0"
               >
                 View device session log
@@ -2282,7 +2282,7 @@ exports[`DeviceConnection Component > renders correctly when disconnected 1`] = 
         <a
           class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-3"
           data-discover="true"
-          href="/auditlog?objectId=a1&objectType=device&startDate=2016-01-01"
+          href="/auditlog?objectId=5c4f2a1b3d6e7f8091a2b3c4&objectType=device&startDate=2016-01-01"
           tabindex="0"
         >
           List all log entries for this device
