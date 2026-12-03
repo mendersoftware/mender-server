@@ -16,7 +16,7 @@
     "@northern.tech/common-ui": "0.11.2",
     "@northern.tech/store": "0.51.5",
     "@northern.tech/themes": "0.18.2",
-    "@northern.tech/utils": "^0.15.3",
+    "@northern.tech/utils": "0.16.0",
     "@reduxjs/toolkit": "2.15.0",
     "@sentry/react": "^11.0.0",
     "@stripe/react-stripe-js": "7.1.0",

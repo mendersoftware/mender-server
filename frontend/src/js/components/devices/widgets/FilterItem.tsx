@@ -16,7 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 // material ui
 import { CalendarMonth as CalendarIcon, Close as CloseIcon } from '@mui/icons-material';
-import { FormHelperText, IconButton, InputAdornment, Popover, TextField } from '@mui/material';
+import { IconButton, InputAdornment, Popover, TextField } from '@mui/material';
 import type { DateView } from '@mui/x-date-pickers';
 import { DateCalendar } from '@mui/x-date-pickers';
 import { makeStyles } from 'tss-react/mui';
@@ -37,9 +37,11 @@ type ValueOption = { id: string; title: string };
 
 type ValueInputProps = {
   classes: Record<'filterItem' | 'valueFilter', string>;
+  error?: string;
   onChange: (value: string) => void;
   onKeyDown: (event: KeyboardEvent) => void;
   options: ValueOption[];
+  placeholder?: string;
   value: string;
 };
 
@@ -52,13 +54,24 @@ type NonStandardAttributeFilter = {
   ValueInput: ComponentType<ValueInputProps> | null;
 };
 
-const TextValueInput = ({ classes, onChange, onKeyDown, value }: Omit<ValueInputProps, 'options'>) => (
-  <TextField className={classes.valueFilter} label="Value" value={value} onChange={({ target: { value = '' } }) => onChange(value)} onKeyDown={onKeyDown} />
+const TextValueInput = ({ classes, error, onChange, onKeyDown, placeholder, value }: Omit<ValueInputProps, 'options'>) => (
+  <TextField
+    className={classes.valueFilter}
+    error={!!error}
+    helperText={error}
+    label="Value"
+    onChange={({ target: { value = '' } }) => onChange(value)}
+    onKeyDown={onKeyDown}
+    placeholder={placeholder}
+    value={value}
+  />
 );
 
-const OptionsValueInput = ({ classes, onChange, onKeyDown, options, value }: ValueInputProps) => (
+const OptionsValueInput = ({ classes, error, onChange, onKeyDown, options, value }: ValueInputProps) => (
   <Select
     className={`capitalized ${classes.filterItem}`}
+    error={!!error}
+    helperText={error}
     label="Value"
     MenuItemProps={{ className: 'capitalized' }}
     onChange={({ target: { value = '' } }) => onChange(value)}
@@ -74,7 +87,7 @@ const calendarViews: Record<DateView, string> = {
   day: 'YYYY-MM-DD'
 } as const;
 
-const DateValueInput = ({ classes, onChange, onKeyDown, value }: Omit<ValueInputProps, 'options'>) => {
+const DateValueInput = ({ classes, error, onChange, onKeyDown, value }: Omit<ValueInputProps, 'options'>) => {
   const [text, setText] = useState(value);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [calendarView, setCalendarView] = useState<DateView>('day');
@@ -112,7 +125,8 @@ const DateValueInput = ({ classes, onChange, onKeyDown, value }: Omit<ValueInput
     <>
       <TextField
         className={classes.valueFilter}
-        error={isInvalid}
+        error={isInvalid || !!error}
+        helperText={error}
         label="Value"
         onChange={onTextChange}
         onKeyDown={onKeyDown}
@@ -178,6 +192,8 @@ const getNonStandardAttributeFilters = ({ enabledTiers }: { enabledTiers: string
   return filters;
 };
 
+const requiredFieldError = 'This field is required.';
+
 const findNonStandardAttributeFilter = (filters: NonStandardAttributeFilter[], { key, scope }) =>
   filters.find(filter => filter.key === key && filter.scope === scope);
 
@@ -196,6 +212,12 @@ const useStyles = makeStyles()(theme => ({
   filterItem: {
     minWidth: 240
   },
+  operator: {
+    minWidth: 0
+  },
+  operatorHelp: {
+    whiteSpace: 'nowrap'
+  },
   valueFilter: {
     flexGrow: 1,
     [theme.breakpoints.up('xl')]: {
@@ -204,7 +226,7 @@ const useStyles = makeStyles()(theme => ({
   }
 }));
 
-export const FilterItem = ({ attributes, enabledTiers, onChange, onSelect, reset, onSave }) => {
+export const FilterItem = ({ attributes, enabledTiers, onChange, onSelect, reset, onSave, showErrors = false }) => {
   const [key, setKey] = useState(emptyFilter.key); // this refers to the selected filter with key as the id
   const [value, setValue] = useState(emptyFilter.value); // while this is the value that is applied with the filter
   const [operator, setOperator] = useState(emptyFilter.operator);
@@ -275,45 +297,54 @@ export const FilterItem = ({ attributes, enabledTiers, onChange, onSelect, reset
     onSave({ key, operator, scope, value });
   };
 
-  const operatorHelpMessage = (DEVICE_FILTERING_OPTIONS[operator] || {}).help || '';
+  const { help: operatorHelpMessage = '', valueError: missingValueError, valuePlaceholder } = DEVICE_FILTERING_OPTIONS[operator] || {};
   const showValue = typeof (filterOptions[operator] || {}).value === 'undefined';
   const isFilterDefined = Object.values({ key, operator, scope, ...(showValue ? { value } : {}) }).every(thing => !!thing);
+  const attributeError = showErrors && !key ? requiredFieldError : '';
+  const valueError = showErrors && showValue && !value ? missingValueError : '';
 
   return (
-    <>
-      <div className="flexbox align-items-center margin-top-small margin-bottom-small relative">
-        {filterNotifications[key]}
-        <div className={`flexbox margin-right-small ${classes.filter}`}>
-          <AttributeAutoComplete
-            attributes={attributes}
-            className={classes.filterItem}
-            filter={{ key, operator, scope, value }}
-            label="Attribute"
+    <div className="flexbox align-items-start relative">
+      {filterNotifications[key]}
+      <div className={`flexbox margin-right-small ${classes.filter}`}>
+        <AttributeAutoComplete
+          attributes={attributes}
+          className={classes.filterItem}
+          error={attributeError}
+          filter={{ key, operator, scope, value }}
+          label="Attribute"
+          onKeyDown={onKeyDown}
+          onRemove={removeFilter}
+          onSelect={updateFilterKey}
+        />
+        <Select
+          className={classes.operator}
+          // the helptext goes under the value input, so give way to the value error there
+          helperText={!valueError && operatorHelpMessage && <span className={classes.operatorHelp}>{operatorHelpMessage}</span>}
+          onChange={updateFilterOperator}
+          options={Object.values(filterOptions)}
+          selectionAttribute="key"
+          value={operator}
+          width={120}
+        />
+        {showValue && ValueInput && (
+          <ValueInput
+            classes={classes}
+            error={valueError}
+            onChange={setValue}
             onKeyDown={onKeyDown}
-            onRemove={removeFilter}
-            onSelect={updateFilterKey}
+            options={valueOptions}
+            placeholder={valuePlaceholder}
+            value={value}
           />
-          <Select
-            className={classes.filterItem}
-            onChange={updateFilterOperator}
-            options={Object.values(filterOptions)}
-            selectionAttribute="key"
-            value={operator}
-          />
-          {showValue && ValueInput && <ValueInput classes={classes} onChange={setValue} onKeyDown={onKeyDown} options={valueOptions} value={value} />}
-        </div>
-        {isFilterDefined && (
-          <IconButton onClick={removeFilter} size="small">
-            <CloseIcon />
-          </IconButton>
         )}
       </div>
-      {operatorHelpMessage && (
-        <div className="margin-bottom-small">
-          <FormHelperText>{operatorHelpMessage}</FormHelperText>
-        </div>
+      {isFilterDefined && (
+        <IconButton onClick={removeFilter} size="small">
+          <CloseIcon />
+        </IconButton>
       )}
-    </>
+    </div>
   );
 };
 
