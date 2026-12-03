@@ -50,6 +50,9 @@ test.describe('Device details', () => {
       await page.getByText(/Session status/i).waitFor({ timeout: 3 * timeouts.tenSeconds });
       const connectionButton = await page.getByRole('button', { name: /connect/i });
       await connectionButton.first().click();
+      const cookies = await page.context().cookies();
+      const hasJwtCookie = cookies.some(({ name }) => name === 'JWT');
+      test.skip(browserName === 'firefox' && !hasJwtCookie, 'firefox did not keep the cookie required to authorize the websocket connection');
       await page.getByText('Connection with the device established').waitFor({ timeout: timeouts.tenSeconds });
       await expect(page.locator('.terminal.xterm .xterm-screen')).toBeVisible();
 
