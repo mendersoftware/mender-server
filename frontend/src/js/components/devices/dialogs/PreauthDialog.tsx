@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useMemo, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 // material ui
 import { Alert, Button, DialogActions, DialogContent, Typography } from '@mui/material';
@@ -26,7 +25,7 @@ import { Select } from '@northern.tech/common-ui/forms/Select';
 import type { DeviceTier } from '@northern.tech/store/constants';
 import { DEVICE_TIERS } from '@northern.tech/store/constants';
 import { getEnabledTiers, getReachedTierLimits } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { preauthDevice } from '@northern.tech/store/thunks';
 import { isEmpty } from '@northern.tech/utils/helpers';
 
@@ -37,7 +36,7 @@ const invalidKeyError = `This file does not contain a public key. ${generalFileH
 const emptyKeyError = `This file is empty. ${generalFileHint}`;
 
 export const DeviceLimitWarning = ({ tier }: { tier?: string }) => {
-  const reachedTierLimits = useSelector(getReachedTierLimits).filter(({ type }) => !tier || type === tier);
+  const reachedTierLimits = useAppSelector(getReachedTierLimits).filter(({ type }) => !tier || type === tier);
   if (!reachedTierLimits.length) {
     return null;
   }
@@ -55,7 +54,7 @@ export const DeviceLimitWarning = ({ tier }: { tier?: string }) => {
 };
 
 export const PreauthDialog = ({ onCancel, onSubmit }) => {
-  const enabledTiers = useSelector(getEnabledTiers);
+  const enabledTiers = useAppSelector(getEnabledTiers);
   const [jsonIdentity, setJsonIdentity] = useState<Record<string, string>>({});
   const [keyError, setKeyError] = useState<string>('');
   const [publicKey, setPublicKey] = useState<string>('');

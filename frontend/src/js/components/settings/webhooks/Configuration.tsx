@@ -13,7 +13,6 @@
 //    limitations under the License.
 import { useCallback } from 'react';
 import { useFormState, useWatch } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 
 // material ui
 import { Alert, Typography } from '@mui/material';
@@ -28,6 +27,7 @@ import FormCheckbox from '@northern.tech/common-ui/forms/FormCheckbox';
 import TextInput from '@northern.tech/common-ui/forms/TextInput';
 import { BENEFITS, EXTERNAL_PROVIDER, canAccess } from '@northern.tech/store/constants';
 import { getTenantCapabilities } from '@northern.tech/store/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 
 import { SETTINGS_FORM_MAX_WIDTH } from '../constants';
 
@@ -89,7 +89,7 @@ interface WebhookConfigurationObject {
 }
 
 const WebhookConfiguration = ({ onCancel, onSubmit }: { onCancel: () => void; onSubmit: (arg: WebhookConfigurationObject) => void }) => {
-  const { canDelta: canSelectEvents } = useSelector(getTenantCapabilities);
+  const { canDelta: canSelectEvents } = useAppSelector(getTenantCapabilities);
   const { classes } = useStyles();
 
   const onSubmitClick = useCallback(

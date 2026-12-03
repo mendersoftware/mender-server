@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Cancel as CancelIcon } from '@mui/icons-material';
 import { Drawer, IconButton, LinearProgress, Tooltip, Typography, drawerClasses } from '@mui/material';
@@ -20,7 +19,7 @@ import { makeStyles } from 'tss-react/mui';
 
 import FileSize from '@northern.tech/common-ui/FileSize';
 import { getIsUploading, getUploads } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { cancelFileUpload } from '@northern.tech/store/thunks';
 import pluralize from 'pluralize';
 
@@ -63,9 +62,9 @@ const Uploads = () => {
   const [isHovering, setIsHovering] = useState(false);
   const { classes } = useStyles();
 
-  const uploads = useSelector(getUploads);
+  const uploads = useAppSelector(getUploads);
 
-  const isUploading = useSelector(getIsUploading);
+  const isUploading = useAppSelector(getIsUploading);
   const uploadProgress = Object.values(uploads).reduce((accu, item, currentIndex, items) => {
     accu += item.progress;
     if (currentIndex === items.length - 1) {

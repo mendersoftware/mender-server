@@ -13,16 +13,16 @@
 //    limitations under the License.
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { ContentSection } from '@northern.tech/common-ui/ContentSection';
 import Loader from '@northern.tech/common-ui/Loader';
 import Time from '@northern.tech/common-ui/Time';
 import { TwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
-import type { AuditLog, Device, Object } from '@northern.tech/store/api/types';
+import type { Device } from '@northern.tech/store/devicesSlice';
 import { getAuditlogDevice, getIdAttribute, getUserCapabilities } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeviceById, getSessionDetails } from '@northern.tech/store/thunks';
+import type { AuditLog, Object } from '@northern.tech/types/MenderTypes';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration.js';
 
@@ -53,9 +53,9 @@ export interface EventDetailsProps {
 
 export const useAuditlogDevice = () => {
   const dispatch = useAppDispatch();
-  const { canReadDevices } = useSelector(getUserCapabilities);
-  const device = useSelector(getAuditlogDevice) as Device;
-  const idAttribute = useSelector(getIdAttribute);
+  const { canReadDevices } = useAppSelector(getUserCapabilities);
+  const device = useAppSelector(getAuditlogDevice) as Device;
+  const idAttribute = useAppSelector(getIdAttribute);
   const [isLoading, setIsLoading] = useState(canReadDevices && !device.attributes?.device_type?.length);
   const { id: deviceId } = device;
 

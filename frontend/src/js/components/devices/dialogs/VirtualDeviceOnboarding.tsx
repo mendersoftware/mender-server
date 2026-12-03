@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Typography } from '@mui/material';
 
@@ -20,7 +19,7 @@ import CopyCode from '@northern.tech/common-ui/CopyCode';
 import DocsLink from '@northern.tech/common-ui/DocsLink';
 import { Link } from '@northern.tech/common-ui/Link';
 import { getFeatures, getOrganization } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { setOnboardingApproach } from '@northern.tech/store/thunks';
 
 export const getDemoDeviceCreationCommand = (tenantToken, demoArtifactPort) =>
@@ -30,9 +29,9 @@ export const getDemoDeviceCreationCommand = (tenantToken, demoArtifactPort) =>
 
 export const VirtualDeviceOnboarding = () => {
   const dispatch = useAppDispatch();
-  const { isHosted } = useSelector(getFeatures);
-  const { tenant_token: tenantToken } = useSelector(getOrganization);
-  const demoArtifactPort = useSelector(state => state.onboarding.demoArtifactPort);
+  const { isHosted } = useAppSelector(getFeatures);
+  const { tenant_token: tenantToken } = useAppSelector(getOrganization);
+  const demoArtifactPort = useAppSelector(state => state.onboarding.demoArtifactPort);
 
   useEffect(() => {
     dispatch(setOnboardingApproach('virtual'));

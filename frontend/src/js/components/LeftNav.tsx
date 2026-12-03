@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { NavLink } from 'react-router';
 
 // material ui
@@ -25,7 +24,7 @@ import MenderTooltip from '@northern.tech/common-ui/helptips/MenderTooltip';
 import storeActions from '@northern.tech/store/actions';
 import { TIMEOUTS } from '@northern.tech/store/constants';
 import { getFeatures, getIsPreview, getUserCapabilities, getVersionInformation } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { isDarkMode } from '@northern.tech/store/utils';
 import copy from 'copy-to-clipboard';
 
@@ -90,9 +89,9 @@ const VersionInfo = () => {
   const timer = useRef();
 
   const dispatch = useAppDispatch();
-  const { isHosted } = useSelector(getFeatures);
-  const versionInformation = useSelector(getVersionInformation);
-  const isPreview = useSelector(getIsPreview);
+  const { isHosted } = useAppSelector(getFeatures);
+  const versionInformation = useAppSelector(getVersionInformation);
+  const isPreview = useAppSelector(getIsPreview);
 
   useEffect(
     () => () => {
@@ -142,8 +141,8 @@ export const LeftNav = () => {
   const releasesRef = useRef();
   const { classes } = useStyles();
 
-  const { isEnterprise, isHosted } = useSelector(getFeatures); // here we have to only rely on the enterprise flag, not the tenant setting, to also point hosted enterprise users to the right location
-  const userCapabilities = useSelector(getUserCapabilities);
+  const { isEnterprise, isHosted } = useAppSelector(getFeatures); // here we have to only rely on the enterprise flag, not the tenant setting, to also point hosted enterprise users to the right location
+  const userCapabilities = useAppSelector(getUserCapabilities);
 
   return (
     <div className={`leftFixed leftNav flexbox column space-between ${classes.list}`}>

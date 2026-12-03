@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
 
 // material ui
@@ -30,6 +29,7 @@ import {
   getAvailableIssueOptionsByType,
   getDeviceCountsByStatus,
   getDeviceFilters,
+  getDeviceListState,
   getFilterAttributes,
   getIdAttribute,
   getMappedDevicesList,
@@ -39,7 +39,7 @@ import {
   getUserSettings,
   getUserSettingsInitialized
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import {
   advanceOnboarding,
   deleteAuthset,
@@ -165,21 +165,21 @@ const OnboardingComponent = ({ deviceListRef, onboardingState }) => {
 };
 
 export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, openSettingsDialog, removeDevicesFromGroup, showsDialog, changeLocation }) => {
-  const devices = useSelector(state => getMappedDevicesList(state, 'deviceList'));
-  const { selectedGroup, groupFilters = [] } = useSelector(getSelectedGroupInfo);
-  const { columnSelection = [] } = useSelector(getUserSettings);
-  const attributes = useSelector(getFilterAttributes);
-  const { accepted: acceptedCount, pending: pendingCount, rejected: rejectedCount } = useSelector(getDeviceCountsByStatus);
+  const devices = useAppSelector(state => getMappedDevicesList(state, 'deviceList'));
+  const { selectedGroup, groupFilters = [] } = useAppSelector(getSelectedGroupInfo);
+  const { columnSelection = [] } = useAppSelector(getUserSettings);
+  const attributes = useAppSelector(getFilterAttributes);
+  const { accepted: acceptedCount, pending: pendingCount, rejected: rejectedCount } = useAppSelector(getDeviceCountsByStatus);
   const allCount = acceptedCount + rejectedCount;
-  const availableIssueOptions = useSelector(getAvailableIssueOptionsByType);
-  const customColumnSizes = useSelector(state => state.users.customColumns);
-  const deviceListState = useSelector(state => state.devices.deviceList);
+  const availableIssueOptions = useAppSelector(getAvailableIssueOptionsByType);
+  const customColumnSizes = useAppSelector(state => state.users.customColumns);
+  const deviceListState = useAppSelector(getDeviceListState);
   const { total: deviceCount } = deviceListState;
-  const filters = useSelector(getDeviceFilters);
-  const idAttribute = useSelector(getIdAttribute);
-  const onboardingState = useSelector(getOnboardingState);
-  const settingsInitialized = useSelector(getUserSettingsInitialized);
-  const userCapabilities = useSelector(getUserCapabilities);
+  const filters = useAppSelector(getDeviceFilters);
+  const idAttribute = useAppSelector(getIdAttribute);
+  const onboardingState = useAppSelector(getOnboardingState);
+  const settingsInitialized = useAppSelector(getUserSettingsInitialized);
+  const userCapabilities = useAppSelector(getUserCapabilities);
   const { limit: testDeviceLimit, unlimited: testDevicesUnlimited } = useTestDeviceLimit();
   const dispatch = useAppDispatch();
   const dispatchedSetSnackbar = useCallback((...args) => dispatch(setSnackbar(...args)), [dispatch]);

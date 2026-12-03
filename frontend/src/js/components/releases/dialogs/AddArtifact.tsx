@@ -15,7 +15,6 @@ import type { BaseSyntheticEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Dropzone from 'react-dropzone';
 import { FormProvider, useForm } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 
 import { CloudUpload } from '@mui/icons-material';
 import { Button, DialogActions, DialogContent, Typography } from '@mui/material';
@@ -23,7 +22,7 @@ import { makeStyles } from 'tss-react/mui';
 
 import { BaseDialog } from '@northern.tech/common-ui/dialogs/BaseDialog';
 import { getDeviceTypes } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { createArtifact, uploadArtifact } from '@northern.tech/store/thunks';
 
 import Tracking from '../../../tracking';
@@ -136,7 +135,7 @@ export const AddArtifactDialog = ({ onCancel, onUploadStarted, selectedFile }) =
   const [file, setFile] = useState<File | undefined>(selectedFile);
   const shouldAdvance = useRef<boolean>(false);
 
-  const deviceTypes = useSelector(getDeviceTypes);
+  const deviceTypes = useAppSelector(getDeviceTypes);
   const dispatch = useAppDispatch();
   const methods = useForm<Update>({ defaultValues: getDefaultValues(selectedFile) });
   const { getValues, handleSubmit, reset } = methods;

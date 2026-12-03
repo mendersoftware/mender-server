@@ -11,8 +11,7 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import type { ComponentType, FC } from 'react';
-import { useSelector } from 'react-redux';
+import type { ComponentType } from 'react';
 
 import { InlineCode } from '@northern.tech/common-ui/CopyCode';
 import DocsLink, { DOCSTIPS, DocsTextLink } from '@northern.tech/common-ui/DocsLink';
@@ -20,10 +19,10 @@ import { Link } from '@northern.tech/common-ui/Link';
 import { SupportLink } from '@northern.tech/common-ui/SupportLink';
 import { TwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
 import storeActions from '@northern.tech/store/actions';
-import type { Device } from '@northern.tech/store/api/types';
-import type { READ_STATES } from '@northern.tech/store/constants';
+import type { ReadState } from '@northern.tech/store/constants';
+import type { Device } from '@northern.tech/store/devicesSlice';
 import { getFeatures } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 
 const { setSnackbar } = storeActions;
 
@@ -234,7 +233,7 @@ const SubTenantSSO = () => (
 );
 
 const AttributeLimit = () => {
-  const { isHosted } = useSelector(getFeatures);
+  const { isHosted } = useAppSelector(getFeatures);
   return isHosted ? (
     <>
       Expand to see the list of attributes currently in use. Please <SupportLink variant="ourTeam" /> if your use case requires a different set of attributes.
@@ -274,11 +273,16 @@ const StandardDevice = () => (
 //TODO: taken from docs, update with better alternative?
 const SystemDevice = () => <>A Component that runs Mender Orchestrator and communicates with the Mender Server.</>;
 
+const hasDeviceTypePrefix = (device: Device | undefined, prefixes: string[]) => {
+  const deviceTypes = device?.attributes?.device_type ?? [];
+  return prefixes.some(prefix => deviceTypes.some(deviceType => deviceType.startsWith(prefix)));
+};
+
 export type HelpTooltipComponent = {
-  Component?: FC;
+  Component?: ComponentType<{ device?: Device }>;
   id: string;
   isRelevant?: (props: { device?: Device }) => boolean;
-  readState?: keyof typeof READ_STATES;
+  readState?: ReadState;
   SpecialComponent?: ComponentType<{ className?: string; device?: Device }>;
 };
 
@@ -292,20 +296,12 @@ export const HELPTOOLTIPS: Record<string, HelpTooltipComponent> = {
   configureRaspberryLedTip: {
     id: 'configureRaspberryLedTip',
     Component: ConfigureRaspberryLedTip,
-    isRelevant: ({ device = {} }) => {
-      const { attributes = {} } = device;
-      const { device_type = [] } = attributes;
-      return ['raspberry', 'rpi'].some(type => device_type.some(deviceType => deviceType.startsWith(type)));
-    }
+    isRelevant: ({ device }) => hasDeviceTypePrefix(device, ['raspberry', 'rpi'])
   },
   configureTimezoneTip: {
     id: 'configureTimezoneTip',
     Component: ConfigureTimezoneTip,
-    isRelevant: ({ device = {} }) => {
-      const { attributes = {} } = device;
-      const { device_type = [] } = attributes;
-      return ['generic-x86_64', 'raspberry', 'rpi', 'qemux86-64'].some(type => device_type.some(deviceType => deviceType.startsWith(type)));
-    }
+    isRelevant: ({ device }) => hasDeviceTypePrefix(device, ['generic-x86_64', 'raspberry', 'rpi', 'qemux86-64'])
   },
   dashboardWidget: { id: 'dashboardWidget', Component: DashboardWidget },
   deviceSupportTip: { id: 'deviceSupportTip', Component: DeviceSupportTip },

@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { Navigate, useParams } from 'react-router';
 
 // material ui
@@ -30,6 +29,7 @@ import {
   getUserCapabilities,
   getUserRoles
 } from '@northern.tech/store/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 import { Elements } from '@stripe/react-stripe-js';
 
 import { SubscriptionPage } from '../subscription/SubscriptionPage';
@@ -84,13 +84,13 @@ const sectionMap = {
 };
 
 export const Settings = () => {
-  const currentUser = useSelector(getCurrentUser);
-  const { hasMultitenancy, isHosted } = useSelector(getFeatures);
-  const organization = useSelector(getOrganization);
-  const stripeAPIKey = useSelector(getStripeKey);
-  const tenantCapabilities = useSelector(getTenantCapabilities);
-  const userCapabilities = useSelector(getUserCapabilities);
-  const userRoles = useSelector(getUserRoles);
+  const currentUser = useAppSelector(getCurrentUser);
+  const { hasMultitenancy, isHosted } = useAppSelector(getFeatures);
+  const organization = useAppSelector(getOrganization);
+  const stripeAPIKey = useAppSelector(getStripeKey);
+  const tenantCapabilities = useAppSelector(getTenantCapabilities);
+  const userCapabilities = useAppSelector(getUserCapabilities);
+  const userRoles = useAppSelector(getUserRoles);
 
   const [loadingFinished, setLoadingFinished] = useState(!stripeAPIKey);
   const { section: sectionParam } = useParams();

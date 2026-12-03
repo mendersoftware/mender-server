@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { CheckCircle as CheckIcon, Cancel as ErrorIcon, Help as HelpIcon, Warning as WarningIcon } from '@mui/icons-material';
 import { Table, TableBody, TableCell, TableRow, Typography, tableCellClasses } from '@mui/material';
@@ -27,7 +26,7 @@ import Time from '@northern.tech/common-ui/Time';
 import storeActions from '@northern.tech/store/actions';
 import { BENEFITS, DEVICE_LIST_DEFAULTS } from '@northern.tech/store/constants';
 import { getOfflineThresholdSettings, getTenantCapabilities } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeviceAlerts } from '@northern.tech/store/thunks';
 
 import MonitorDetailsDialog from '../dialogs/MonitorDetailsDialog';
@@ -112,10 +111,10 @@ const MonitoringAlerts = ({ alerts, onDetailsClick, muted = false }) => {
 
 const paginationCutoff = defaultPerPage;
 export const DeviceMonitoring = ({ device, onDetailsClick }) => {
-  const { hasMonitor } = useSelector(state => getTenantCapabilities(state));
-  const { alerts = [], latest: latestAlerts = [] } = useSelector(state => state.monitor.alerts.byDeviceId[device.id]) ?? {};
-  const alertListState = useSelector(state => state.monitor.alerts.alertList) ?? {};
-  const offlineThresholdSettings = useSelector(getOfflineThresholdSettings);
+  const { hasMonitor } = useAppSelector(getTenantCapabilities);
+  const { alerts = [], latest: latestAlerts = [] } = useAppSelector(state => state.monitor.alerts.byDeviceId[device.id]) ?? {};
+  const alertListState = useAppSelector(state => state.monitor.alerts.alertList) ?? {};
+  const offlineThresholdSettings = useAppSelector(getOfflineThresholdSettings);
   const dispatch = useAppDispatch();
   const { page: pageNo = defaultPage, perPage: pageLength = defaultPerPage, total: alertCount } = alertListState;
 

@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import React, { useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import {
   ArrowBack as ArrowBackIcon,
@@ -25,7 +24,7 @@ import { makeStyles } from 'tss-react/mui';
 
 import storeActions from '@northern.tech/store/actions';
 import { TIMEOUTS } from '@northern.tech/store/constants';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { toggle } from '@northern.tech/utils/helpers';
 
 import Tracking from '../../tracking';
@@ -79,8 +78,8 @@ const useStyles = makeStyles()(theme => ({
 
 export const BaseOnboardingTooltip = ({ anchor = { left: 0, top: 0 }, icon, children, id = '1', place = 'top', ...props }) => {
   const [open, setOpen] = useState(false);
-  const showDismissHelptipsDialog = useSelector(state => state.onboarding.showTipsDialog);
-  const showDeviceConnectionDialog = useSelector(state => state.users.showConnectDeviceDialog);
+  const showDismissHelptipsDialog = useAppSelector(state => state.onboarding.showTipsDialog);
+  const showDeviceConnectionDialog = useAppSelector(state => state.users.showConnectDeviceDialog);
   const delayTimer = useRef();
 
   const { classes } = useStyles();

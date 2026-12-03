@@ -13,7 +13,6 @@
 //    limitations under the License.
 import type { MouseEvent } from 'react';
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
 import { Link as RouterLink, useNavigate } from 'react-router';
 
 // material ui
@@ -27,6 +26,7 @@ import { Alert, Badge, Button, Divider, LinearProgress, Paper, Popover, Tooltip,
 import { makeStyles } from 'tss-react/mui';
 
 import { getDeviceLimitStats, getFeatures, getUserRoles } from '@northern.tech/store/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 import pluralize from 'pluralize';
 
 const useStyles = makeStyles()(theme => ({
@@ -150,9 +150,9 @@ const DeviceNotifications = ({ className = '', total, pending }) => {
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [tooltip, setTooltip] = useState(false);
-  const { isAdmin } = useSelector(getUserRoles);
-  const { isHosted } = useSelector(getFeatures);
-  const mappedLimits = useSelector(getDeviceLimitStats);
+  const { isAdmin } = useAppSelector(getUserRoles);
+  const { isHosted } = useAppSelector(getFeatures);
+  const mappedLimits = useAppSelector(getDeviceLimitStats);
 
   const handleOpen = (event: MouseEvent<HTMLButtonElement>) => {
     setAnchorEl(event.currentTarget);

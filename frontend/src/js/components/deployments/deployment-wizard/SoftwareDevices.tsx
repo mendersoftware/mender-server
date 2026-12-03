@@ -13,7 +13,6 @@
 //    limitations under the License.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFormContext } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 
 import { ErrorOutlined as ErrorOutlineIcon } from '@mui/icons-material';
 import { ExpandLess as ExpandLessIcon, ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
@@ -26,7 +25,7 @@ import { ControlledAutoComplete } from '@northern.tech/common-ui/forms/Autocompl
 import { ALL_DEVICES, ATTRIBUTE_SCOPES, DEPLOYMENT_TYPES, DEVICE_FILTERING_OPTIONS, DEVICE_STATES } from '@northern.tech/store/constants';
 import { formatDeviceSearch } from '@northern.tech/store/locationutils';
 import { getDeviceLimits } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getExistingSoftwareTags, getUpdateTypes } from '@northern.tech/store/thunks';
 import { useWindowSize } from '@northern.tech/utils/resizehook';
 import pluralize from 'pluralize';
@@ -223,7 +222,7 @@ const MCU_ARTIFACT_SIZE_LIMIT = 5 * 1024 ** 2;
 export const Software = ({ commonClasses, releaseRef, releaseSelectionLocked, releases, releasesById }) => {
   const [releaseFilterOpened, setReleaseFilterOpened] = useState(false);
   const [showSizeWarning, setShowSizeWarning] = useState(false);
-  const deviceLimits = useSelector(getDeviceLimits);
+  const deviceLimits = useAppSelector(getDeviceLimits);
   const dispatch = useAppDispatch();
   const { classes } = useStyles();
   const {

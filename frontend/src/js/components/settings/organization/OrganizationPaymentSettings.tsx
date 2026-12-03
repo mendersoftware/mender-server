@@ -11,13 +11,11 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import { useSelector } from 'react-redux';
-
 // material ui
 import { Button } from '@mui/material';
 
 import { getCard, getOrganization } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { confirmCardUpdate, getCurrentCard, startCardUpdate } from '@northern.tech/store/thunks';
 
 import CardSection from '../CardSection';
@@ -33,8 +31,8 @@ interface OrganizationPaymentSettingsProps {
 }
 export const OrganizationPaymentSettings = (props: OrganizationPaymentSettingsProps) => {
   const { className, onComplete, updatingCard, setUpdatingCard, disabled, omitHeader } = props;
-  const card = useSelector(getCard);
-  const organization = useSelector(getOrganization);
+  const card = useAppSelector(getCard);
+  const organization = useAppSelector(getOrganization);
   const dispatch = useAppDispatch();
 
   const onCardConfirm = async () => {

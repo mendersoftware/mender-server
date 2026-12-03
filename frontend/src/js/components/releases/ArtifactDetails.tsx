@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 // material ui
 import { Delete as DeleteIcon, ExpandMore, Launch as LaunchIcon, SaveAlt as SaveAltIcon } from '@mui/icons-material';
@@ -25,7 +24,7 @@ import { SynchronizedTwoColumnData } from '@northern.tech/common-ui/TwoColumnDat
 import { softwareIndicator } from '@northern.tech/store/constants';
 import type { Artifact } from '@northern.tech/store/releasesSlice';
 import { getUserCapabilities } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { editArtifact, getArtifactInstallCount, getArtifactUrl } from '@northern.tech/store/thunks';
 import { createDownload, extractSoftware, extractSoftwareItem, isEmpty, toggle } from '@northern.tech/utils/helpers';
 import pluralize from 'pluralize';
@@ -100,7 +99,7 @@ export const ArtifactDetails = ({ artifact, open, showRemoveArtifactDialog }: Ar
 
   const dispatch = useAppDispatch();
 
-  const { canManageReleases } = useSelector(getUserCapabilities);
+  const { canManageReleases } = useAppSelector(getUserCapabilities);
 
   const softwareVersions = useMemo(() => {
     const { software } = extractSoftware(artifact.artifact_provides);

@@ -11,7 +11,6 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
 
 import { Alert, Typography } from '@mui/material';
@@ -22,7 +21,7 @@ import Loader from '@northern.tech/common-ui/Loader';
 import PageTitle from '@northern.tech/common-ui/PageTitle';
 import { DEPLOYMENT_ROUTES } from '@northern.tech/store/constants';
 import { getCurrentUser, getShowSecurityAlert } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { saveUserSettings } from '@northern.tech/store/thunks';
 import dayjs from 'dayjs';
 
@@ -93,8 +92,8 @@ export const Dashboard = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
-  const { id: currentUser } = useSelector(getCurrentUser);
-  const showSecurityAlert = useSelector(getShowSecurityAlert);
+  const { id: currentUser } = useAppSelector(getCurrentUser);
+  const showSecurityAlert = useAppSelector(getShowSecurityAlert);
   const handleClick = params => {
     let redirect = params.route;
     if (params.route === 'deployments') {

@@ -13,7 +13,6 @@
 //    limitations under the License.
 import { memo, useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
 
 import { ExpandMore } from '@mui/icons-material';
@@ -52,7 +51,7 @@ import {
   getTenantCapabilities,
   getUserCapabilities
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { advanceOnboarding, createDeployment, getDeploymentsConfig, getRelease, getReleases } from '@northern.tech/store/thunks';
 import { isEmpty, toggle } from '@northern.tech/utils/helpers';
 import pluralize from 'pluralize';
@@ -140,23 +139,23 @@ export const CreateDeployment = ({
   onValuesChange: (change: Pick<DeploymentPrefill, 'release'>) => void;
   open: boolean;
 }) => {
-  const { canRetry, canSchedule } = useSelector(getTenantCapabilities);
-  const { isHosted } = useSelector(getFeatures);
-  const { createdGroup, hasDynamicGroups } = useSelector(getGroupData);
-  const { hasDelta: hasDeltaEnabled } = useSelector(state => state.deployments.config) ?? {};
-  const devicesById = useSelector(getDevicesById);
-  const { accepted: acceptedDeviceCount, pending: hasPending } = useSelector(getDeviceCountsByStatus);
+  const { canRetry, canSchedule } = useAppSelector(getTenantCapabilities);
+  const { isHosted } = useAppSelector(getFeatures);
+  const { createdGroup, hasDynamicGroups } = useAppSelector(getGroupData);
+  const { hasDelta: hasDeltaEnabled } = useAppSelector(state => state.deployments.config) ?? {};
+  const devicesById = useAppSelector(getDevicesById);
+  const { accepted: acceptedDeviceCount, pending: hasPending } = useAppSelector(getDeviceCountsByStatus);
   const hasDevices = !!acceptedDeviceCount;
-  const { canManageUsers } = useSelector(getUserCapabilities);
-  const idAttribute = useSelector(getIdAttribute);
-  const isEnterprise = useSelector(getIsEnterprise);
-  const { trial: isTrial } = useSelector(getOrganization);
-  const { needsDeploymentConfirmation: needsCheck, previousPhases = [], retries: previousRetries = 0 } = useSelector(getGlobalSettings);
-  const onboardingState = useSelector(getOnboardingState) || {};
+  const { canManageUsers } = useAppSelector(getUserCapabilities);
+  const idAttribute = useAppSelector(getIdAttribute);
+  const isEnterprise = useAppSelector(getIsEnterprise);
+  const { trial: isTrial } = useAppSelector(getOrganization);
+  const { needsDeploymentConfirmation: needsCheck, previousPhases = [], retries: previousRetries = 0 } = useAppSelector(getGlobalSettings);
+  const onboardingState = useAppSelector(getOnboardingState) || {};
   const { complete: isOnboardingComplete } = onboardingState;
-  const { searchedIds: releases } = useSelector(getReleaseListState);
-  const releasesById = useSelector(getReleasesById);
-  const groupNames = useSelector(getGroupNames);
+  const { searchedIds: releases } = useAppSelector(getReleaseListState);
+  const releasesById = useAppSelector(getReleasesById);
+  const groupNames = useAppSelector(getGroupNames);
   const dispatch = useAppDispatch();
   const [isChecking, setIsChecking] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);

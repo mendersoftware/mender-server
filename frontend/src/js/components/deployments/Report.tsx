@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 // material ui
 import { Block as BlockIcon, CheckCircleOutlined as CheckCircleOutlineIcon, Refresh as RefreshIcon } from '@mui/icons-material';
@@ -37,7 +36,7 @@ import {
   getTenantCapabilities,
   getUserCapabilities
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getAuditLogs, getDeploymentDevices, getDeviceLog, getSingleDeployment, getSoftware, updateDeploymentControlMap } from '@northern.tech/store/thunks';
 import { getDeploymentState, groupDeploymentStats, statCollector } from '@northern.tech/store/utils';
 import { formatTime } from '@northern.tech/utils/helpers';
@@ -97,22 +96,22 @@ export const DeploymentReport = ({ abort, onClose, past, retry, type, open }) =>
   const timer = useRef();
   const onboardingTooltipAnchor = useRef();
   const dispatch = useAppDispatch();
-  const { deployment, selectedDevices } = useSelector(getSelectedDeploymentData);
-  const devicesById = useSelector(getDevicesById);
-  const idAttribute = useSelector(getIdAttribute);
-  const softwareById = useSelector(getSoftwareById);
+  const { deployment, selectedDevices } = useAppSelector(getSelectedDeploymentData);
+  const devicesById = useAppSelector(getDevicesById);
+  const idAttribute = useAppSelector(getIdAttribute);
+  const softwareById = useAppSelector(getSoftwareById);
   const software = softwareById[deployment.artifact_name] || {};
-  const { hasAiEnabled, isHosted } = useSelector(getFeatures);
-  const isPreview = useSelector(getIsPreview);
-  const tenantCapabilities = useSelector(getTenantCapabilities);
-  const userCapabilities = useSelector(getUserCapabilities);
-  const onboardingState = useSelector(getOnboardingState);
+  const { hasAiEnabled, isHosted } = useAppSelector(getFeatures);
+  const isPreview = useAppSelector(getIsPreview);
+  const tenantCapabilities = useAppSelector(getTenantCapabilities);
+  const userCapabilities = useAppSelector(getUserCapabilities);
+  const onboardingState = useAppSelector(getOnboardingState);
   // we can't filter by auditlog action via the api, so
   // - fall back to the following filter
   // - hope the deployment creation event is retrieved with the call to auditlogs api on report open
   // - otherwise no creator will be shown
   const { actor = {} } =
-    useSelector(state =>
+    useAppSelector(state =>
       state.organization.auditlog.events.find(event => event.object.id === state.deployments.selectionState.selectedId && event.action === 'create')
     ) || {};
   const creator = actor.email;

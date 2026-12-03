@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Typography, tableCellClasses } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
@@ -28,7 +27,7 @@ import type { SortOptions } from '@northern.tech/store/constants';
 import { DEVICE_LIST_DEFAULTS, SORTING_OPTIONS } from '@northern.tech/store/constants';
 import { generateReleasesPath } from '@northern.tech/store/locationutils';
 import { getDeltaJobsById, getDeltaJobsListState, getIsEnterprise, getSelectedJob } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeltaGenerationJobs } from '@northern.tech/store/thunks';
 import { formatTime } from '@northern.tech/utils/helpers';
 
@@ -97,10 +96,10 @@ const { page: defaultPage, perPage: defaultPerPage } = DEVICE_LIST_DEFAULTS;
 
 export const DeltaProgress = ({ className = '' }) => {
   const dispatch = useAppDispatch();
-  const isEnterprise = useSelector(getIsEnterprise);
-  const { jobIds, total, sort = {} as SortOptions, page = defaultPage, perPage = defaultPerPage } = useSelector(getDeltaJobsListState);
-  const byId = useSelector(getDeltaJobsById);
-  const selectedJob = useSelector(getSelectedJob);
+  const isEnterprise = useAppSelector(getIsEnterprise);
+  const { jobIds, total, sort = {} as SortOptions, page = defaultPage, perPage = defaultPerPage } = useAppSelector(getDeltaJobsListState);
+  const byId = useAppSelector(getDeltaJobsById);
+  const selectedJob = useAppSelector(getSelectedJob);
   const [isLoading, setIsLoading] = useState(false);
   const { classes } = useStyles();
 

@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useRef } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Block as BlockIcon, CheckCircle as CheckCircleIcon, Check as CheckIcon } from '@mui/icons-material';
 import { Chip, Icon, Typography } from '@mui/material';
@@ -20,6 +19,7 @@ import { Chip, Icon, Typography } from '@mui/material';
 import { ContentSection } from '@northern.tech/common-ui/ContentSection';
 import { DEVICE_STATES, onboardingSteps } from '@northern.tech/store/constants';
 import { getOnboardingState } from '@northern.tech/store/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 
 import pendingIcon from '../../../../assets/img/pending_status.png';
 import { getOnboardingComponentFor } from '../../../utils/onboardingManager';
@@ -38,7 +38,7 @@ const states = {
 export const AuthStatus = ({ decommission, device }) => {
   const listRef = useRef();
   const statusRef = useRef();
-  const onboardingState = useSelector(getOnboardingState);
+  const onboardingState = useAppSelector(getOnboardingState);
   const { auth_sets = [], status = DEVICE_STATES.accepted } = device;
 
   let hasPending = '';

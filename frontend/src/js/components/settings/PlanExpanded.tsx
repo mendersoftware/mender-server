@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Button } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
@@ -21,12 +20,12 @@ import BaseDrawer from '@northern.tech/common-ui/BaseDrawer';
 import { findCountry } from '@northern.tech/common-ui/forms/CountrySelect';
 import Form from '@northern.tech/common-ui/forms/Form';
 import storeActions from '@northern.tech/store/actions';
-import type { Address } from '@northern.tech/store/api/types';
 import type { Plan } from '@northern.tech/store/constants';
 import type { BillingProfile, Card, Organization } from '@northern.tech/store/organizationSlice/types';
 import { getCurrentUser } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { completeUpgrade, editBillingProfile, startUpgrade } from '@northern.tech/store/thunks';
+import type { Address } from '@northern.tech/types/MenderTypes';
 
 import CardSection from './CardSection';
 import { PlanExpandedForm } from './PlanExpandedForm';
@@ -72,7 +71,7 @@ export const PlanExpanded = (props: ProfileEditProps | PlanProps) => {
   const selectedPlan = isEdit ? null : props.plan;
   const dispatch = useAppDispatch();
   const formSubmitRef = useRef<() => void | null>(null);
-  const { email } = useSelector(getCurrentUser);
+  const { email } = useAppSelector(getCurrentUser);
   const { classes } = useStyles();
 
   const handleUpgrade = () => {

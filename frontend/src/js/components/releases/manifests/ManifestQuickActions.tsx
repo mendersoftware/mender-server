@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { type ReactNode, useCallback, useMemo, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
 
 import {
@@ -28,7 +27,7 @@ import { BaseQuickActions, type QuickAction } from '@northern.tech/common-ui/Qui
 import storeActions from '@northern.tech/store/actions';
 import { DEPLOYMENT_ROUTES } from '@northern.tech/store/constants';
 import { getManifestsListState, getSelectedManifest, getSelectedManifests, getUserCapabilities } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getArtifactUrl, removeManifests } from '@northern.tech/store/thunks';
 import type { Manifest } from '@northern.tech/types/MenderTypes';
 import { createDownload, isEmpty } from '@northern.tech/utils/helpers';
@@ -101,10 +100,10 @@ const defaultActions: ManifestAction[] = [
 
 export const ManifestQuickActions = ({ onCopy }: { onCopy?: (name: string) => void }) => {
   const [confirmManifestDeletion, setConfirmManifestDeletion] = useState(false);
-  const { selection: selectedRows } = useSelector(getManifestsListState);
-  const selectedManifest = useSelector(getSelectedManifest);
-  const selectedManifests = useSelector(getSelectedManifests);
-  const userCapabilities = useSelector(getUserCapabilities);
+  const { selection: selectedRows } = useAppSelector(getManifestsListState);
+  const selectedManifest = useAppSelector(getSelectedManifest);
+  const selectedManifests = useAppSelector(getSelectedManifests);
+  const userCapabilities = useAppSelector(getUserCapabilities);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 

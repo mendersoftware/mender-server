@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Add as AddIcon } from '@mui/icons-material';
 // material ui
@@ -31,7 +30,7 @@ import {
   getUsersById,
   getUsersList
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { addUserToCurrentTenant, createUser, createUserV2, editUser, getUserList, removeUser } from '@northern.tech/store/thunks';
 
 import { EmailVerificationWarning } from '../EmailVerificationWarning';
@@ -55,14 +54,14 @@ export const UserManagement = () => {
   const [user, setUser] = useState({});
   const dispatch = useAppDispatch();
 
-  const { canManageUsers } = useSelector(getUserCapabilities);
-  const { hasMultitenancy, isHosted } = useSelector(getFeatures);
-  const isEnterprise = useSelector(getIsEnterprise);
-  const currentUser = useSelector(getCurrentUser);
-  const roles = useSelector(getRelevantRoles);
-  const users = useSelector(getUsersList);
-  const usersById = useSelector(getUsersById);
-  const { name: organizationName, trial: isTrial } = useSelector(getOrganization);
+  const { canManageUsers } = useAppSelector(getUserCapabilities);
+  const { hasMultitenancy, isHosted } = useAppSelector(getFeatures);
+  const isEnterprise = useAppSelector(getIsEnterprise);
+  const currentUser = useAppSelector(getCurrentUser);
+  const roles = useAppSelector(getRelevantRoles);
+  const users = useAppSelector(getUsersList);
+  const usersById = useAppSelector(getUsersById);
+  const { name: organizationName, trial: isTrial } = useAppSelector(getOrganization);
   const emailVerificationRequired = hasMultitenancy && !currentUser.verified;
   const props = {
     canManageUsers,

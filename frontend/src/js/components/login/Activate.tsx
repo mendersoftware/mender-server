@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { Link as RouterLink, useParams } from 'react-router';
 
 import { Mail as MailIcon } from '@mui/icons-material';
@@ -22,7 +21,7 @@ import { makeStyles } from 'tss-react/mui';
 import { Link } from '@northern.tech/common-ui/Link';
 import { getSessionInfo } from '@northern.tech/store/auth';
 import { getCurrentSession } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { completeEmailChange, verifyEmailComplete } from '@northern.tech/store/thunks';
 
 import { PasswordScreenContainer } from './Password';
@@ -82,7 +81,7 @@ export const Activate = () => {
   const { code, secretHash } = useParams();
   const dispatch = useAppDispatch();
   const { token: storedToken } = getSessionInfo();
-  const { token = storedToken } = useSelector(getCurrentSession);
+  const { token = storedToken } = useAppSelector(getCurrentSession);
   const isLoggedIn = !!token;
   const { classes } = useStyles();
 

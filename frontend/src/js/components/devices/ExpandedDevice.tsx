@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useRef } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Tab, Tabs, Typography } from '@mui/material';
 
@@ -29,7 +28,7 @@ import {
   getTenantCapabilities,
   getUserCapabilities
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { decommissionDevice, getDeviceInfo } from '@northern.tech/store/thunks';
 import copy from 'copy-to-clipboard';
 
@@ -112,13 +111,13 @@ const tabs = [
 export const ExpandedDevice = ({ actionCallbacks, deviceId, onClose, setDetailsTab, tabSelection }) => {
   const timer = useRef();
 
-  const { latest: latestAlerts = [] } = useSelector(state => state.monitor.alerts.byDeviceId[deviceId]) || {};
-  const { selectedGroup, groupFilters = [] } = useSelector(getSelectedGroupInfo);
-  const { defaultDeviceConfig: defaultConfig } = useSelector(getGlobalSettings);
-  const device = useSelector(state => getDeviceById(state, deviceId));
-  const integrations = useSelector(getDeviceTwinIntegrations);
-  const tenantCapabilities = useSelector(getTenantCapabilities);
-  const userCapabilities = useSelector(getUserCapabilities);
+  const { latest: latestAlerts = [] } = useAppSelector(state => state.monitor.alerts.byDeviceId[deviceId]) || {};
+  const { selectedGroup, groupFilters = [] } = useAppSelector(getSelectedGroupInfo);
+  const { defaultDeviceConfig: defaultConfig } = useAppSelector(getGlobalSettings);
+  const device = useAppSelector(state => getDeviceById(state, deviceId));
+  const integrations = useAppSelector(getDeviceTwinIntegrations);
+  const tenantCapabilities = useAppSelector(getTenantCapabilities);
+  const userCapabilities = useAppSelector(getUserCapabilities);
   const dispatch = useAppDispatch();
 
   useEffect(() => {

@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Typography } from '@mui/material';
 
@@ -25,7 +24,7 @@ import { RelativeTime } from '@northern.tech/common-ui/Time';
 import { DEVICE_LIST_DEFAULTS, SORTING_OPTIONS } from '@northern.tech/store/constants';
 import { getExistingManifestTags } from '@northern.tech/store/releasesSlice/thunks';
 import { getHasManifests, getIsEnterprise, getManifestsList, getManifestsListState, getSelectedManifests } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getManifests, selectManifest, setManifestsListState } from '@northern.tech/store/thunks';
 import type { Manifest } from '@northern.tech/types/MenderTypes';
 
@@ -79,7 +78,7 @@ const EmptyState = ({ className = '', isFiltering, onFileUploadClick }: { classN
 
 export const ManifestsList = ({ className = '', onFileUploadClick }: { className?: string; onFileUploadClick: () => void }) => {
   const tableRef = useRef<HTMLDivElement>(null);
-  const manifestsListState = useSelector(getManifestsListState);
+  const manifestsListState = useAppSelector(getManifestsListState);
   const {
     isLoading,
     page = defaultPage,
@@ -91,10 +90,10 @@ export const ManifestsList = ({ className = '', onFileUploadClick }: { className
     selection: selectedRows,
     total
   } = manifestsListState;
-  const hasManifests = useSelector(getHasManifests);
-  const manifests = useSelector(getManifestsList);
-  const selectedManifests = useSelector(getSelectedManifests);
-  const isEnterprise = useSelector(getIsEnterprise);
+  const hasManifests = useAppSelector(getHasManifests);
+  const manifests = useAppSelector(getManifestsList);
+  const selectedManifests = useAppSelector(getSelectedManifests);
+  const isEnterprise = useAppSelector(getIsEnterprise);
   const [copySourceName, setCopySourceName] = useState<string | null>(null);
   const dispatch = useAppDispatch();
 

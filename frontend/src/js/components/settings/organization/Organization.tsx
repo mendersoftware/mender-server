@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { SaveAlt as SaveAltIcon } from '@mui/icons-material';
 // material ui
@@ -35,7 +34,7 @@ import {
   getUserCapabilities,
   getUserRoles
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import {
   changeSsoConfig,
   deleteSsoConfig,
@@ -83,15 +82,15 @@ export const Organization = () => {
   const [showTokenWarning, setShowTokenWarning] = useState(false);
   const [newSso, setNewSso] = useState('');
   const [selectedSsoItem, setSelectedSsoItem] = useState(undefined);
-  const isEnterprise = useSelector(getIsEnterprise);
-  const { isAdmin } = useSelector(getUserRoles);
-  const { groupsPermissions } = useSelector(getUserCapabilities);
-  const canPreview = useSelector(getIsPreview);
-  const { isHosted } = useSelector(getFeatures);
-  const { id: tenantId, name: orgName, tenant_token = '' } = useSelector(getOrganization);
-  const ssoConfig = useSelector(getSsoConfig);
+  const isEnterprise = useAppSelector(getIsEnterprise);
+  const { isAdmin } = useAppSelector(getUserRoles);
+  const { groupsPermissions } = useAppSelector(getUserCapabilities);
+  const canPreview = useAppSelector(getIsPreview);
+  const { isHosted } = useAppSelector(getFeatures);
+  const { id: tenantId, name: orgName, tenant_token = '' } = useAppSelector(getOrganization);
+  const ssoConfig = useAppSelector(getSsoConfig);
   const dispatch = useAppDispatch();
-  const { token } = useSelector(getCurrentSession);
+  const { token } = useAppSelector(getCurrentSession);
   const { classes } = useStyles();
   const canAddDevices = groupsPermissions[ALL_DEVICES]?.includes(uiPermissionsById.manage.value);
 

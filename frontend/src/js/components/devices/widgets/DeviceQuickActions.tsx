@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import {
   AddCircle as AddCircleIcon,
@@ -33,13 +32,14 @@ import { DEVICE_STATES, TIMEOUTS, UNGROUPED_GROUP, onboardingSteps } from '@nort
 import { advanceOnboarding } from '@northern.tech/store/onboardingSlice/thunks';
 import {
   getDeviceById,
+  getDeviceListState,
   getFeatures,
   getMappedDevicesList,
   getOnboardingState,
   getTenantCapabilities,
   getUserCapabilities
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { toggle } from '@northern.tech/utils/helpers';
 import pluralize from 'pluralize';
 
@@ -146,18 +146,18 @@ const confirmActions: Record<'dismiss' | 'reject' | 'default', ConfirmAction> = 
 
 export const DeviceQuickActions = ({ actionCallbacks, deviceId, selectedGroup }) => {
   const dispatch = useAppDispatch();
-  const features = useSelector(getFeatures);
-  const tenantCapabilities = useSelector(getTenantCapabilities);
-  const userCapabilities = useSelector(getUserCapabilities);
+  const features = useAppSelector(getFeatures);
+  const tenantCapabilities = useAppSelector(getTenantCapabilities);
+  const userCapabilities = useAppSelector(getUserCapabilities);
   const { isAtLimit: isAtTestDeviceLimit } = useTestDeviceLimit();
 
-  const { selection: selectedRows } = useSelector(state => state.devices.deviceList);
-  const singleDevice = useSelector(state => getDeviceById(state, deviceId));
-  const devices = useSelector(state => getMappedDevicesList(state, 'deviceList'));
+  const { selection: selectedRows } = useAppSelector(getDeviceListState);
+  const singleDevice = useAppSelector(state => getDeviceById(state, deviceId));
+  const devices = useAppSelector(state => getMappedDevicesList(state, 'deviceList'));
   const deviceActionRef = useRef<HTMLDivElement>();
   const deviceActionLabelRef = useRef<HTMLDivElement>(null);
   const deploymentActionRef = useRef<HTMLDivElement>(null);
-  const onboardingState = useSelector(getOnboardingState);
+  const onboardingState = useAppSelector(getOnboardingState);
   const [isInitialized, setIsInitialized] = useState(false);
   const [confirmAction, setConfirmAction] = useState<{ key: string; selection: any[] } | null>(null);
   const timer = useRef();

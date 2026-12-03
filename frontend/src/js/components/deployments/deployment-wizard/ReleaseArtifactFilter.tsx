@@ -13,7 +13,6 @@
 //    limitations under the License.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 
 import { Close as CloseIcon, ExpandLess as ExpandLessIcon, ExpandMore as ExpandMoreIcon, FilterList as FilterListIcon } from '@mui/icons-material';
 import { Button, DialogContent, Divider, Typography, menuItemClasses } from '@mui/material';
@@ -28,7 +27,7 @@ import { ControlledSelect } from '@northern.tech/common-ui/forms/ControlledSelec
 import { BENEFITS } from '@northern.tech/store/constants';
 import type { SoftwareKind } from '@northern.tech/store/releasesSlice';
 import { getIsEnterprise, getSoftwareTags, getUpdateTypes } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getSoftwareList } from '@northern.tech/store/thunks';
 import type { Software } from '@northern.tech/types/MenderTypes';
 import { useDebounce } from '@northern.tech/utils/debouncehook';
@@ -82,10 +81,10 @@ export const SoftwareArtifactFilter = (props: SoftwareArtifactFilterProps) => {
   });
   const dispatch = useAppDispatch();
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
-  const existingTags = useSelector(getSoftwareTags);
-  const updateTypes = useSelector(getUpdateTypes);
+  const existingTags = useAppSelector(getSoftwareTags);
+  const updateTypes = useAppSelector(getUpdateTypes);
   const [softwareItems, setSoftwareItems] = useState<Software[]>([]);
-  const isEnterprise = useSelector(getIsEnterprise);
+  const isEnterprise = useAppSelector(getIsEnterprise);
   const methods = useForm({ mode: 'onChange', defaultValues: initialValues });
   const { formState, handleSubmit, reset, setFocus } = methods;
   const filterValues = useWatch({ control: methods.control, name: ['tags', 'type', 'searchTerm', 'kind'] });

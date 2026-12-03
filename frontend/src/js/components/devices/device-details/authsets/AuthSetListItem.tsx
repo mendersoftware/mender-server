@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Check as CheckIcon, FileCopyOutlined as CopyPasteIcon, InfoOutlined as InfoOutlinedIcon } from '@mui/icons-material';
 // material ui
@@ -23,6 +22,7 @@ import { Code } from '@northern.tech/common-ui/CopyCode';
 import Time from '@northern.tech/common-ui/Time';
 import { DEVICE_DISMISSAL_STATE, DEVICE_STATES, TIMEOUTS } from '@northern.tech/store/constants';
 import { getIsTierLimitMaxed } from '@northern.tech/store/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 import { formatTime } from '@northern.tech/utils/helpers';
 import copy from 'copy-to-clipboard';
 
@@ -111,7 +111,7 @@ const requestModalConfig = {
 };
 
 const ActionButtons = ({ authset, device, onAcceptClick, onDismissClick, onRequestConfirm, userCapabilities }) => {
-  const isTierLimitMaxed = useSelector(state => getIsTierLimitMaxed(state, authset.tier));
+  const isTierLimitMaxed = useAppSelector(state => getIsTierLimitMaxed(state, authset.tier));
   const { canManageDevices } = userCapabilities;
   if (!canManageDevices) {
     return null;

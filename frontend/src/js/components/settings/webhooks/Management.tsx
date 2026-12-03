@@ -13,7 +13,6 @@
 //    limitations under the License.
 import type { ReactElement } from 'react';
 import { useCallback, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 // material ui
 import { Circle as CircleIcon } from '@mui/icons-material';
@@ -27,12 +26,12 @@ import type { ClassesOverrides } from '@northern.tech/common-ui/List';
 import Time from '@northern.tech/common-ui/Time';
 import { TwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
 import actions from '@northern.tech/store/actions';
-import type { Event } from '@northern.tech/store/api/types';
 import type { Webhook } from '@northern.tech/store/constants';
 import { EXTERNAL_PROVIDER, emptyWebhook } from '@northern.tech/store/constants';
 import { getTenantCapabilities, getWebhookEventInfo } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getWebhookEvents } from '@northern.tech/store/thunks';
+import type { Event } from '@northern.tech/types/MenderTypes';
 
 import WebhookActivity from './Activity';
 import { availableScopes } from './Configuration';
@@ -89,8 +88,8 @@ const columns: WebhookColumns = [
 export const WebhookManagement = ({ onCancel, onRemove, webhook }) => {
   const [selectedEvent, setSelectedEvent] = useState<Event>();
   const [isShowingDetails, setIsShowingDetails] = useState(false);
-  const { events, eventsTotal } = useSelector(getWebhookEventInfo);
-  const { canDelta: canScopeWebhooks } = useSelector(getTenantCapabilities);
+  const { events, eventsTotal } = useAppSelector(getWebhookEventInfo);
+  const { canDelta: canScopeWebhooks } = useAppSelector(getTenantCapabilities);
   const dispatch = useAppDispatch();
   const { classes } = useStyles();
   const containerRef = useRef<HTMLDivElement>(null);

@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { Link as RouterLink } from 'react-router';
 
 // material ui
@@ -25,7 +24,7 @@ import { SettingsItem } from '@northern.tech/common-ui/SettingsItem';
 import { SettingsSection } from '@northern.tech/common-ui/SettingsSection';
 import { ADDONS, PLANS } from '@northern.tech/store/constants';
 import { getBillingProfile, getCard, getDeviceLimits, getIsEnterprise, getOrganization, getUserRoles } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { cancelRequest, getCurrentCard, getUserBilling } from '@northern.tech/store/thunks';
 import { isDarkMode } from '@northern.tech/store/utils';
 import type { DeviceTierLimits } from '@northern.tech/types/MenderTypes';
@@ -197,12 +196,12 @@ export const Billing = () => {
   const [cancelSubscription, setCancelSubscription] = useState(false);
   const [changeBilling, setChangeBilling] = useState<boolean>(false);
   const [cancelSubscriptionConfirmation, setCancelSubscriptionConfirmation] = useState(false);
-  const { isAdmin } = useSelector(getUserRoles);
-  const isEnterprise = useSelector(getIsEnterprise);
-  const organization = useSelector(getOrganization);
-  const card = useSelector(getCard);
-  const deviceLimits = useSelector(getDeviceLimits);
-  const billing = useSelector(getBillingProfile);
+  const { isAdmin } = useAppSelector(getUserRoles);
+  const isEnterprise = useAppSelector(getIsEnterprise);
+  const organization = useAppSelector(getOrganization);
+  const card = useAppSelector(getCard);
+  const deviceLimits = useAppSelector(getDeviceLimits);
+  const billing = useAppSelector(getBillingProfile);
   const { addons = [], plan: currentPlan = PLANS.os.id, trial: isTrial, trial_expiration } = organization;
   const dispatch = useAppDispatch();
 

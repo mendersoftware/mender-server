@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 // material ui
 import { Add as AddIcon } from '@mui/icons-material';
@@ -32,7 +31,7 @@ import {
   getRolesInitialized,
   getSoftwareTagsById
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { createRole, editRole, getDynamicGroups, getExistingSoftwareTags, getGroups, getRoles, removeRole } from '@northern.tech/store/thunks';
 import type { UiRoleDefinition } from '@northern.tech/utils/constants';
 
@@ -51,13 +50,13 @@ export const RoleManagement = () => {
   const [editing, setEditing] = useState<boolean>(false);
   const [role, setRole] = useState<UiRoleDefinition>({ ...emptyRole });
   const dispatch = useAppDispatch();
-  const groups = useSelector(getGroupsByIdWithoutUngrouped);
-  const softwareTags = useSelector(getSoftwareTagsById);
-  const isEnterprise = useSelector(getIsEnterprise);
-  const { service_provider } = useSelector(getOrganization);
-  const items = useSelector(getRelevantRoles);
+  const groups = useAppSelector(getGroupsByIdWithoutUngrouped);
+  const softwareTags = useAppSelector(getSoftwareTagsById);
+  const isEnterprise = useAppSelector(getIsEnterprise);
+  const { service_provider } = useAppSelector(getOrganization);
+  const items = useAppSelector(getRelevantRoles);
   const isLikelyInitialized = window.sessionStorage.getItem(settingsKeys.initialized);
-  const rolesInitialized = useSelector(getRolesInitialized);
+  const rolesInitialized = useAppSelector(getRolesInitialized);
   useEffect(() => {
     if (service_provider || !isLikelyInitialized) {
       return;

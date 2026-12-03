@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
 
 // material ui
@@ -42,7 +41,7 @@ import storeActions from '@northern.tech/store/actions';
 import { DEPLOYMENT_ROUTES } from '@northern.tech/store/constants';
 import { generateReleasesPath } from '@northern.tech/store/locationutils';
 import { getReleaseListState, getReleaseTags, getSelectedRelease, getUserCapabilities } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { removeArtifact, removeRelease, selectRelease, setReleaseTags, updateReleaseInfo } from '@northern.tech/store/thunks';
 import { customSort, formatTime, isEmpty, toggle } from '@northern.tech/utils/helpers';
 import { useWindowSize } from '@northern.tech/utils/resizehook';
@@ -135,9 +134,9 @@ const useStyles = makeStyles()(theme => ({
 }));
 
 export const ReleaseQuickActions = ({ actionCallbacks }) => {
-  const { selection: selectedRows } = useSelector(getReleaseListState);
-  const selectedRelease = useSelector(getSelectedRelease);
-  const userCapabilities = useSelector(getUserCapabilities);
+  const { selection: selectedRows } = useAppSelector(getReleaseListState);
+  const selectedRelease = useAppSelector(getSelectedRelease);
+  const userCapabilities = useAppSelector(getUserCapabilities);
 
   const selectedSingleRelease = !isEmpty(selectedRelease) || selectedRows.length === 1;
   const pluralized = pluralize('Releases', selectedRows.length);
@@ -285,9 +284,9 @@ export const ReleaseDetails = () => {
   const drawerRef = useRef();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const release = useSelector(getSelectedRelease);
-  const existingTags = useSelector(getReleaseTags);
-  const userCapabilities = useSelector(getUserCapabilities);
+  const release = useAppSelector(getSelectedRelease);
+  const existingTags = useAppSelector(getReleaseTags);
+  const userCapabilities = useAppSelector(getUserCapabilities);
 
   const { name: releaseName, artifacts = [] } = release;
 

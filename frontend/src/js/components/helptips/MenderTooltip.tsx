@@ -13,7 +13,6 @@
 //    limitations under the License.
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Help as HelpIcon } from '@mui/icons-material';
 import { Button, Tooltip, Typography } from '@mui/material';
@@ -21,10 +20,11 @@ import { makeStyles, withStyles } from 'tss-react/mui';
 
 import type { MenderTooltipClickableProps } from '@northern.tech/common-ui/helptips/MenderTooltip';
 import { MenderTooltipClickable } from '@northern.tech/common-ui/helptips/MenderTooltip';
-import type { Device } from '@northern.tech/store/api/types';
 import { READ_STATES, TIMEOUTS } from '@northern.tech/store/constants';
+import type { ReadState } from '@northern.tech/store/constants';
+import type { Device } from '@northern.tech/store/devicesSlice';
 import { getDeviceById, getTooltipsState } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { setAllTooltipsReadState, setTooltipReadState } from '@northern.tech/store/thunks';
 import { useDebounce } from '@northern.tech/utils/debouncehook';
 import { yes } from '@northern.tech/utils/helpers';
@@ -116,15 +116,15 @@ const TooltipWrapper = ({ className, content, onClose, onReadAll }: TooltipWrapp
 
 export interface HelpTooltipProps {
   contentProps?: Record<string, unknown>;
-  device?: Device; // TODO: use the UI Device type once it's available
+  device?: Device;
   icon?: ReactNode;
   id: string;
-  setAllTooltipsReadState: (state: keyof typeof READ_STATES) => void;
-  setTooltipReadState: (args: { id: string; persist: boolean; readState: string }) => void;
+  setAllTooltipsReadState: (state: { readState: ReadState; tooltipIds: string[] }) => void;
+  setTooltipReadState: (args: { id: string; persist: boolean; readState: ReadState }) => void;
   small?: boolean;
   tooltip: Omit<HelpTooltipComponent, 'id' | 'isRelevant' | 'readState'> & {
     isRelevant: (props: { device?: Device }) => boolean;
-    readState: keyof typeof READ_STATES;
+    readState: ReadState;
   };
 }
 
@@ -157,7 +157,12 @@ export const HelpTooltip = ({
   const title = SpecialComponent ? (
     <SpecialComponent device={device} />
   ) : (
-    <TooltipWrapper className={classes.contentWrapper} content={<Component device={device} />} onClose={() => setIsOpen(false)} onReadAll={onReadAllClick} />
+    <TooltipWrapper
+      className={classes.contentWrapper}
+      content={Component ? <Component device={device} /> : null}
+      onClose={() => setIsOpen(false)}
+      onReadAll={onReadAllClick}
+    />
   );
 
   if (!isRelevant({ device })) {
@@ -174,8 +179,10 @@ export const HelpTooltip = ({
       style={style}
       {...props}
     >
-      {icon || <HelpIcon className={`${classes.icon} ${iconClassName}`} color="primary" fontSize={small ? 'small' : 'medium'} />}
-      <div className={`${classes.iconAura} ${iconClassName}`} />
+      <>
+        {icon || <HelpIcon className={`${classes.icon} ${iconClassName}`} color="primary" fontSize={small ? 'small' : 'medium'} />}
+        <div className={`${classes.iconAura} ${iconClassName}`} />
+      </>
     </MenderTooltipClickable>
   );
 };
@@ -188,14 +195,14 @@ type MenderHelpTooltipProps = {
 
 export const MenderHelpTooltip = (props: MenderHelpTooltipProps) => {
   const { id, deviceId } = props;
-  const tooltipsById = useSelector(getTooltipsState);
+  const tooltipsById = useAppSelector(getTooltipsState);
   const dispatch = useAppDispatch();
-  const device = useSelector(state => getDeviceById(state, deviceId));
+  const device = useAppSelector(state => getDeviceById(state, deviceId));
   const { readState = READ_STATES.unread } = tooltipsById[id] || {};
   const { Component, SpecialComponent, isRelevant = yes } = HELPTOOLTIPS[id];
 
-  const onSetTooltipReadState = useCallback((...args) => dispatch(setTooltipReadState(...args)), [dispatch]);
-  const onSetAllTooltipsReadState = state => dispatch(setAllTooltipsReadState(state));
+  const onSetTooltipReadState = useCallback<HelpTooltipProps['setTooltipReadState']>((...args) => dispatch(setTooltipReadState(...args)), [dispatch]);
+  const onSetAllTooltipsReadState: HelpTooltipProps['setAllTooltipsReadState'] = state => dispatch(setAllTooltipsReadState(state));
 
   return (
     <HelpTooltip

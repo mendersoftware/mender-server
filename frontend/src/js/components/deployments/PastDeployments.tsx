@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 // material ui
 import { TextField, Typography, useMediaQuery, useTheme } from '@mui/material';
@@ -32,7 +31,7 @@ import {
   getMappedDeploymentSelection,
   getOnboardingState
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { advanceOnboarding, getDeploymentsByStatus, setDeploymentsState } from '@northern.tech/store/thunks';
 import { statCollector } from '@northern.tech/store/utils';
 import { dateRangeToUnix, getISOStringBoundaries } from '@northern.tech/utils/helpers';
@@ -85,12 +84,12 @@ export const Past = props => {
   const dispatch = useAppDispatch();
   const dispatchedSetSnackbar = useCallback((...args) => dispatch(setSnackbar(...args)), [dispatch]);
 
-  const { finished: pastSelectionState } = useSelector(getDeploymentsSelectionState);
-  const past = useSelector(state => getMappedDeploymentSelection(state, type));
-  const idAttribute = useSelector(getIdAttribute);
-  const onboardingState = useSelector(getOnboardingState);
-  const devices = useSelector(getDevicesById);
-  const groupNames = useSelector(getGroupNames);
+  const { finished: pastSelectionState } = useAppSelector(getDeploymentsSelectionState);
+  const past = useAppSelector(state => getMappedDeploymentSelection(state, type));
+  const idAttribute = useAppSelector(getIdAttribute);
+  const onboardingState = useAppSelector(getOnboardingState);
+  const devices = useAppSelector(getDevicesById);
+  const groupNames = useAppSelector(getGroupNames);
 
   const { endDate, page, perPage, search: deviceGroup, startDate, total: count, type: deploymentType } = pastSelectionState;
 

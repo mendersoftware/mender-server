@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useSelector } from 'react-redux';
 
 import { Typography } from '@mui/material';
 
@@ -28,7 +27,7 @@ import {
   getRecentDeployments,
   getUserCapabilities
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeploymentsByStatus } from '@northern.tech/store/thunks';
 import { useWindowSize } from '@northern.tech/utils/resizehook';
 import { clearAllRetryTimers, setRetryTimer } from '@northern.tech/utils/retrytimer';
@@ -51,11 +50,11 @@ const stateMap = {
 export const Deployments = ({ className = '', clickHandle }) => {
   const dispatch = useAppDispatch();
   const setSnackbarDispatched = useCallback(message => dispatch(setSnackbar(message)), [dispatch]);
-  const { canDeploy } = useSelector(getUserCapabilities);
-  const { total: deploymentsCount, ...deployments } = useSelector(getRecentDeployments);
-  const onboardingState = useSelector(getOnboardingState);
-  const devicesById = useSelector(getDevicesById);
-  const idAttribute = useSelector(getIdAttribute);
+  const { canDeploy } = useAppSelector(getUserCapabilities);
+  const { total: deploymentsCount, ...deployments } = useAppSelector(getRecentDeployments);
+  const onboardingState = useAppSelector(getOnboardingState);
+  const devicesById = useAppSelector(getDevicesById);
+  const idAttribute = useAppSelector(getIdAttribute);
   const [loading, setLoading] = useState(!deploymentsCount);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const size = useWindowSize();

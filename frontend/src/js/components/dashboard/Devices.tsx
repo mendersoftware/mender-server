@@ -12,7 +12,6 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useRef } from 'react';
-import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router';
 
 import { Add as AddIcon } from '@mui/icons-material';
@@ -26,7 +25,7 @@ import {
   getTenantCapabilities,
   getUserCapabilities
 } from '@northern.tech/store/selectors';
-import { useAppDispatch } from '@northern.tech/store/store';
+import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { advanceOnboarding, getAllDeviceCounts, getIssueCountsByType } from '@northern.tech/store/thunks';
 import { useWindowSize } from '@northern.tech/utils/resizehook';
 
@@ -45,11 +44,11 @@ export const Devices = ({ clickHandle }) => {
   const pendingsRef = useRef();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
-  const availableIssueOptions = useSelector(getAvailableIssueOptionsByType);
-  const { canManageDevices, groupsPermissions } = useSelector(getUserCapabilities);
-  const { plan } = useSelector(getTenantCapabilities);
-  const onboardingState = useSelector(getOnboardingState);
-  const { accepted: acceptedDevicesCount, pending: pendingDevicesCount } = useSelector(getDeviceCountsByStatus);
+  const availableIssueOptions = useAppSelector(getAvailableIssueOptionsByType);
+  const { canManageDevices, groupsPermissions } = useAppSelector(getUserCapabilities);
+  const { plan } = useAppSelector(getTenantCapabilities);
+  const onboardingState = useAppSelector(getOnboardingState);
+  const { accepted: acceptedDevicesCount, pending: pendingDevicesCount } = useAppSelector(getDeviceCountsByStatus);
   const canAddDevices = groupsPermissions[ALL_DEVICES]?.includes(uiPermissionsById.manage.value);
 
   const refreshDevices = useCallback(() => {
@@ -60,8 +59,8 @@ export const Devices = ({ clickHandle }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(availableIssueOptions), dispatch]);
 
-  const showDismissHelptipsDialog = useSelector(state => !state.onboarding.complete && state.onboarding.showTipsDialog);
-  const showDeviceConnectionDialog = useSelector(state => state.users.showConnectDeviceDialog);
+  const showDismissHelptipsDialog = useAppSelector(state => !state.onboarding.complete && state.onboarding.showTipsDialog);
+  const showDeviceConnectionDialog = useAppSelector(state => state.users.showConnectDeviceDialog);
   const showsDialog = showDismissHelptipsDialog || showDeviceConnectionDialog;
 
   useEffect(() => {

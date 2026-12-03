@@ -13,7 +13,6 @@
 //    limitations under the License.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useWatch } from 'react-hook-form';
-import { useSelector } from 'react-redux';
 
 import { Alert, Button, Collapse, DialogActions, DialogContent } from '@mui/material';
 
@@ -27,6 +26,7 @@ import { Select } from '@northern.tech/common-ui/forms/Select';
 import TextInput from '@northern.tech/common-ui/forms/TextInput';
 import { BENEFITS, rolesById, rolesByName, uiPermissionsById } from '@northern.tech/store/constants';
 import { getIsEnterprise } from '@northern.tech/store/selectors';
+import { useAppSelector } from '@northern.tech/store/store';
 import pluralize from 'pluralize';
 import validator from 'validator';
 
@@ -36,7 +36,7 @@ const defaultNewUser = { roles: [rolesByName.readOnly] };
 const defaultAdminUser = { roles: [rolesByName.admin] };
 
 export const UserRolesSelect = ({ currentUser, disabled, error = '', maxWidth = settingsFieldWidths.medium, onSelect, roles, user }) => {
-  const isEnterprise = useSelector(getIsEnterprise);
+  const isEnterprise = useAppSelector(getIsEnterprise);
   const relevantRolesById = useMemo(
     () => roles.reduce((accu, role) => ({ ...accu, [role.value ?? role.name]: { ...role, value: role.value ?? role.name } }), {}),
     [roles]
