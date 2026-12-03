@@ -117,6 +117,12 @@ func (a *DeviceConfigureManagementAPIAPIService) DeviceConfigManagementDeployDev
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.deviceId) < 24 {
+		return localVarReturnValue, nil, reportError("deviceId must have at least 24 elements")
+	}
+	if strlen(r.deviceId) > 36 {
+		return localVarReturnValue, nil, reportError("deviceId must have less than 36 elements")
+	}
 	if r.newConfigurationDeployment == nil {
 		return localVarReturnValue, nil, reportError("newConfigurationDeployment is required and must be specified")
 	}
@@ -262,6 +268,12 @@ func (a *DeviceConfigureManagementAPIAPIService) DeviceConfigManagementGetDevice
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.deviceId) < 24 {
+		return localVarReturnValue, nil, reportError("deviceId must have at least 24 elements")
+	}
+	if strlen(r.deviceId) > 36 {
+		return localVarReturnValue, nil, reportError("deviceId must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -406,6 +418,12 @@ func (a *DeviceConfigureManagementAPIAPIService) DeviceConfigManagementSetDevice
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.deviceId) < 24 {
+		return nil, reportError("deviceId must have at least 24 elements")
+	}
+	if strlen(r.deviceId) > 36 {
+		return nil, reportError("deviceId must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
