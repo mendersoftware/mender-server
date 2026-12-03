@@ -87,6 +87,7 @@ test.describe('RBAC functionality', () => {
         .last()
         .click();
     }
+    await page.context().close();
   });
   test.describe('configuration', () => {
     test('allows role creation for static groups', async ({ page, staticGroupName }) => {
