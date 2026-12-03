@@ -117,14 +117,6 @@ type DataStore interface {
 	DecommissionDeviceDeployments(ctx context.Context, deviceId string) error
 	GetDeviceDeployment(ctx context.Context, deploymentID string,
 		deviceID string, includeDeleted bool) (*model.DeviceDeployment, error)
-	GetDeviceDeployments(
-		ctx context.Context,
-		skip int,
-		limit int,
-		deviceID string,
-		active *bool,
-		includeDeleted bool,
-	) ([]model.DeviceDeployment, error)
 	SaveDeviceDeploymentRequest(
 		ctx context.Context,
 		ID string,

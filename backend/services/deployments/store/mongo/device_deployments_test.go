@@ -98,7 +98,7 @@ func TestDeviceDeploymentStorageInsert(t *testing.T) {
 			db.Wipe()
 
 			client := db.Client()
-			store := NewDataStoreMongoWithClient(client)
+			ds := NewDataStoreMongoWithClient(client)
 
 			ctx := context.Background()
 			if testCase.InputTenant != "" {
@@ -109,14 +109,17 @@ func TestDeviceDeploymentStorageInsert(t *testing.T) {
 				ctx = context.Background()
 			}
 
-			err := store.InsertMany(ctx,
+			err := ds.InsertMany(ctx,
 				testCase.InputDeviceDeployment...)
 
 			if testCase.OutputError != nil {
 				assert.EqualError(t, err, testCase.OutputError.Error())
 			} else {
 				assert.NoError(t, err)
-				deviceDeployments, err := store.GetDeviceDeployments(ctx, 0, -1, deviceID, nil, true)
+				deviceDeployments, _, err := ds.GetDeviceDeploymentsForDevice(ctx, store.ListQueryDeviceDeployments{
+					DeviceID: deviceID,
+					Limit:    1000,
+				})
 				require.NoError(t, err)
 				assert.Equal(t, len(testCase.
 					InputDeviceDeployment), len(deviceDeployments))
@@ -124,7 +127,10 @@ func TestDeviceDeploymentStorageInsert(t *testing.T) {
 				if testCase.InputTenant != "" {
 					// deployment was added to tenant's DB,
 					// make sure it's not in default DB
-					deviceDeployments, err := store.GetDeviceDeployments(context.Background(), 0, -1, deviceID, nil, true)
+					deviceDeployments, _, err := ds.GetDeviceDeploymentsForDevice(context.Background(), store.ListQueryDeviceDeployments{
+						DeviceID: deviceID,
+						Limit:    1000,
+					})
 					require.NoError(t, err)
 					assert.Len(t, deviceDeployments, 0)
 				}
@@ -1179,12 +1185,12 @@ func TestDecommissionDeviceDeployments(t *testing.T) {
 
 			client := db.Client()
 			ctx := db.CTX()
-			store := NewDataStoreMongoWithClient(client)
+			ds := NewDataStoreMongoWithClient(client)
 
-			err := store.InsertMany(ctx, testCase.InputDeviceDeployment...)
+			err := ds.InsertMany(ctx, testCase.InputDeviceDeployment...)
 			assert.NoError(t, err)
 
-			err = store.DecommissionDeviceDeployments(ctx, testCase.InputDeviceId)
+			err = ds.DecommissionDeviceDeployments(ctx, testCase.InputDeviceId)
 
 			if testCase.OutputError != nil {
 				assert.EqualError(t, err, testCase.OutputError.Error())
@@ -1195,7 +1201,10 @@ func TestDecommissionDeviceDeployments(t *testing.T) {
 			if testCase.InputDeviceDeployment != nil {
 				// these checks only make sense if there are any deployments in database
 				var deploymentList []model.DeviceDeployment
-				deploymentList, err = store.GetDeviceDeployments(ctx, 0, -1, testCase.InputDeviceId, nil, false)
+				deploymentList, _, err = ds.GetDeviceDeploymentsForDevice(context.Background(), store.ListQueryDeviceDeployments{
+					DeviceID: testCase.InputDeviceId,
+					Limit:    1000,
+				})
 				require.NoError(t, err)
 
 				if testCase.OutputError != nil {

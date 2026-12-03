@@ -292,13 +292,6 @@ var (
 	}
 )
 
-func deviceDeploymentFilterStatusActive() bson.D {
-	return bson.D{
-		{Key: "$gte", Value: model.DeviceDeploymentStatusActiveLow},
-		{Key: "$lte", Value: model.DeviceDeploymentStatusActiveHigh},
-	}
-}
-
 // Errors
 var (
 	ErrImagesStorageInvalidID           = errors.New("Invalid id")
@@ -1914,62 +1907,6 @@ func (db *DataStoreMongo) GetDeviceDeployment(ctx context.Context, deploymentID 
 	}
 
 	return &dd, nil
-}
-
-func (db *DataStoreMongo) GetDeviceDeployments(
-	ctx context.Context,
-	skip int,
-	limit int,
-	deviceID string,
-	active *bool,
-	includeDeleted bool,
-) ([]model.DeviceDeployment, error) {
-
-	collDevs := db.database.Collection(CollectionDevices)
-
-	filter := bson.M{
-		StorageKeyTenantId: identity.FromContext(ctx).GetTenantID(),
-	}
-	if !includeDeleted {
-		filter[StorageKeyDeviceDeploymentDeleted] = bson.D{
-			{Key: "$exists", Value: false},
-		}
-	}
-	if deviceID != "" {
-		filter[StorageKeyDeviceDeploymentDeviceId] = deviceID
-	}
-	if active != nil {
-		if *active {
-			filter[StorageKeyDeviceDeploymentStatus] = deviceDeploymentFilterStatusActive()
-		} else {
-			filter[StorageKeyDeviceDeploymentStatus] = bson.M{
-				"$not": deviceDeploymentFilterStatusActive(),
-			}
-		}
-	}
-
-	opts := mopts.Find().
-		SetSort(bson.D{{Key: "created", Value: -1}}).
-		SetProjection(bson.D{
-			{Key: StorageKeyDeviceDeploymentLog, Value: 0},
-		})
-	if skip > 0 {
-		opts.SetSkip(int64(skip))
-	}
-	if limit > 0 {
-		opts.SetLimit(int64(limit))
-	}
-
-	var deviceDeployments []model.DeviceDeployment
-	cursor, err := collDevs.Find(ctx, filter, opts)
-	if err != nil {
-		return nil, err
-	}
-	if err := cursor.All(ctx, &deviceDeployments); err != nil {
-		return nil, err
-	}
-
-	return deviceDeployments, nil
 }
 
 // return true if required indexing was set up

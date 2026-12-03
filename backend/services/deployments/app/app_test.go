@@ -1202,7 +1202,6 @@ func TestAbortDeployment(t *testing.T) {
 
 func TestDeleteDeviceDeploymentsHistory(t *testing.T) {
 	t.Parallel()
-	f := false
 	ctx := context.Background()
 	deviceID := "f826484e-1157-4109-af21-304e6d711561"
 
@@ -1219,23 +1218,6 @@ func TestDeleteDeviceDeploymentsHistory(t *testing.T) {
 				ds.On("DeleteDeviceDeploymentsHistory",
 					h.ContextMatcher(), deviceID).
 					Return(nil)
-				ds.On("GetDeviceDeployments",
-					h.ContextMatcher(),
-					0,
-					0,
-					deviceID,
-					&f,
-					false,
-				).Return(
-					[]model.DeviceDeployment{
-						{
-							Id:           "foo",
-							DeviceId:     "bar",
-							DeploymentId: "baz",
-						},
-					},
-					nil,
-				)
 
 				return ds
 			}(),
@@ -1249,23 +1231,6 @@ func TestDeleteDeviceDeploymentsHistory(t *testing.T) {
 				ds.On("DeleteDeviceDeploymentsHistory",
 					h.ContextMatcher(), deviceID).
 					Return(errors.New("error"))
-				ds.On("GetDeviceDeployments",
-					h.ContextMatcher(),
-					0,
-					0,
-					deviceID,
-					&f,
-					false,
-				).Return(
-					[]model.DeviceDeployment{
-						{
-							Id:           "foo",
-							DeviceId:     "bar",
-							DeploymentId: "baz",
-						},
-					},
-					nil,
-				)
 
 				return ds
 			}(),
