@@ -83,7 +83,7 @@ func TestSearchParams(t *testing.T) {
 						Attribute: "reggie",
 						Scope:     "system",
 						Type:      "$regex",
-						Value:     "[unboundchars",
+						Value:     3.14,
 					},
 					{
 						Attribute: "descarte",
@@ -94,7 +94,7 @@ func TestSearchParams(t *testing.T) {
 				},
 			},
 			err: errors.New("filters: (" +
-				"0: (value: invalid regular expression: error parsing regexp: missing closing ]: `[unboundchars`.); " +
+				"0: (value: invalid type float64 for type $regex: must be string.); " +
 				"1: (value: invalid type string for type $exists: must be boolean.).)."),
 		},
 		"ko, filters - unsupported operator": {
