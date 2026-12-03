@@ -12,13 +12,15 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { render } from '@/testUtils';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 
 import Authsets from './AuthSets';
 
 describe('Authsets Component', () => {
   it('renders correctly', async () => {
-    const { baseElement } = render(<Authsets device={{ id: 'a1', status: 'accepted', attributes: [], auth_sets: [], tier: 'standard' }} open={true} />);
+    const { baseElement } = render(
+      <Authsets device={{ id: defaultDeviceId, status: 'accepted', attributes: [], auth_sets: [], tier: 'standard' }} open={true} />
+    );
     const view = baseElement.getElementsByClassName('MuiDialog-root')[0];
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));

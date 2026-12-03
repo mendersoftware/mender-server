@@ -14,6 +14,7 @@
 import { defaultState, render } from '@/testUtils';
 import { TIMEOUTS } from '@northern.tech/store/constants';
 import * as StoreThunks from '@northern.tech/store/thunks';
+import { defaultDeviceId } from '@northern.tech/testing/mockData';
 import { act, cleanup, prettyDOM, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
@@ -22,7 +23,7 @@ import DeploymentReport, { DeploymentStateNotification } from './Report';
 
 const deploymentsState = {
   ...defaultState.deployments,
-  selectedDeviceIds: [defaultState.deployments.byId.d1.devices.a1.id],
+  selectedDeviceIds: [defaultDeviceId],
   selectionState: {
     selectedId: defaultState.deployments.byId.d1.id
   },
@@ -32,8 +33,8 @@ const deploymentsState = {
       ...defaultState.deployments.byId.d1,
       devices: {
         ...defaultState.deployments.byId.d1.devices,
-        a1: {
-          ...defaultState.deployments.byId.d1.devices.a1,
+        [defaultDeviceId]: {
+          ...defaultState.deployments.byId.d1.devices[defaultDeviceId],
           log: 'Sample deployment log content'
         }
       }

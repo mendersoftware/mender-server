@@ -12,6 +12,7 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { defaultState } from '@/testUtils';
+import { defaultDeviceId } from '@northern.tech/testing/mockData';
 import { ALL_DEVICES } from '@northern.tech/utils/constants';
 
 import { defaultValues } from '../CreateDeployment';
@@ -38,9 +39,9 @@ describe('disabled reasons', () => {
     expect(getDeviceLimitDisabledReason({ deploymentDeviceCount: 5, filter: undefined, group: 'testGroup' })).toEqual(disabledReasons.staticGroupLimit);
     expect(getDeviceLimitDisabledReason({ deploymentDeviceCount: 5, filter: undefined, group: ALL_DEVICES })).toEqual(disabledReasons.allDevicesLimit);
     expect(getDeviceLimitDisabledReason({ deploymentDeviceCount: 5, filter, group: 'testGroupDynamic' })).toEqual('');
-    expect(getDeviceLimitDisabledReason({ deploymentDeviceCount: 1, devices: [defaultState.devices.byId.a1], filter: undefined, group: null })).toEqual(
-      disabledReasons.deviceTargetLimit
-    );
+    expect(
+      getDeviceLimitDisabledReason({ deploymentDeviceCount: 1, devices: [defaultState.devices.byId[defaultDeviceId]], filter: undefined, group: null })
+    ).toEqual(disabledReasons.deviceTargetLimit);
   });
   it('rules out the rollout options for empty groups', async () => {
     const emptyGroup = { deploymentDeviceCount: 0, filter, group: 'testGroupDynamic', isDeviceCountResolved: true };
@@ -70,7 +71,7 @@ describe('deploymentResolver function', () => {
     expect(values).toEqual({});
   });
   it('accepts preselected devices in place of a group', async () => {
-    const { errors } = deploymentResolver({ ...defaultValues, release }, { deploymentDeviceCount: 1, devices: [defaultState.devices.byId.a1] });
+    const { errors } = deploymentResolver({ ...defaultValues, release }, { deploymentDeviceCount: 1, devices: [defaultState.devices.byId[defaultDeviceId]] });
     expect(errors).toEqual({});
   });
   it('passes a fully specified deployment', async () => {

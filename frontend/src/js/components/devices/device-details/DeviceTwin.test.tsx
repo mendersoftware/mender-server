@@ -14,7 +14,7 @@
 import { Provider } from 'react-redux';
 
 import { defaultState, render } from '@/testUtils';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import configureStore from 'redux-mock-store';
 import { thunk } from 'redux-thunk';
 
@@ -32,7 +32,10 @@ describe('DeviceTwin Component', () => {
     const { baseElement } = render(
       <Provider store={store}>
         <DeviceTwin
-          device={{ ...defaultState.devices.byId.a1, twinsByIntegration: { a123: { something: 'test', other: 'misc', ab: 12, nest: { here: 'some' } } } }}
+          device={{
+            ...defaultState.devices.byId[defaultDeviceId],
+            twinsByIntegration: { a123: { something: 'test', other: 'misc', ab: 12, nest: { here: 'some' } } }
+          }}
           integration={{ id: 'a123', provider: 'iot-hub' }}
         />
       </Provider>
@@ -52,7 +55,7 @@ describe('DeviceTwin Component', () => {
             twinError={index > 1 ? 'twinError' : ''}
             providerTitle="Test"
             twinTitle="Device Twin"
-            updateTime={defaultState.devices.byId.a1.updated_ts}
+            updateTime={defaultState.devices.byId[defaultDeviceId].updated_ts}
           />
         </Provider>
       );

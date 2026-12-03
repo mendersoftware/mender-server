@@ -12,7 +12,7 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
-import { adminUserCapabilities, undefineds } from '@northern.tech/testing/mockData';
+import { adminUserCapabilities, defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 
 import AuthStatus from './AuthStatus';
 
@@ -21,12 +21,12 @@ describe('AuthStatus Component', () => {
     const { baseElement } = render(
       <AuthStatus
         device={{
-          ...defaultState.devices.byId.a1,
+          ...defaultState.devices.byId[defaultDeviceId],
 
           auth_sets: [
-            ...defaultState.devices.byId.a1.auth_sets,
+            ...defaultState.devices.byId[defaultDeviceId].auth_sets,
             {
-              ...defaultState.devices.byId.a1.auth_sets[0],
+              ...defaultState.devices.byId[defaultDeviceId].auth_sets[0],
               id: `auth2`,
               status: 'pending'
             }

@@ -12,7 +12,7 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { act } from '@testing-library/react';
 import { vi } from 'vitest';
 
@@ -40,7 +40,7 @@ describe('TroubleshootDialog Component', () => {
   it('renders correctly', async () => {
     const { baseElement } = render(
       <TroubleshootDialog
-        device={defaultState.devices.byId.a1}
+        device={defaultState.devices.byId[defaultDeviceId]}
         onDownload={vi.fn()}
         setSocketClosed={vi.fn()}
         setUploadPath={vi.fn()}

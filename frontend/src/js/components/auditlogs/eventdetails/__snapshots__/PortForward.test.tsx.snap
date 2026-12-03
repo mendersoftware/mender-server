@@ -208,7 +208,7 @@ exports[`PortForward Component > renders correctly 1`] = `
           <a
             class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways flexbox align-items-center emotion-5"
             data-discover="true"
-            href="/devices?id=a1"
+            href="/devices?id=5c4f2a1b3d6e7f8091a2b3c4"
           >
             <div
               class="emotion-6"
@@ -217,7 +217,7 @@ exports[`PortForward Component > renders correctly 1`] = `
               <p
                 class="MuiTypography-root MuiTypography-body2 emotion-4"
               >
-                a1
+                5c4f2a1b3d6e7f8091a2b3c4
               </p>
             </div>
           </a>
@@ -264,7 +264,7 @@ exports[`PortForward Component > renders correctly 1`] = `
       <a
         class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorSecondary emotion-12"
         data-discover="true"
-        href="/auditlog?objectId=a1&objectType=device&startDate=2016-01-01"
+        href="/auditlog?objectId=5c4f2a1b3d6e7f8091a2b3c4&objectType=device&startDate=2016-01-01"
         tabindex="0"
       >
         List all log entries for this device

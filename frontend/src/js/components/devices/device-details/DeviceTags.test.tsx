@@ -12,14 +12,16 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
-import { adminUserCapabilities, undefineds } from '@northern.tech/testing/mockData';
+import { adminUserCapabilities, defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { vi } from 'vitest';
 
 import DeviceTags from './DeviceTags';
 
 describe('DeviceTags Component', () => {
   it('renders correctly', async () => {
-    const { baseElement } = render(<DeviceTags device={{ ...defaultState.devices.byId.a1 }} setSnackbar={vi.fn} userCapabilities={adminUserCapabilities} />);
+    const { baseElement } = render(
+      <DeviceTags device={{ ...defaultState.devices.byId[defaultDeviceId] }} setSnackbar={vi.fn} userCapabilities={adminUserCapabilities} />
+    );
     const view = baseElement.firstChild.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));

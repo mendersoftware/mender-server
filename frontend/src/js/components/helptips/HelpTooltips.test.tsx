@@ -12,6 +12,7 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
+import { defaultDeviceId } from '@northern.tech/testing/mockData';
 
 import { HELPTOOLTIPS } from './HelpTooltips';
 
@@ -29,10 +30,10 @@ const preloadedState = {
     ...defaultState.devices,
     byId: {
       ...defaultState.devices.byId,
-      a1: {
-        ...defaultState.devices.byId.a1,
+      [defaultDeviceId]: {
+        ...defaultState.devices.byId[defaultDeviceId],
         attributes: {
-          ...defaultState.devices.byId.a1.attributes,
+          ...defaultState.devices.byId[defaultDeviceId].attributes,
           device_type: ['raspberrypi12']
         }
       }
@@ -43,7 +44,7 @@ const preloadedState = {
 describe('Helptooltips Components', () => {
   Object.values(HELPTOOLTIPS).forEach(async ({ SpecialComponent, Component = SpecialComponent }) => {
     it(`renders ${Component.displayName || Component.name} correctly`, () => {
-      const { baseElement } = render(<Component deviceId={defaultState.devices.byId.a1.id} />, { preloadedState });
+      const { baseElement } = render(<Component deviceId={defaultDeviceId} />, { preloadedState });
       const view = baseElement.firstChild.childNodes.length > 1 ? baseElement.firstChild.childNodes : baseElement.firstChild.firstChild;
       expect(view).toMatchSnapshot();
     });

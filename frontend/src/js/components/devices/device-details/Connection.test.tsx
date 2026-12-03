@@ -13,7 +13,7 @@
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
 import { DEVICE_CONNECT_STATES } from '@northern.tech/store/constants';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { vi } from 'vitest';
 
 import { DeviceConnection, DeviceConnectionMissingNote, DeviceDisconnectedNote, PortForwardLink } from './Connection';
@@ -21,7 +21,7 @@ import { DeviceConnection, DeviceConnectionMissingNote, DeviceDisconnectedNote, 
 describe('tiny DeviceConnection components', () => {
   [DeviceConnectionMissingNote, DeviceDisconnectedNote, PortForwardLink].forEach(async Component => {
     it(`renders ${Component.displayName || Component.name} correctly`, () => {
-      const { baseElement } = render(<Component lastConnectionTs={defaultState.devices.byId.a1.updated_ts} />);
+      const { baseElement } = render(<Component lastConnectionTs={defaultState.devices.byId[defaultDeviceId].updated_ts} />);
       const view = baseElement.firstChild;
       expect(view).toMatchSnapshot();
       expect(view).toEqual(expect.not.stringMatching(undefineds));
@@ -67,23 +67,29 @@ describe('DeviceConnection Component', () => {
   });
 
   it('renders correctly', async () => {
-    const { baseElement } = render(<DeviceConnection device={defaultState.devices.byId.a1} />, { preloadedState });
+    const { baseElement } = render(<DeviceConnection device={defaultState.devices.byId[defaultDeviceId]} />, { preloadedState });
     const view = baseElement.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });
   it('renders correctly when disconnected', async () => {
-    const { baseElement } = render(<DeviceConnection device={{ ...defaultState.devices.byId.a1, connect_status: DEVICE_CONNECT_STATES.disconnected }} />, {
-      preloadedState
-    });
+    const { baseElement } = render(
+      <DeviceConnection device={{ ...defaultState.devices.byId[defaultDeviceId], connect_status: DEVICE_CONNECT_STATES.disconnected }} />,
+      {
+        preloadedState
+      }
+    );
     const view = baseElement.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });
   it('renders correctly when connected', async () => {
-    const { baseElement } = render(<DeviceConnection device={{ ...defaultState.devices.byId.a1, connect_status: DEVICE_CONNECT_STATES.connected }} />, {
-      preloadedState
-    });
+    const { baseElement } = render(
+      <DeviceConnection device={{ ...defaultState.devices.byId[defaultDeviceId], connect_status: DEVICE_CONNECT_STATES.connected }} />,
+      {
+        preloadedState
+      }
+    );
     const view = baseElement.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));

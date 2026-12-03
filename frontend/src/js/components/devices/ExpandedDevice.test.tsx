@@ -15,7 +15,7 @@ import { tabsClasses } from '@mui/material';
 
 import { defaultState, render } from '@/testUtils';
 import { EXTERNAL_PROVIDER } from '@northern.tech/store/constants';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { vi } from 'vitest';
 
 import ExpandedDevice from './ExpandedDevice';
@@ -36,8 +36,8 @@ const preloadedState = {
     ...defaultState.devices,
     byId: {
       ...defaultState.devices.byId,
-      [defaultState.devices.byId.a1.id]: {
-        ...defaultState.devices.byId.a1,
+      [defaultDeviceId]: {
+        ...defaultState.devices.byId[defaultDeviceId],
         check_in_time: '2019-01-01T09:25:00.000Z'
       }
     },
@@ -60,7 +60,7 @@ const preloadedState = {
 };
 describe('ExpandedDevice Component', () => {
   it('renders correctly', async () => {
-    const { baseElement } = render(<ExpandedDevice deviceId={defaultState.devices.byId.a1.id} setDetailsTab={vi.fn} />, { preloadedState });
+    const { baseElement } = render(<ExpandedDevice deviceId={defaultDeviceId} setDetailsTab={vi.fn} />, { preloadedState });
     const view = baseElement;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
@@ -69,7 +69,7 @@ describe('ExpandedDevice Component', () => {
     // ME-683: a standard (non-scrollable) tab strip clips overflowing tabs (e.g. Troubleshoot) on
     // mobile, where the drawer is width-constrained, leaving no way to reach them. The strip must be
     // horizontally scrollable so every tab stays reachable regardless of the drawer width.
-    const { baseElement } = render(<ExpandedDevice deviceId={defaultState.devices.byId.a1.id} setDetailsTab={vi.fn} />, { preloadedState });
+    const { baseElement } = render(<ExpandedDevice deviceId={defaultDeviceId} setDetailsTab={vi.fn} />, { preloadedState });
     const scroller = baseElement.querySelector(`.${tabsClasses.scroller}`);
     expect(scroller).not.toBeNull();
     expect(scroller?.classList.contains(tabsClasses.scrollableX)).toBe(true);

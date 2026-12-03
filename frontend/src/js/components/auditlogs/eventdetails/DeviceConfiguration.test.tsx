@@ -12,7 +12,7 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { vi } from 'vitest';
 
 import DeviceConfiguration from './DeviceConfiguration';
@@ -23,7 +23,7 @@ describe('DeviceConfiguration Component', () => {
       <DeviceConfiguration
         item={{
           ...defaultState.organization.auditlog.events[2],
-          object: { ...defaultState.organization.auditlog.events[2].object, id: defaultState.devices.byId.a1.id },
+          object: { ...defaultState.organization.auditlog.events[2].object, id: defaultDeviceId },
           change: '{"something":"here"}'
         }}
         onClose={vi.fn}

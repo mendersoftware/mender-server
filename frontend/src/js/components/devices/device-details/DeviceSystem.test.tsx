@@ -13,7 +13,7 @@
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
 import { manifestVersion } from '@northern.tech/store/constants';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { ATTRIBUTE_SCOPES } from '@northern.tech/utils/constants';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -40,9 +40,9 @@ const components = {
 };
 
 const device = {
-  ...defaultState.devices.byId.a1,
+  ...defaultState.devices.byId[defaultDeviceId],
   attributes: {
-    ...defaultState.devices.byId.a1.attributes,
+    ...defaultState.devices.byId[defaultDeviceId].attributes,
     device_type: ['gateway'],
     [orchestratorManifestAttribute]: 'bmw-v8_INCONSISTENT',
     [manifestVersion]: 'bmw-v8_INCONSISTENT',

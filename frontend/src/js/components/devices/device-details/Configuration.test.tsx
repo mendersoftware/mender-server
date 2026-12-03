@@ -13,7 +13,7 @@
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
 import { TIMEOUTS } from '@northern.tech/store/constants';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
@@ -60,12 +60,12 @@ describe('Configuration Component', () => {
         ...defaultState.devices,
         byId: {
           ...defaultState.devices.byId,
-          [defaultState.devices.byId.a1.id]: {
-            ...defaultState.devices.byId.a1,
+          [defaultState.devices.byId[defaultDeviceId].id]: {
+            ...defaultState.devices.byId[defaultDeviceId],
             config: {
               configured: { uiPasswordRequired: true, foo: 'bar', timezone: 'GMT+2' },
               reported: { uiPasswordRequired: true, foo: 'bar', timezone: 'GMT+2' },
-              updated_ts: defaultState.devices.byId.a1.updated_ts,
+              updated_ts: defaultState.devices.byId[defaultDeviceId].updated_ts,
               reported_ts: reportedTime
             }
           }
@@ -79,7 +79,7 @@ describe('Configuration Component', () => {
         }
       }
     };
-    const { baseElement } = render(<Configuration device={preloadedState.devices.byId.a1} />, { preloadedState });
+    const { baseElement } = render(<Configuration device={preloadedState.devices.byId[defaultDeviceId]} />, { preloadedState });
     const view = baseElement.firstChild.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
@@ -100,12 +100,12 @@ describe('Configuration Component', () => {
         ...defaultState.devices,
         byId: {
           ...defaultState.devices.byId,
-          [defaultState.devices.byId.a1.id]: {
-            ...defaultState.devices.byId.a1,
+          [defaultState.devices.byId[defaultDeviceId].id]: {
+            ...defaultState.devices.byId[defaultDeviceId],
             config: {
               configured: {},
               reported: {},
-              updated_ts: defaultState.devices.byId.a1.updated_ts,
+              updated_ts: defaultState.devices.byId[defaultDeviceId].updated_ts,
               reported_ts: reportedTime
             }
           }
@@ -119,7 +119,7 @@ describe('Configuration Component', () => {
         }
       }
     };
-    let ui = <Configuration device={preloadedState.devices.byId.a1} />;
+    let ui = <Configuration device={preloadedState.devices.byId[defaultDeviceId]} />;
     const { rerender } = render(ui, { preloadedState });
     expect(screen.queryByRole('button', { name: /import configuration/i })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /edit/i }));
@@ -132,7 +132,7 @@ describe('Configuration Component', () => {
     expect(addButton).not.toBeDisabled();
     await expect(screen.queryByText(/Configuration up-to-date on the device/i)).not.toBeInTheDocument();
 
-    ui = <Configuration device={preloadedState.devices.byId.a1} />;
+    ui = <Configuration device={preloadedState.devices.byId[defaultDeviceId]} />;
     await waitFor(() => rerender(ui));
     await waitFor(() => expect(document.querySelector('.loaderContainer')).not.toBeInTheDocument());
     const valueInput = screen.getByDisplayValue('evilValue');
@@ -146,7 +146,7 @@ describe('Configuration Component', () => {
     expect(successNote).toBeInTheDocument();
   });
   it('informs that system devices are not supported', async () => {
-    render(<Configuration device={{ ...defaultState.devices.byId.a1, tier: 'system' }} />);
+    render(<Configuration device={{ ...defaultState.devices.byId[defaultDeviceId], tier: 'system' }} />);
     expect(screen.getByText(/cannot be used with System tier devices/i)).toBeVisible();
     expect(screen.queryByRole('button', { name: /edit/i })).not.toBeInTheDocument();
   });
