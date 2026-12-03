@@ -19,10 +19,11 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/asaskevich/govalidator"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/pkg/errors"
 
 	"github.com/mendersoftware/mender-server/pkg/ratelimits"
+	"github.com/mendersoftware/mender-server/pkg/rules"
 )
 
 const (
@@ -163,18 +164,10 @@ type DeviceFilter struct {
 }
 
 func (fltr DeviceFilter) Validate() error {
-	for _, stat := range fltr.Status {
-		if !govalidator.IsIn(stat, DevStatuses...) {
-			return errors.Errorf(
-				`filter status must be one of: `+
-					`%s, %s, %s, %s or %s`,
-				DevStatusAccepted, DevStatusPending,
-				DevStatusRejected, DevStatusPreauth,
-				DevStatusNoAuth,
-			)
-		}
-	}
-	return nil
+	return validation.ValidateStruct(&fltr,
+		validation.Field(&fltr.Status, validation.Each(rules.InSlice(DevStatuses))),
+		validation.Field(&fltr.IDs, validation.Each(validation.By(rules.Identifier))),
+	)
 }
 
 func (fltr *DeviceFilter) UnmarshalJSON(b []byte) error {
