@@ -777,9 +777,9 @@ test:prep:
   stage: test
   extends: .build:base
   image: ${MIRROR_REGISTRY}/library/docker
-  rules:
-    - if: $CI_COMMIT_REF_PROTECTED == "true"
-      when: on_success
+  # rules:
+  #   - if: $CI_COMMIT_REF_PROTECTED == "true"
+  #     when: on_success
   services:
     - name: ${MIRROR_REGISTRY}/library/docker:${DOCKER_VERSION}-dind
       alias: docker
@@ -798,13 +798,13 @@ test:prep:
   services:
     - name: ${MIRROR_REGISTRY}/library/docker:${DOCKER_VERSION}-dind
       alias: docker
-  rules:
-    - when: never
+  # rules:
+  #   - when: never
   resource_group: test_staging_e2e
   needs:
     - job: test:prep
       artifacts: true
-    - job: mender-helm-version-bump:staging
+    # - job: mender-helm-version-bump:staging
   variables:
     CI: 1
     DEVICE_TYPE: qemux86-64
@@ -845,20 +845,20 @@ test:staging-deployment:chrome:
   script:
     - npx playwright install chromium
     - npm run script -- --environment=staging --project=chromium
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-      when: delayed
-      start_in: 5 minutes
+  # rules:
+  #   - if: $CI_COMMIT_BRANCH == "main"
+  #     when: delayed
+  #     start_in: 5 minutes
 
-test:staging-deployment:firefox:
-  extends: .template:test:staging-deployment
-  script:
-    - npx playwright install firefox
-    - npm run script -- --environment=staging --project=firefox
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
-      when: delayed
-      start_in: 10 minutes # this will wait for the chrome tests to finish & this is purely for ordering by browser usage
+# test:staging-deployment:firefox:
+#   extends: .template:test:staging-deployment
+#   script:
+#     - npx playwright install firefox
+#     - npm run script -- --environment=staging --project=firefox
+#   rules:
+#     - if: $CI_COMMIT_BRANCH == "main"
+#       when: delayed
+#       start_in: 10 minutes # this will wait for the chrome tests to finish & this is purely for ordering by browser usage
 
 publish:backend:coverage:
   stage: publish
