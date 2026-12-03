@@ -171,6 +171,7 @@ test.describe('Client compatibility', () => {
         const headers = { Authorization: `Bearer ${token}` };
         // shortcut test device accepts when on staging to avoid rate limits
         await request.put(`${baseUrl}api/management/v2/devauth/devices/${deviceId}/flags`, { headers, data: { test_device: true } });
+        await page.waitForTimeout(timeouts.oneSecond); // extra cooldown to avoid running into rate limits
       }
       storeAcceptedDevice(hostname, deviceId!);
     });
