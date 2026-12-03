@@ -200,10 +200,14 @@ build:frontend:docker:
     - !reference [.ecr-login]
     - npm i --prefix frontend/tests/e2e_tests
     - if [ "$CI_PIPELINE_SOURCE" = "schedule" ]; then export IS_SCHEDULED=true; fi
+  variables:
+    # the api traffic of the UI ends up in frontend/har/${HAR_LABEL}, the input of the api coverage report
+    RECORD_HAR: 'true'
   artifacts:
     expire_in: 2w
     paths:
       - frontend/coverage
+      - frontend/har
       - frontend/screenshots
       - frontend/logs
       - frontend/junit
@@ -216,12 +220,16 @@ build:frontend:docker:
 
 test:frontend:acceptance:
   extends: .template:test:frontend:acceptance
+  variables:
+    HAR_LABEL: os
   script:
     - !reference [.pull-compat-clients]
     - npm run script --prefix frontend/tests/e2e_tests -- --environment os
 
 test:frontend:acceptance:enterprise:
   extends: .template:test:frontend:acceptance
+  variables:
+    HAR_LABEL: enterprise
   needs:
     - job: build:frontend:docker
       artifacts: false
@@ -249,6 +257,7 @@ test:frontend:acceptance:enterprise:
 test:frontend:acceptance:enterprise:qemu:
   extends: .template:test:frontend:acceptance
   variables:
+    HAR_LABEL: enterprise-qemu
     TEST_VARIANT: qemu
   rules:
     # This job can only run on protected branches
@@ -273,6 +282,7 @@ test:frontend:acceptance:enterprise:qemu:
 test:frontend:acceptance:enterprise:orchestrator:
   extends: test:frontend:acceptance:enterprise:qemu
   variables:
+    HAR_LABEL: enterprise-orchestrator
     TEST_VARIANT: orchestrator
 
 publish:frontend:tests:
