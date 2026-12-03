@@ -94,7 +94,7 @@ export const UniformPhaseSettings = ({ classes = {}, filter, deploymentDeviceCou
       remainder: Math.max(0, (isPercentageMode ? phaseLimits.fullBatchPercentage : consideredDevices) - batchSize),
       rolloutMode
     }),
-    ...getPhasesMessages({ rolloutPattern: rolloutPatterns.uniform.key, batchSize, numberDevices: deploymentDeviceCount, rolloutMode, phases: [] })
+    ...getPhasesMessages({ rolloutPattern: rolloutPatterns.uniform.key, batchSize, numberDevices: consideredDevices, rolloutMode, phases: [] })
   ];
   const hasError = messages.some(({ severity }) => severity === 'error');
   const hasWarning = messages.some(({ severity }) => severity === 'warning');
