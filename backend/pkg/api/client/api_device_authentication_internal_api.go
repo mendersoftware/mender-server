@@ -470,6 +470,9 @@ func (a *DeviceAuthenticationInternalAPIAPIService) DeviceAuthInternalClearDevic
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tenantId) > 24 {
+		return nil, reportError("tenantId must have less than 24 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -586,6 +589,9 @@ func (a *DeviceAuthenticationInternalAPIAPIService) DeviceAuthInternalCountDevic
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tid) > 24 {
+		return localVarReturnValue, nil, reportError("tid must have less than 24 elements")
+	}
 
 	if r.status != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "status", r.status, "form", "")
@@ -847,6 +853,15 @@ func (a *DeviceAuthenticationInternalAPIAPIService) DeviceAuthInternalDeleteDevi
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tid) > 24 {
+		return nil, reportError("tid must have less than 24 elements")
+	}
+	if strlen(r.did) < 24 {
+		return nil, reportError("did must have at least 24 elements")
+	}
+	if strlen(r.did) > 36 {
+		return nil, reportError("did must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -984,6 +999,15 @@ func (a *DeviceAuthenticationInternalAPIAPIService) DeviceAuthInternalDeviceStat
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tid) > 24 {
+		return localVarReturnValue, nil, reportError("tid must have less than 24 elements")
+	}
+	if strlen(r.did) < 24 {
+		return localVarReturnValue, nil, reportError("did must have at least 24 elements")
+	}
+	if strlen(r.did) > 36 {
+		return localVarReturnValue, nil, reportError("did must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1124,6 +1148,9 @@ func (a *DeviceAuthenticationInternalAPIAPIService) DeviceAuthInternalGetDeviceL
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tenantId) > 24 {
+		return localVarReturnValue, nil, reportError("tenantId must have less than 24 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1283,6 +1310,9 @@ func (a *DeviceAuthenticationInternalAPIAPIService) DeviceAuthInternalListDevice
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tid) > 24 {
+		return localVarReturnValue, nil, reportError("tid must have less than 24 elements")
+	}
 
 	if r.status != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "status", r.status, "form", "")
@@ -1451,6 +1481,9 @@ func (a *DeviceAuthenticationInternalAPIAPIService) DeviceAuthInternalRevokeDevi
 	if r.tenantId == nil {
 		return nil, reportError("tenantId is required and must be specified")
 	}
+	if strlen(*r.tenantId) > 24 {
+		return nil, reportError("tenantId must have less than 24 elements")
+	}
 
 	parameterAddToHeaderOrQuery(localVarQueryParams, "tenant_id", r.tenantId, "form", "")
 	if r.deviceId != nil {
@@ -1594,6 +1627,15 @@ func (a *DeviceAuthenticationInternalAPIAPIService) DeviceAuthInternalSetExterna
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tid) > 24 {
+		return nil, reportError("tid must have less than 24 elements")
+	}
+	if strlen(r.did) < 24 {
+		return nil, reportError("did must have at least 24 elements")
+	}
+	if strlen(r.did) > 36 {
+		return nil, reportError("did must have less than 36 elements")
+	}
 	if r.externalDevice == nil {
 		return nil, reportError("externalDevice is required and must be specified")
 	}
@@ -1723,6 +1765,9 @@ func (a *DeviceAuthenticationInternalAPIAPIService) DeviceAuthInternalUpdateDevi
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tenantId) > 24 {
+		return nil, reportError("tenantId must have less than 24 elements")
+	}
 	if r.limit == nil {
 		return nil, reportError("limit is required and must be specified")
 	}
@@ -2016,6 +2061,15 @@ func (a *DeviceAuthenticationInternalAPIAPIService) UpdateDeviceAuthExecute(r Ap
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tid) > 24 {
+		return nil, reportError("tid must have less than 24 elements")
+	}
+	if strlen(r.did) < 24 {
+		return nil, reportError("did must have at least 24 elements")
+	}
+	if strlen(r.did) > 36 {
+		return nil, reportError("did must have less than 36 elements")
+	}
 	if r.udpateDeviceAuth == nil {
 		return nil, reportError("udpateDeviceAuth is required and must be specified")
 	}

@@ -90,12 +90,12 @@ paths:
         in: query
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       - name: device_id
         in: query
         required: false
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
       responses:
         '204':
           description: Tokens deleted.
@@ -117,7 +117,7 @@ paths:
         in: path
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       responses:
         '200':
           description: Successful response.
@@ -140,7 +140,7 @@ paths:
         in: path
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       requestBody:
         required: true
         content:
@@ -165,7 +165,7 @@ paths:
         in: path
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       responses:
         '204':
           description: Limit information deleted.
@@ -203,12 +203,12 @@ paths:
         in: path
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       - name: did
         in: path
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
       responses:
         '201':
           description: Device deleted successfully.
@@ -229,13 +229,13 @@ paths:
         description: Tenant identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       - name: did
         in: path
         description: Device identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
       requestBody:
         required: true
         content:
@@ -264,13 +264,13 @@ paths:
         description: Tenant identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       - name: did
         in: path
         description: Device identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
       requestBody:
         required: true
         content:
@@ -298,13 +298,13 @@ paths:
         description: Tenant identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       - name: did
         in: path
         description: Device identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
       responses:
         '200':
           description: Success.
@@ -332,7 +332,7 @@ paths:
         description: Tenant identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       - name: status
         in: query
         description: 'Device status filter. If not specified, all devices are listed.'
@@ -352,7 +352,7 @@ paths:
         schema:
           type: array
           items:
-            type: string
+            $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
       - name: page
         in: query
         description: Results page number.
@@ -398,7 +398,7 @@ paths:
         description: Tenant identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       - name: status
         in: query
         description: 'Device status filter, one of ''pending'', ''accepted'', ''rejected'',
