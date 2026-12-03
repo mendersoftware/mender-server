@@ -285,6 +285,67 @@ test:frontend:acceptance:enterprise:orchestrator:
     HAR_LABEL: enterprise-orchestrator
     TEST_VARIANT: orchestrator
 
+# compares the api calls of the UI in all e2e runs of the pipeline with the published api spec & renders them as an
+# observed api spec, see frontend/tests/e2e_tests/scripts/api-coverage.mjs
+test:frontend:api-coverage:
+  # the staging tests run in .post, so this has to be there as well to wait for them
+  stage: .post
+  image: ${ECR_REGISTRY}/gitlab/northern.tech/mender/mender-test-containers/gui-e2e-testing:master
+  rules:
+    # same as the acceptance tests, but failed runs get reported too
+    - if: '$CI_COMMIT_REF_PROTECTED == "true"'
+      when: always
+    - changes:
+        paths: ['frontend/**/*', 'compose/**/*', 'docker-compose.yml']
+        compare_to: '${RULES_CHANGES_COMPARE_TO_REF}'
+      when: always
+  # pull requests only run the os tests, the staging tests only exist on main
+  needs:
+    - job: test:frontend:acceptance
+      artifacts: true
+      optional: true
+    - job: test:frontend:acceptance:enterprise
+      artifacts: true
+      optional: true
+    - job: test:frontend:acceptance:enterprise:qemu
+      artifacts: true
+      optional: true
+    - job: test:frontend:acceptance:enterprise:orchestrator
+      artifacts: true
+      optional: true
+    - job: test:staging-deployment:chrome
+      artifacts: true
+      optional: true
+  # this only reports, so it shouldn't turn the pipeline red
+  allow_failure: true
+  variables:
+    MENDER_API_SPEC_URL: https://docs.mender.io/api/openapi.yaml
+    # https://github.com/Arkptz/mitm2openapi/releases - v0.8.1 comes without binaries
+    MITM2OPENAPI_VERSION: 0.8.0
+    MITM2OPENAPI_SHA256_AARCH64: 2c00255cace707969bb9b4fe6fa5b599a47cc2473103ef9816aad76681ef2de7
+    MITM2OPENAPI_SHA256_X86_64: 16e2051a6e88467324c6ca83a753605c8363c28cef169a60d2647d02fd10d33d
+  script:
+    - |
+      case "$(uname -m)" in
+        x86_64) target=x86_64-unknown-linux-gnu; checksum=${MITM2OPENAPI_SHA256_X86_64} ;;
+        aarch64) target=aarch64-unknown-linux-gnu; checksum=${MITM2OPENAPI_SHA256_AARCH64} ;;
+        *) echo "there is no mitm2openapi build for $(uname -m)"; exit 1 ;;
+      esac
+      curl -fsSL -o /tmp/mitm2openapi.tar.gz \
+        "https://github.com/Arkptz/mitm2openapi/releases/download/v${MITM2OPENAPI_VERSION}/mitm2openapi-v${MITM2OPENAPI_VERSION}-${target}.tar.gz"
+      echo "${checksum}  /tmp/mitm2openapi.tar.gz" | sha256sum -c -
+      tar -xzf /tmp/mitm2openapi.tar.gz -C /usr/local/bin mitm2openapi
+    - npm ci --prefix frontend/tests/e2e_tests
+    - node frontend/tests/e2e_tests/scripts/api-coverage.mjs --har frontend/har --spec ${MENDER_API_SPEC_URL} --out frontend/api-coverage
+  coverage: '/API operation coverage: \d+\.\d+%/'
+  artifacts:
+    expire_in: 4w
+    paths:
+      - frontend/api-coverage
+    when: always
+  tags:
+    - k8s
+
 publish:frontend:tests:
   stage: publish
   image: ${ECR_REGISTRY}/gitlab/northern.tech/mender/mender-test-containers/base-alpine:master
