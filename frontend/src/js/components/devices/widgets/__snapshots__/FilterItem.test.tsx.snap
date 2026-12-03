@@ -559,7 +559,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-5:focus::-ms-input-p
   width: 100%;
   position: relative;
   border-radius: 4px;
-  min-width: 240px;
+  min-width: 0;
 }
 
 .emotion-12.Mui-disabled {
@@ -976,7 +976,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-21:focus::-ms-input-
 }
 
 <div
-  class="flexbox align-items-center margin-top-small margin-bottom-small relative"
+  class="flexbox align-items-start relative"
 >
   <div
     class="flexbox margin-right-small emotion-0"
@@ -1051,6 +1051,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-21:focus::-ms-input-
     </div>
     <div
       class="MuiFormControl-root emotion-11"
+      style="width: 120px;"
     >
       <div
         class="MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-fullWidth MuiInputBase-formControl MuiSelect-root emotion-12"
@@ -1118,6 +1119,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-21:focus::-ms-input-
           aria-invalid="false"
           class="MuiInputBase-input MuiOutlinedInput-input emotion-21"
           id="_r_X_"
+          placeholder="e.g. "v2.3.1""
           type="text"
           value=""
         />
