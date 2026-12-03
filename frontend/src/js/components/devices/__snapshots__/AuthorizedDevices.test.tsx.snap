@@ -446,6 +446,18 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-3:focus::-ms-input-p
 }
 
 .emotion-12 {
+  position: relative;
+  display: -webkit-inline-box;
+  display: -webkit-inline-flex;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  vertical-align: middle;
+  -webkit-flex-shrink: 0;
+  -ms-flex-negative: 0;
+  flex-shrink: 0;
+}
+
+.emotion-13 {
   -webkit-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
@@ -462,7 +474,72 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-3:focus::-ms-input-p
   font-size: 1.5rem;
 }
 
-.emotion-13 {
+.emotion-14 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  -webkit-box-flex-wrap: wrap;
+  -webkit-flex-wrap: wrap;
+  -ms-flex-wrap: wrap;
+  flex-wrap: wrap;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  -webkit-justify-content: center;
+  justify-content: center;
+  -webkit-align-content: center;
+  -ms-flex-line-pack: center;
+  align-content: center;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  position: absolute;
+  box-sizing: border-box;
+  font-family: "Roboto","Helvetica","Arial",sans-serif;
+  font-weight: 500;
+  font-size: 0.75rem;
+  min-width: 20px;
+  line-height: 1;
+  padding: 0 6px;
+  height: 20px;
+  border-radius: 10px;
+  z-index: 1;
+  -webkit-transition: -webkit-transform 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  transition: transform 225ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  background-color: #1976d2;
+  color: #fff;
+  border-radius: 4px;
+  height: 8px;
+  min-width: 8px;
+  padding: 0;
+  -webkit-transition: -webkit-transform 195ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  transition: transform 195ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  inset: var(--Badge-inset);
+  -webkit-transform: scale(1) translate(var(--Badge-translate));
+  -moz-transform: scale(1) translate(var(--Badge-translate));
+  -ms-transform: scale(1) translate(var(--Badge-translate));
+  transform: scale(1) translate(var(--Badge-translate));
+  transform-origin: var(--Badge-origin);
+}
+
+@media (forced-colors: active) {
+  .emotion-14 {
+    border: 1px solid ButtonBorder;
+  }
+}
+
+.emotion-14.MuiBadge-invisible {
+  -webkit-transform: scale(0) translate(var(--Badge-translate));
+  -moz-transform: scale(0) translate(var(--Badge-translate));
+  -ms-transform: scale(0) translate(var(--Badge-translate));
+  transform: scale(0) translate(var(--Badge-translate));
+}
+
+.emotion-15 {
   display: -webkit-inline-box;
   display: -webkit-inline-flex;
   display: -ms-inline-flexbox;
@@ -516,54 +593,54 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-3:focus::-ms-input-p
   margin-bottom: 2px;
 }
 
-.emotion-13::-moz-focus-inner {
+.emotion-15::-moz-focus-inner {
   border-style: none;
 }
 
-.emotion-13.Mui-disabled {
+.emotion-15.Mui-disabled {
   pointer-events: none;
   cursor: default;
 }
 
 @media print {
-  .emotion-13 {
+  .emotion-15 {
     -webkit-print-color-adjust: exact;
     color-adjust: exact;
   }
 }
 
-.emotion-13:hover {
+.emotion-15:hover {
   -webkit-text-decoration: none;
   text-decoration: none;
 }
 
-.emotion-13.Mui-disabled {
+.emotion-15.Mui-disabled {
   color: rgba(0, 0, 0, 0.26);
 }
 
 @media (hover: hover) {
-  .emotion-13:hover {
+  .emotion-15:hover {
     --variant-containedBg: #f5f5f5;
     --variant-textBg: rgba(0, 0, 0, 0.04);
     --variant-outlinedBg: rgba(0, 0, 0, 0.04);
   }
 }
 
-.emotion-13 .filters-defined {
+.emotion-15 .filters-defined {
   background-color: rgba(25, 118, 210, 0.04);
 }
 
-.emotion-14 {
+.emotion-16 {
   display: inherit;
   margin-right: -4px;
   margin-left: 8px;
 }
 
-.emotion-14>*:nth-of-type(1) {
+.emotion-16>*:nth-of-type(1) {
   font-size: 20px;
 }
 
-.emotion-16 {
+.emotion-18 {
   margin: 0;
   font: inherit;
   line-height: inherit;
@@ -575,7 +652,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-3:focus::-ms-input-p
   --Link-underlineColor: rgba(25, 118, 210, 0.4);
 }
 
-.emotion-16:hover {
+.emotion-18:hover {
   text-decoration-color: inherit;
 }
 
@@ -659,40 +736,51 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-3:focus::-ms-input-p
           />
           <button
             class="MuiButtonBase-root MuiButton-root MuiButton-outlined MuiButton-sizeMedium MuiButton-colorPrimary emotion-10"
+            data-mui-internal-clone-element="true"
             tabindex="0"
+            title=""
             type="button"
           >
             <span
               class="MuiButton-icon MuiButton-startIcon emotion-11"
             >
-              <svg
-                aria-hidden="true"
-                class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium emotion-12"
-                data-testid="FilterListIcon"
-                focusable="false"
-                viewBox="0 0 24 24"
+              <span
+                class="MuiBadge-root emotion-12"
               >
-                <path
-                  d="M10 18h4v-2h-4zM3 6v2h18V6zm3 7h12v-2H6z"
+                <svg
+                  aria-hidden="true"
+                  class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium emotion-13"
+                  data-testid="FilterListIcon"
+                  focusable="false"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M10 18h4v-2h-4zM3 6v2h18V6zm3 7h12v-2H6z"
+                  />
+                </svg>
+                <span
+                  aria-hidden="true"
+                  class="MuiBadge-badge MuiBadge-dot MuiBadge-invisible MuiBadge-anchorOriginTopRight MuiBadge-anchorOriginTopRightRectangular MuiBadge-overlapRectangular MuiBadge-colorPrimary emotion-14"
+                  style="--Badge-translate: 50%, -50%; --Badge-inset: 0 0 auto auto; --Badge-origin: 100% 0%;"
                 />
-              </svg>
+              </span>
             </span>
             Filters
           </button>
         </div>
       </div>
       <button
-        class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorInherit emotion-13"
+        class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorInherit emotion-15"
         tabindex="0"
         type="button"
       >
         Table options
         <span
-          class="MuiButton-icon MuiButton-endIcon emotion-14"
+          class="MuiButton-icon MuiButton-endIcon emotion-16"
         >
           <svg
             aria-hidden="true"
-            class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium emotion-12"
+            class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium emotion-13"
             data-testid="ArrowDropDownIcon"
             focusable="false"
             viewBox="0 0 24 24"
@@ -739,7 +827,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-3:focus::-ms-input-p
         <p>
           Visit the 
           <a
-            class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways emotion-16"
+            class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways emotion-18"
             data-discover="true"
             href="/help/get-started"
           >

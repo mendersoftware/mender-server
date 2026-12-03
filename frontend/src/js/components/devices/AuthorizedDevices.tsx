@@ -16,7 +16,7 @@ import { useNavigate } from 'react-router';
 
 // material ui
 import { FilterList as FilterListIcon } from '@mui/icons-material';
-import { Button, Divider, Typography, alpha } from '@mui/material';
+import { Badge, Button, Divider, Tooltip, Typography, alpha } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
 import { ConfirmModal } from '@northern.tech/common-ui/ConfirmModal';
@@ -28,10 +28,12 @@ import { DEVICE_STATES, SORTING_OPTIONS, TIMEOUTS, UNGROUPED_GROUP, onboardingSt
 import {
   getAvailableIssueOptionsByType,
   getDeviceCountsByStatus,
+  getDeviceFilterChanges,
   getDeviceFilters,
   getDeviceListState,
   getFilterAttributes,
   getIdAttribute,
+  getIsEnterprise,
   getMappedDevicesList,
   getOnboardingState,
   getSelectedGroupInfo,
@@ -170,6 +172,8 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
   const deviceListState = useAppSelector(getDeviceListState);
   const { total: deviceCount } = deviceListState;
   const filters = useAppSelector(getDeviceFilters);
+  const { hasPendingChanges } = useAppSelector(getDeviceFilterChanges);
+  const isEnterprise = useAppSelector(getIsEnterprise);
   const idAttribute = useAppSelector(getIdAttribute);
   const onboardingState = useAppSelector(getOnboardingState);
   const settingsInitialized = useAppSelector(getUserSettingsInitialized);
@@ -425,6 +429,8 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
 
   const openedDevice = useDebounce(selectedId, TIMEOUTS.debounceShort);
   const issueOptions = Object.values(availableIssueOptions);
+  // unsaved changes can only be saved to dynamic groups, which are an enterprise feature
+  const hasHiddenFilterChanges = isEnterprise && hasPendingChanges && !showFilters;
   return (
     <>
       <div className="flexbox align-items-end space-between margin-top-medium margin-bottom-small">
@@ -434,14 +440,20 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
           {!isUngroupedGroup && (
             <div className={`flexbox align-items-center gap-small ${classes.filterButton}`}>
               <Divider flexItem orientation="vertical" />
-              <Button
-                className={filters.length ? 'filters-defined' : ''}
-                onClick={() => setShowFilters(toggle)}
-                startIcon={<FilterListIcon />}
-                variant="outlined"
-              >
-                {filters.length ? `${filters.length} ${pluralize('filter', filters.length)}` : 'Filters'}
-              </Button>
+              <Tooltip arrow describeChild placement="bottom" title={hasHiddenFilterChanges ? 'You have unsaved filter changes. Click to resume.' : ''}>
+                <Button
+                  className={filters.length ? 'filters-defined' : ''}
+                  onClick={() => setShowFilters(toggle)}
+                  startIcon={
+                    <Badge color="primary" invisible={!hasHiddenFilterChanges} variant="dot">
+                      <FilterListIcon />
+                    </Badge>
+                  }
+                  variant="outlined"
+                >
+                  {filters.length ? `${filters.length} ${pluralize('filter', filters.length)}` : 'Filters'}
+                </Button>
+              </Tooltip>
             </div>
           )}
         </div>
