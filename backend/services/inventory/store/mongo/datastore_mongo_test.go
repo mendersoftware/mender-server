@@ -4464,6 +4464,21 @@ func TestMongoSearchDevices(t *testing.T) {
 			},
 			dbError: errors.New("(BadValue) $in needs an array"),
 		},
+		"regex filter with invalid value": {
+			searchParams: model.SearchParams{
+				Page:    1,
+				PerPage: 10,
+				Filters: []model.FilterPredicate{
+					{
+						Scope:     "inventory",
+						Attribute: "MAC",
+						Type:      "$regex",
+						Value:     "[",
+					},
+				},
+			},
+			dbError: store.ErrInvalidRegex,
+		},
 		"no filter": {
 			expected: inputDevs,
 			devTotal: 5,
@@ -4564,6 +4579,12 @@ func TestMongoSearchDevices(t *testing.T) {
 
 		if tc.dbError != nil {
 			assert.Error(t, tc.dbError, err)
+			if errors.Is(tc.dbError, store.ErrInvalidRegex) {
+				assert.EqualError(t, err, "failed to search devices: "+
+					"invalid regular expression: Regular expression is "+
+					"invalid: missing terminating ] for character class")
+				assert.ErrorIs(t, err, store.ErrInvalidRegex)
+			}
 		} else {
 			assert.NoError(t, err, "failed to get devices")
 			assert.Equal(t, len(tc.expected), len(devs))

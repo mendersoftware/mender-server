@@ -918,7 +918,7 @@ func (i *ManagementAPI) FiltersSearchHandler(c *gin.Context) {
 	// query the database
 	devs, totalCount, err := i.App.SearchDevices(ctx, *searchParams)
 	if err != nil {
-		if strings.Contains(err.Error(), "BadValue") {
+		if isInvalidQueryError(err) {
 			rest.RenderError(c, http.StatusBadRequest, err)
 		} else {
 			rest.RenderError(c,
@@ -971,7 +971,7 @@ func (i *InternalAPI) InternalFiltersSearchHandler(c *gin.Context) {
 	// query the database
 	devs, totalCount, err := i.App.SearchDevices(ctx, *searchParams)
 	if err != nil {
-		if strings.Contains(err.Error(), "BadValue") {
+		if isInvalidQueryError(err) {
 			rest.RenderError(c, http.StatusBadRequest, err)
 		} else {
 			rest.RenderError(c,
@@ -985,6 +985,13 @@ func (i *InternalAPI) InternalFiltersSearchHandler(c *gin.Context) {
 	// the response writer will ensure the header name is in Kebab-Pascal-Case
 	c.Writer.Header().Add(hdrTotalCount, strconv.Itoa(totalCount))
 	c.JSON(http.StatusOK, devs)
+}
+
+// isInvalidQueryError reports whether a search failed because the database
+// rejected the user-provided filters.
+func isInvalidQueryError(err error) bool {
+	return errors.Is(err, store.ErrInvalidRegex) ||
+		strings.Contains(err.Error(), "BadValue")
 }
 
 func getTenantContext(ctx context.Context, tenantId string) context.Context {
