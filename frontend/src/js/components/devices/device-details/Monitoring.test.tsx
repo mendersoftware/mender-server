@@ -12,7 +12,7 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { ATTRIBUTE_SCOPES } from '@northern.tech/utils/constants';
 import { prettyDOM, screen } from '@testing-library/react';
 
@@ -47,9 +47,9 @@ describe('DeviceMonitoring Component', () => {
           alertList: { page: 2, perPage: 20, total: 9001 },
           byDeviceId: {
             ...defaultState.monitor.alerts.byDeviceId,
-            a1: {
-              ...defaultState.monitor.alerts.byDeviceId.a1,
-              latest: defaultState.monitor.alerts.byDeviceId.a1.alerts
+            [defaultDeviceId]: {
+              ...defaultState.monitor.alerts.byDeviceId[defaultDeviceId],
+              latest: defaultState.monitor.alerts.byDeviceId[defaultDeviceId].alerts
             }
           }
         }
@@ -62,7 +62,7 @@ describe('DeviceMonitoring Component', () => {
         }
       }
     };
-    const { baseElement } = render(<DeviceMonitoring device={defaultState.devices.byId.a1} />, { preloadedState });
+    const { baseElement } = render(<DeviceMonitoring device={defaultState.devices.byId[defaultDeviceId]} />, { preloadedState });
     // special snapshot handling here to work around unstable ids in mui code...
     const view = prettyDOM(baseElement.firstChild.firstChild, 100000, { highlight: false })
       .replace(/(:?aria-labelledby|id)=":.*:"/g, '')
@@ -72,7 +72,7 @@ describe('DeviceMonitoring Component', () => {
   });
   it('points out the system device component for system devices', async () => {
     const components = { T456: [{ name: systemComponentAttribute, value: 'true', scope: ATTRIBUTE_SCOPES.inventory }] };
-    render(<DeviceMonitoring device={{ ...defaultState.devices.byId.a1, components, tier: 'system' }} />);
+    render(<DeviceMonitoring device={{ ...defaultState.devices.byId[defaultDeviceId], components, tier: 'system' }} />);
     expect(screen.getByText(/works with the system device component \(T456\)/i)).toBeVisible();
   });
 });

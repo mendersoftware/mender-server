@@ -12,14 +12,16 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { vi } from 'vitest';
 
 import DeviceDetails from './DeviceDetails';
 
 describe('DeviceDetails Component', () => {
   it('renders correctly', async () => {
-    const { baseElement } = render(<DeviceDetails device={defaultState.devices.byId.a1} idAttribute={{ attribute: 'foo', scope: 'bar' }} onClose={vi.fn} />);
+    const { baseElement } = render(
+      <DeviceDetails device={defaultState.devices.byId[defaultDeviceId]} idAttribute={{ attribute: 'foo', scope: 'bar' }} onClose={vi.fn} />
+    );
 
     const view = baseElement.firstChild.firstChild;
     expect(view).toMatchSnapshot();

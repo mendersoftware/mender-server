@@ -13,7 +13,7 @@
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
 import * as StoreThunks from '@northern.tech/store/thunks';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { selectMaterialUiSelectOption } from '@northern.tech/testing/utils';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -25,7 +25,7 @@ const deviceDeployments = [
   {
     id: 'deployment123',
     created: '2021-07-08T17:56:49.366Z',
-    deviceId: 'a1',
+    deviceId: defaultDeviceId,
     finished: '2021-07-08T17:58:38.23Z',
     log: true,
     status: 'failure',
@@ -39,7 +39,7 @@ describe('Deployments Component', () => {
   it('renders correctly', async () => {
     const { getDeviceDeployments: getDeploymentsSpy } = StoreThunks;
 
-    const { baseElement } = render(<Deployments device={{ ...defaultState.devices.byId.a1, deploymentsCount: 4, deviceDeployments }} />);
+    const { baseElement } = render(<Deployments device={{ ...defaultState.devices.byId[defaultDeviceId], deploymentsCount: 4, deviceDeployments }} />);
     const view = baseElement.firstChild.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
@@ -47,7 +47,12 @@ describe('Deployments Component', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
     await selectMaterialUiSelectOption(screen.getByText(/any/i), /in progress/i, user);
-    expect(getDeploymentsSpy).toHaveBeenLastCalledWith({ deviceId: 'a1', filterSelection: ['downloading', 'installing', 'rebooting'], page: 1, perPage: 10 });
+    expect(getDeploymentsSpy).toHaveBeenLastCalledWith({
+      deviceId: defaultDeviceId,
+      filterSelection: ['downloading', 'installing', 'rebooting'],
+      page: 1,
+      perPage: 10
+    });
   });
 
   it('retrieves deployment data when clicking the log button', async () => {
@@ -57,14 +62,16 @@ describe('Deployments Component', () => {
 
     const { id: deploymentId } = defaultState.deployments.byId.d1;
     render(
-      <Deployments device={{ ...defaultState.devices.byId.a1, deploymentsCount: 1, deviceDeployments: [{ ...deviceDeployments[0], id: deploymentId }] }} />
+      <Deployments
+        device={{ ...defaultState.devices.byId[defaultDeviceId], deploymentsCount: 1, deviceDeployments: [{ ...deviceDeployments[0], id: deploymentId }] }}
+      />
     );
 
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const logButton = screen.getByRole('button', { name: /log/i });
     await user.click(logButton);
 
-    expect(getDeviceLogSpy).toHaveBeenCalledWith({ deploymentId, deviceId: 'a1' });
+    expect(getDeviceLogSpy).toHaveBeenCalledWith({ deploymentId, deviceId: defaultDeviceId });
     expect(getSingleDeploymentSpy).toHaveBeenCalledWith(deploymentId);
   });
 });

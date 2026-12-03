@@ -12,7 +12,7 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { ATTRIBUTE_SCOPES } from '@northern.tech/utils/constants';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -24,7 +24,7 @@ import { systemComponentAttribute } from './DeviceSystem';
 describe('DeviceInventory Component', () => {
   it('renders correctly', async () => {
     const attributes = {
-      ...defaultState.devices.byId.a1.attributes,
+      ...defaultState.devices.byId[defaultDeviceId].attributes,
       artifact_name: 'myapp',
       'rootfs-image.version': 'stablev1-beta-final-v0',
       'rootfs-image.checksum': '12341143',
@@ -34,7 +34,7 @@ describe('DeviceInventory Component', () => {
       'even.more.dots.than.before.version': 'test-5',
       'even.more.dots.than.before.more': 'test-6'
     };
-    const { baseElement } = render(<DeviceInventory device={{ attributes, id: 'a1' }} setSnackbar={vi.fn} />);
+    const { baseElement } = render(<DeviceInventory device={{ attributes, id: defaultDeviceId }} setSnackbar={vi.fn} />);
     const view = baseElement.firstChild.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
@@ -43,7 +43,7 @@ describe('DeviceInventory Component', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const setDetailsTab = vi.fn();
     const components = { T456: [{ name: systemComponentAttribute, value: 'true', scope: ATTRIBUTE_SCOPES.inventory }] };
-    const device = { ...defaultState.devices.byId.a1, components, tier: 'system' };
+    const device = { ...defaultState.devices.byId[defaultDeviceId], components, tier: 'system' };
     render(<DeviceInventory device={device} setDetailsTab={setDetailsTab} setSnackbar={vi.fn} />);
     expect(screen.getByText(/component: T456/i)).toBeVisible();
     expect(screen.getByText('System device')).toBeVisible();

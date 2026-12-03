@@ -23,6 +23,7 @@ import { actions as onboardingActions } from '@northern.tech/store/onboardingSli
 import { actions as organizationActions } from '@northern.tech/store/organizationSlice';
 import { getOnboardingState, getUserOrganization, getUserSettings, initializeSelf, saveUserSettings } from '@northern.tech/store/thunks';
 import { actions as userActions } from '@northern.tech/store/usersSlice';
+import { defaultDeviceId } from '@northern.tech/testing/mockData';
 import { inventoryDevice } from '@northern.tech/testing/requestHandlers/deviceHandlers';
 import { tenantadmApiUrlv2 } from '@northern.tech/utils/constants';
 import { deepCompare } from '@northern.tech/utils/helpers';
@@ -50,11 +51,11 @@ const attributeReducer = (accu, item) => {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const { attributes, ...expectedDevice } = defaultState.devices.byId.a1;
+const { attributes, ...expectedDevice } = defaultState.devices.byId[defaultDeviceId];
 export const receivedInventoryDevice = {
-  ...defaultState.devices.byId.a1,
+  ...defaultState.devices.byId[defaultDeviceId],
   attributes: inventoryDevice.attributes.reduce(attributeReducer, {}),
-  identity_data: { ...defaultState.devices.byId.a1.identity_data, status: DEVICE_STATES.accepted },
+  identity_data: { ...defaultState.devices.byId[defaultDeviceId].identity_data, status: DEVICE_STATES.accepted },
   isNew: true,
   isOffline: true,
   monitor: {},

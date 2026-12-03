@@ -12,7 +12,7 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { vi } from 'vitest';
 
 import DeviceNotifications, { DeviceOfflineHeaderNotification, LastConnection, ServiceNotification } from './Notifications';
@@ -25,7 +25,7 @@ describe('tiny components', () => {
           alerts={[1, 2]}
           onClick={vi.fn}
           offlineThresholdSettings={{ intervalUnit: 'hour', interval: 24 }}
-          check_in_time={defaultState.devices.byId.a1.check_in_time_exact}
+          check_in_time={defaultState.devices.byId[defaultDeviceId].check_in_time_exact}
         />
       );
       const view = baseElement.firstChild;
@@ -40,9 +40,9 @@ describe('DeviceNotifications Component', () => {
     const { baseElement } = render(
       <DeviceNotifications
         device={{
-          ...defaultState.devices.byId.a1
+          ...defaultState.devices.byId[defaultDeviceId]
         }}
-        alerts={defaultState.monitor.alerts.byDeviceId.a1.alerts}
+        alerts={defaultState.monitor.alerts.byDeviceId[defaultDeviceId].alerts}
         onClick={vi.fn}
       />
     );

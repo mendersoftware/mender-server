@@ -14,7 +14,7 @@
 import { defaultState } from '@/testUtils';
 import { render } from '@/testUtils';
 import { defaultTextRender, getDeviceIdentityText } from '@northern.tech/common-ui/DeviceIdentity';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { vi } from 'vitest';
 
 import {
@@ -45,7 +45,7 @@ describe('smaller components', () => {
       const { baseElement } = render(
         <Component
           allCount={10}
-          device={defaultState.devices.byId.a1}
+          device={defaultState.devices.byId[defaultDeviceId]}
           filters={[]}
           idAttribute={{ attribute: 'mac', scope: 'identity' }}
           column={{ title: 'mac', attribute: { name: 'mac', scope: 'identity' }, sortable: true, textRender: defaultTextRender }}
@@ -59,19 +59,22 @@ describe('smaller components', () => {
   });
 
   it(`uses getDeviceIdentityText correctly`, () => {
-    let result = getDeviceIdentityText({ device: defaultState.devices.byId.a1 });
-    expect(result).toMatch(defaultState.devices.byId.a1.id);
+    let result = getDeviceIdentityText({ device: defaultState.devices.byId[defaultDeviceId] });
+    expect(result).toMatch(defaultState.devices.byId[defaultDeviceId].id);
     expect(result).toEqual(expect.not.stringMatching(undefineds));
-    result = getDeviceIdentityText({ device: defaultState.devices.byId.a1, idAttribute: { attribute: 'mac', scope: 'identity' } });
-    expect(result).toMatch(defaultState.devices.byId.a1.identity_data.mac);
+    result = getDeviceIdentityText({ device: defaultState.devices.byId[defaultDeviceId], idAttribute: { attribute: 'mac', scope: 'identity' } });
+    expect(result).toMatch(defaultState.devices.byId[defaultDeviceId].identity_data.mac);
     expect(result).toEqual(expect.not.stringMatching(undefineds));
   });
   it(`uses defaultTextRender correctly`, () => {
-    let result = defaultTextRender({ column: { title: 'mac', attribute: { name: 'id', scope: 'identity' } }, device: defaultState.devices.byId.a1 });
-    expect(result).toMatch(defaultState.devices.byId.a1.id);
+    let result = defaultTextRender({
+      column: { title: 'mac', attribute: { name: 'id', scope: 'identity' } },
+      device: defaultState.devices.byId[defaultDeviceId]
+    });
+    expect(result).toMatch(defaultState.devices.byId[defaultDeviceId].id);
     expect(result).toEqual(expect.not.stringMatching(undefineds));
-    result = defaultTextRender({ column: { title: 'mac', attribute: { name: 'mac', scope: 'identity' } }, device: defaultState.devices.byId.a1 });
-    expect(result).toMatch(defaultState.devices.byId.a1.identity_data.mac);
+    result = defaultTextRender({ column: { title: 'mac', attribute: { name: 'mac', scope: 'identity' } }, device: defaultState.devices.byId[defaultDeviceId] });
+    expect(result).toMatch(defaultState.devices.byId[defaultDeviceId].identity_data.mac);
     expect(result).toEqual(expect.not.stringMatching(undefineds));
   });
 });

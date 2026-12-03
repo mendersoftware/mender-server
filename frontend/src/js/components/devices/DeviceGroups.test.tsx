@@ -19,7 +19,7 @@ import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { defaultState } from '@/testUtils';
 import { DEVICE_FILTERING_OPTIONS, DEVICE_STATES } from '@northern.tech/store/constants';
 import { getConfiguredStore } from '@northern.tech/store/store';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, secondDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { light } from '@northern.tech/testing/theme/light';
 import { ATTRIBUTE_SCOPES } from '@northern.tech/utils/constants';
 import { act, prettyDOM, render, screen, waitFor } from '@testing-library/react';
@@ -91,7 +91,7 @@ describe('DeviceGroups Component', () => {
   });
 
   it('applies id filter with correct scope when navigating to URL with multiple device ids', async () => {
-    const deviceIds = [preloadedState.devices.byId.a1.id, preloadedState.devices.byId.b1.id];
+    const deviceIds = [defaultDeviceId, secondDeviceId];
     const route = `/ui/devices?id=${deviceIds[0]}&id=${deviceIds[1]}`;
 
     const { store } = renderWithRouter(<DeviceGroups />, { route, preloadedState: enterpriseState });

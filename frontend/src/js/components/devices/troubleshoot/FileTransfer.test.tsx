@@ -12,7 +12,7 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { vi } from 'vitest';
 
 import FileTransfer from './FileTransfer';
@@ -21,7 +21,7 @@ describe('FileTransfer Component', () => {
   it('renders correctly', async () => {
     const { baseElement } = render(
       <FileTransfer
-        device={defaultState.devices.byId.a1}
+        device={defaultState.devices.byId[defaultDeviceId]}
         downloadPath={''}
         onDownload={vi.fn}
         setDownloadPath={vi.fn}

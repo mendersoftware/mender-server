@@ -12,20 +12,20 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, pendingDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { vi } from 'vitest';
 
 import DeviceIdentity from './Identity';
 
 describe('DeviceIdentity Component', () => {
   it('renders correctly', async () => {
-    const { baseElement } = render(<DeviceIdentity device={defaultState.devices.byId.a1} setSnackbar={vi.fn} />);
+    const { baseElement } = render(<DeviceIdentity device={defaultState.devices.byId[defaultDeviceId]} setSnackbar={vi.fn} />);
     const view = baseElement.firstChild.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });
   it('renders correctly without a mac', async () => {
-    const { baseElement } = render(<DeviceIdentity device={defaultState.devices.byId.c1} setSnackbar={vi.fn} />);
+    const { baseElement } = render(<DeviceIdentity device={defaultState.devices.byId[pendingDeviceId]} setSnackbar={vi.fn} />);
     const view = baseElement.firstChild.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));

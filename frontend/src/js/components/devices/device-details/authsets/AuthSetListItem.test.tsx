@@ -15,7 +15,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { defaultState, render } from '@/testUtils';
 import { DEVICE_STATES } from '@northern.tech/store/constants';
-import { adminUserCapabilities, undefineds } from '@northern.tech/testing/mockData';
+import { adminUserCapabilities, defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { screen } from '@testing-library/react';
 import { vi } from 'vitest';
 
@@ -133,7 +133,7 @@ gnr0OSIDwEL31l+12DbAQ9+ANv6TLpWNfLpX0E6IStkZAgMBAAE=
           classes={{}}
           columns={defaultColumns}
           confirm={vi.fn}
-          device={{ id: 'a1', auth_sets: [authset], ...device }}
+          device={{ id: defaultDeviceId, auth_sets: [authset], ...device }}
           isExpanded={false}
           onExpand={vi.fn}
           total={1}

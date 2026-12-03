@@ -13,7 +13,7 @@
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
 import { manifestVersion } from '@northern.tech/store/constants';
-import { undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { vi } from 'vitest';
 
 import InstalledSoftware, { extractSoftwareInformation } from './InstalledSoftware';
@@ -23,7 +23,7 @@ const rootfs = 'stablev1-beta-final-v0';
 describe('DeviceInventory Component', () => {
   it('renders correctly', async () => {
     const attributes = {
-      ...defaultState.devices.byId.a1.attributes,
+      ...defaultState.devices.byId[defaultDeviceId].attributes,
       artifact_name: 'myapp',
       'rootfs-image.version': rootfs,
       'rootfs-image.checksum': '12341143',
@@ -43,7 +43,7 @@ describe('DeviceInventory Component', () => {
       'uefi-firmware.GUID.edk2.name': 'a2124',
       'uefi-firmware.GUID.edk2.version': 'v1'
     };
-    const { baseElement } = render(<InstalledSoftware device={{ attributes, id: 'a1' }} setSnackbar={vi.fn} />);
+    const { baseElement } = render(<InstalledSoftware device={{ attributes, id: defaultDeviceId }} setSnackbar={vi.fn} />);
     const view = baseElement.firstChild.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
@@ -55,7 +55,7 @@ describe('extractSoftwareInformation function', () => {
     expect(extractSoftwareInformation(defaultState.releases.byId.r1.artifacts[0].artifact_provides)).toEqual({
       'data-partition.myapp': { 'children': {}, 'content': { 'version': 'v2020.10' }, 'title': 'data-partition.myapp' }
     });
-    expect(extractSoftwareInformation(defaultState.devices.byId.a1.attributes)).toEqual({});
+    expect(extractSoftwareInformation(defaultState.devices.byId[defaultDeviceId].attributes)).toEqual({});
     expect(
       extractSoftwareInformation({
         artifact_name: 'myapp',
