@@ -1608,7 +1608,7 @@ func (db *DataStoreMongo) GetDevicesListForDeployment(ctx context.Context,
 		SetProjection(bson.D{{Key: StorageKeyDeviceDeploymentLog, Value: 0}})
 	sortFieldQuery := bson.D{
 		{Key: StorageKeyDeviceDeploymentStatus, Value: 1},
-		{Key: StorageKeyDeviceDeploymentCreated, Value: -1},
+		{Key: StorageKeyDeviceDeploymentFinished, Value: -1},
 	}
 	options.SetSort(sortFieldQuery)
 	if q.Skip > 0 {
