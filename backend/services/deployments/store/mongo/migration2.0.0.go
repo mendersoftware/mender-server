@@ -161,6 +161,14 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 					SetUnique(true),
 			},
 			{
+				// Full index to check for pre-existing deployments for device
+				Keys: bson.D{
+					{Key: StorageKeyTenantId, Value: 1},
+					{Key: StorageKeyDeviceDeploymentDeviceId, Value: 1},
+					{Key: StorageKeyDeviceDeploymentDeploymentID, Value: 1},
+				},
+			},
+			{
 				Keys: bson.D{
 					{Key: StorageKeyTenantId, Value: 1},
 					{Key: StorageKeyDeviceDeploymentActive, Value: 1},
