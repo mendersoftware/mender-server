@@ -18,10 +18,12 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/pkg/errors"
 
 	"github.com/mendersoftware/mender-server/pkg/identity"
 	"github.com/mendersoftware/mender-server/pkg/rest.utils"
+	"github.com/mendersoftware/mender-server/pkg/rules"
 
 	"github.com/mendersoftware/mender-server/services/deviceconfig/app"
 	"github.com/mendersoftware/mender-server/services/deviceconfig/model"
@@ -86,9 +88,13 @@ func (api *InternalAPI) ProvisionTenant(c *gin.Context) {
 
 func (api *InternalAPI) DeleteTenant(c *gin.Context) {
 	ctx := c.Request.Context()
-	tenantID := c.Param("tenant_id")
+	tenantID, err := rest.PathParam(c, pathParamTenantID, rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
-	err := api.App.DeleteTenant(ctx, tenantID)
+	err = api.App.DeleteTenant(ctx, tenantID)
 	if err != nil {
 		c.Error(err) //nolint:errcheck
 		rest.RenderError(c,
@@ -103,12 +109,18 @@ func (api *InternalAPI) DeleteTenant(c *gin.Context) {
 func (api *InternalAPI) ProvisionDevice(c *gin.Context) {
 	var dev model.NewDevice
 	ctx := c.Request.Context()
+
+	tenantID, err := rest.PathParam(c, pathParamTenantID, rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 	id := &identity.Identity{
-		Tenant: c.Param("tenant_id"),
+		Tenant: tenantID,
 	}
 	ctx = identity.WithContext(ctx, id)
 	c.Request = c.Request.WithContext(ctx)
-	err := c.ShouldBindJSON(&dev)
+	err = c.ShouldBindJSON(&dev)
 	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
@@ -142,8 +154,18 @@ func (api *InternalAPI) ProvisionDevice(c *gin.Context) {
 
 // PATCH /tenants/:tenant_id/configurations/device/:device_id
 func (api *InternalAPI) UpdateConfiguration(c *gin.Context) {
-	deviceID := c.Param("device_id")
-	tenantID := c.Param("tenant_id")
+	deviceID, err := rest.PathParam(c, pathParamDeviceID,
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+	tenantID, err := rest.PathParam(c, pathParamTenantID, rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
 	ctx := identity.WithContext(c.Request.Context(), &identity.Identity{
 		Subject: deviceID,
 		Tenant:  tenantID,
@@ -164,7 +186,7 @@ func (api *InternalAPI) UpdateConfiguration(c *gin.Context) {
 		return
 	}
 
-	err := api.App.UpdateConfiguration(ctx, deviceID, attrs)
+	err = api.App.UpdateConfiguration(ctx, deviceID, attrs)
 	if err != nil {
 		_ = c.Error(err)
 		rest.RenderError(c,
@@ -177,16 +199,27 @@ func (api *InternalAPI) UpdateConfiguration(c *gin.Context) {
 }
 
 func (api *InternalAPI) DecommissionDevice(c *gin.Context) {
-	deviceID := c.Param("device_id")
+	deviceID, err := rest.PathParam(c, pathParamDeviceID,
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+	tenantID, err := rest.PathParam(c, pathParamTenantID, rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
 	ctx := identity.WithContext(c.Request.Context(),
 		&identity.Identity{
-			Tenant:  c.Param("tenant_id"),
+			Tenant:  tenantID,
 			Subject: deviceID,
 		},
 	)
 	c.Request = c.Request.WithContext(ctx)
 
-	err := api.App.DecommissionDevice(ctx, deviceID)
+	err = api.App.DecommissionDevice(ctx, deviceID)
 	if err != nil {
 		switch errors.Cause(err) {
 		case store.ErrDeviceNoExist:
@@ -205,9 +238,21 @@ func (api *InternalAPI) DecommissionDevice(c *gin.Context) {
 
 func (api *InternalAPI) DeployConfiguration(c *gin.Context) {
 	ctx := c.Request.Context()
+	deviceID, err := rest.PathParam(c, pathParamDeviceID,
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+	tenantID, err := rest.PathParam(c, pathParamTenantID, rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
 	ctx = identity.WithContext(ctx, &identity.Identity{
-		Subject: c.Param(pathParamDeviceID),
-		Tenant:  c.Param(pathParamTenantID),
+		Subject: deviceID,
+		Tenant:  tenantID,
 	})
 	c.Request = c.Request.WithContext(ctx)
 	mgmtAPI := (*ManagementAPI)(api)
