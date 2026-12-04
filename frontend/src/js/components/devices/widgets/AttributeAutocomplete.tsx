@@ -68,7 +68,7 @@ const filterOptions = (options, params) => {
   return filtered;
 };
 
-export const AttributeAutoComplete = ({ attributes, disabled = false, filter = emptyFilter, label = 'Attribute', onRemove, onSelect, ...remainder }) => {
+export const AttributeAutoComplete = ({ attributes, disabled = false, error, filter = emptyFilter, label = 'Attribute', onRemove, onSelect, ...remainder }) => {
   const [key, setKey] = useState(filter.key); // this refers to the selected filter with key as the id
   const [options, setOptions] = useState([]);
   const [reset, setReset] = useState(true);
@@ -166,7 +166,8 @@ export const AttributeAutoComplete = ({ attributes, disabled = false, filter = e
         updateFilterKey(key, scope);
       }}
       options={options}
-      renderInput={params => <TextField {...params} label={label} />}
+      // the parent only learns about the selection after the debounce, so hide the error as soon as a key is picked here
+      renderInput={params => <TextField {...params} error={!!error && !key} helperText={key ? '' : error} label={label} />}
       key={reset}
       value={getFilterLabelByKey(key, attributes)}
     />

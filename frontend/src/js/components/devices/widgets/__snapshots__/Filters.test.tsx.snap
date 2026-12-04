@@ -736,7 +736,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-12:focus::-ms-input-
   width: 100%;
   position: relative;
   border-radius: 4px;
-  min-width: 240px;
+  min-width: 0;
 }
 
 .emotion-19.Mui-disabled {
@@ -1197,16 +1197,15 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-28:focus::-ms-input-
   border-radius: 4px;
   -webkit-transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: background-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,box-shadow 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,border-color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,color 250ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
-  padding: 5px 15px;
-  border: 1px solid currentColor;
-  border-color: var(--variant-outlinedBorder, currentColor);
-  background-color: var(--variant-outlinedBg);
-  color: var(--variant-outlinedColor);
-  --variant-textColor: #0288d1;
-  --variant-outlinedColor: #0288d1;
-  --variant-outlinedBorder: rgba(2, 136, 209, 0.5);
+  color: var(--variant-containedColor);
+  background-color: var(--variant-containedBg);
+  box-shadow: 0px 3px 1px -2px rgba(0,0,0,0.2),0px 2px 2px 0px rgba(0,0,0,0.14),0px 1px 5px 0px rgba(0,0,0,0.12);
+  --variant-textColor: #1976d2;
+  --variant-outlinedColor: #1976d2;
+  --variant-outlinedBorder: rgba(25, 118, 210, 0.5);
   --variant-containedColor: #fff;
-  --variant-containedBg: #0288d1;
+  --variant-containedBg: #1976d2;
+  min-height: 40px;
 }
 
 .emotion-31::-moz-focus-inner {
@@ -1234,16 +1233,36 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-28:focus::-ms-input-
   color: rgba(0, 0, 0, 0.26);
 }
 
+.emotion-31:hover {
+  box-shadow: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
+}
+
+@media (hover: none) {
+  .emotion-31:hover {
+    box-shadow: 0px 3px 1px -2px rgba(0,0,0,0.2),0px 2px 2px 0px rgba(0,0,0,0.14),0px 1px 5px 0px rgba(0,0,0,0.12);
+  }
+}
+
+.emotion-31:active {
+  box-shadow: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
+}
+
+.emotion-31.Mui-focusVisible {
+  box-shadow: 0px 3px 5px -1px rgba(0,0,0,0.2),0px 6px 10px 0px rgba(0,0,0,0.14),0px 1px 18px 0px rgba(0,0,0,0.12);
+}
+
 .emotion-31.Mui-disabled {
-  border: 1px solid rgba(0, 0, 0, 0.12);
+  color: rgba(0, 0, 0, 0.26);
+  box-shadow: none;
+  background-color: rgba(0, 0, 0, 0.12);
 }
 
 @media (hover: hover) {
   .emotion-31:hover {
-    --variant-containedBg: #01579b;
-    --variant-textBg: rgba(2, 136, 209, 0.04);
-    --variant-outlinedBorder: #0288d1;
-    --variant-outlinedBg: rgba(2, 136, 209, 0.04);
+    --variant-containedBg: #1565c0;
+    --variant-textBg: rgba(25, 118, 210, 0.04);
+    --variant-outlinedBorder: #1976d2;
+    --variant-outlinedBg: rgba(25, 118, 210, 0.04);
   }
 }
 
@@ -1330,10 +1349,10 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-28:focus::-ms-input-
           </div>
         </div>
         <div
-          class="flexbox column"
+          class="flexbox align-items-start gap-x-small margin-top-small margin-bottom-small"
         >
           <div
-            class="flexbox align-items-center margin-top-small margin-bottom-small relative"
+            class="flexbox align-items-start relative"
           >
             <div
               class="flexbox margin-right-small emotion-7"
@@ -1408,6 +1427,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-28:focus::-ms-input-
               </div>
               <div
                 class="MuiFormControl-root emotion-18"
+                style="width: 120px;"
               >
                 <div
                   class="MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-fullWidth MuiInputBase-formControl MuiSelect-root emotion-19"
@@ -1475,6 +1495,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-28:focus::-ms-input-
                     aria-invalid="false"
                     class="MuiInputBase-input MuiOutlinedInput-input emotion-28"
                     id="_r_X_"
+                    placeholder="e.g. "v2.3.1""
                     type="text"
                     value=""
                   />
@@ -1495,9 +1516,8 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-28:focus::-ms-input-
             </div>
           </div>
           <button
-            class="MuiButtonBase-root Mui-disabled MuiButton-root MuiButton-outlined MuiButton-sizeMedium MuiButton-colorInfo align-self-start margin-bottom-small emotion-31"
-            disabled=""
-            tabindex="-1"
+            class="MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-sizeMedium MuiButton-colorPrimary emotion-31"
+            tabindex="0"
             type="button"
           >
             <span
@@ -1515,7 +1535,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-28:focus::-ms-input-
                 />
               </svg>
             </span>
-            Add rule
+            Add
           </button>
         </div>
       </div>

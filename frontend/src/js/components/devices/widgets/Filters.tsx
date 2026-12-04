@@ -16,6 +16,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Add as AddIcon } from '@mui/icons-material';
 // material ui
 import { Button, Chip, Collapse, Divider, Typography } from '@mui/material';
+import { makeStyles } from 'tss-react/mui';
 
 import EnterpriseNotification from '@northern.tech/common-ui/EnterpriseNotification';
 import { InfoHintContainer } from '@northern.tech/common-ui/InfoHint';
@@ -51,9 +52,15 @@ const MAX_PREVIOUS_FILTERS_COUNT = 3;
 const filterDefinedFilters = (filters: DeviceFilter[]) =>
   filters.filter(filtersFilter).filter(item => item.key && (item.value !== '' || DEVICE_FILTERING_OPTIONS[item.operator]?.value !== undefined));
 
+const useStyles = makeStyles()(theme => ({
+  addButton: { minHeight: theme.spacing(5) }
+}));
+
 export const Filters = ({ className = '', onGroupClick, open }) => {
+  const { classes } = useStyles();
   const [reset, setReset] = useState(false);
   const [newFilter, setNewFilter] = useState(emptyFilter);
+  const [addAttempted, setAddAttempted] = useState(false);
 
   const dispatch = useAppDispatch();
   const { canManageUsers } = useAppSelector(getUserCapabilities);
@@ -103,6 +110,7 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
       saveUpdatedFilter(updatedFilter);
       handleFilterChange([...filters, updatedFilter]);
       setReset(toggle);
+      setAddAttempted(false);
     },
     [filters, handleFilterChange, saveUpdatedFilter]
   );
@@ -121,11 +129,18 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
     handleFilterChange([]);
     resetIdFilter();
     setReset(toggle);
+    setAddAttempted(false);
   };
 
-  const onAddClick = () => updateFilter(newFilter);
-
   const isFilterDefined = newFilter.key && newFilter.operator && (newFilter.value || DEVICE_FILTERING_OPTIONS[newFilter.operator].value !== undefined);
+
+  const onAddClick = () => {
+    if (!isFilterDefined) {
+      return setAddAttempted(true);
+    }
+    updateFilter(newFilter);
+  };
+
   const currentFilters = filters.filter(filtersFilter);
   const isFiltering = !!currentFilters.length || isFilterDefined;
   return (
@@ -154,7 +169,7 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
             <EnterpriseNotification id={BENEFITS.dynamicGroups.id} />
           </InfoHintContainer>
         </div>
-        <div className="flexbox column">
+        <div className="flexbox align-items-start gap-x-small margin-top-small margin-bottom-small">
           <FilterItem
             attributes={attributes}
             enabledTiers={enabledTiers}
@@ -162,16 +177,10 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
             onSelect={applyPreviewFilter}
             onSave={updateFilter}
             reset={reset}
+            showErrors={addAttempted}
           />
-          <Button
-            className="align-self-start margin-bottom-small"
-            color="info"
-            disabled={!isFilterDefined}
-            onClick={onAddClick}
-            startIcon={<AddIcon />}
-            variant="outlined"
-          >
-            Add rule
+          <Button className={classes.addButton} onClick={onAddClick} startIcon={<AddIcon />} variant="contained">
+            Add
           </Button>
         </div>
         {!!filters.length && (
