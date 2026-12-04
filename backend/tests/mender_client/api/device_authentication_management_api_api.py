@@ -328,7 +328,7 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_decommission_device(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -401,7 +401,7 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_decommission_device_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -474,7 +474,7 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_decommission_device_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -610,8 +610,8 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_get_authentication_status(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
-        aid: Annotated[StrictStr, Field(description="Authentication data set identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
+        aid: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Authentication data set identifier.")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -686,8 +686,8 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_get_authentication_status_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
-        aid: Annotated[StrictStr, Field(description="Authentication data set identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
+        aid: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Authentication data set identifier.")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -762,8 +762,8 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_get_authentication_status_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
-        aid: Annotated[StrictStr, Field(description="Authentication data set identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
+        aid: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Authentication data set identifier.")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -904,7 +904,7 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_get_device(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -976,7 +976,7 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_get_device_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -1048,7 +1048,7 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_get_device_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -1448,7 +1448,7 @@ class DeviceAuthenticationManagementAPIApi:
     def device_auth_management_list_devices(
         self,
         status: Annotated[Optional[StrictStr], Field(description="Device status filter. If not specified, all devices are listed.")] = None,
-        id: Annotated[Optional[List[StrictStr]], Field(description="Device ID filter. Can be repeated to query a set of devices.")] = None,
+        id: Annotated[Optional[List[Annotated[str, Field(min_length=24, strict=True, max_length=36)]]], Field(description="Device ID filter. Can be repeated to query a set of devices.")] = None,
         page: Annotated[Optional[StrictInt], Field(description="Results page number")] = None,
         per_page: Annotated[Optional[Annotated[int, Field(le=500, strict=True)]], Field(description="Maximum number of results per page.")] = None,
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
@@ -1532,7 +1532,7 @@ class DeviceAuthenticationManagementAPIApi:
     def device_auth_management_list_devices_with_http_info(
         self,
         status: Annotated[Optional[StrictStr], Field(description="Device status filter. If not specified, all devices are listed.")] = None,
-        id: Annotated[Optional[List[StrictStr]], Field(description="Device ID filter. Can be repeated to query a set of devices.")] = None,
+        id: Annotated[Optional[List[Annotated[str, Field(min_length=24, strict=True, max_length=36)]]], Field(description="Device ID filter. Can be repeated to query a set of devices.")] = None,
         page: Annotated[Optional[StrictInt], Field(description="Results page number")] = None,
         per_page: Annotated[Optional[Annotated[int, Field(le=500, strict=True)]], Field(description="Maximum number of results per page.")] = None,
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
@@ -1616,7 +1616,7 @@ class DeviceAuthenticationManagementAPIApi:
     def device_auth_management_list_devices_without_preload_content(
         self,
         status: Annotated[Optional[StrictStr], Field(description="Device status filter. If not specified, all devices are listed.")] = None,
-        id: Annotated[Optional[List[StrictStr]], Field(description="Device ID filter. Can be repeated to query a set of devices.")] = None,
+        id: Annotated[Optional[List[Annotated[str, Field(min_length=24, strict=True, max_length=36)]]], Field(description="Device ID filter. Can be repeated to query a set of devices.")] = None,
         page: Annotated[Optional[StrictInt], Field(description="Results page number")] = None,
         per_page: Annotated[Optional[Annotated[int, Field(le=500, strict=True)]], Field(description="Maximum number of results per page.")] = None,
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
@@ -2078,8 +2078,8 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_remove_authentication(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
-        aid: Annotated[StrictStr, Field(description="Authentication data set identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
+        aid: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Authentication data set identifier.")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -2156,8 +2156,8 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_remove_authentication_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
-        aid: Annotated[StrictStr, Field(description="Authentication data set identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
+        aid: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Authentication data set identifier.")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -2234,8 +2234,8 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_remove_authentication_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
-        aid: Annotated[StrictStr, Field(description="Authentication data set identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
+        aid: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Authentication data set identifier.")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -2378,7 +2378,7 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_revoke_api_token(
         self,
-        id: Annotated[StrictStr, Field(description="Unique token identifier('jti').")],
+        id: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Unique token identifier('jti').")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -2452,7 +2452,7 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_revoke_api_token_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="Unique token identifier('jti').")],
+        id: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Unique token identifier('jti').")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -2526,7 +2526,7 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_revoke_api_token_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="Unique token identifier('jti').")],
+        id: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Unique token identifier('jti').")],
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
             None,
@@ -2989,8 +2989,8 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_set_authentication_status(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
-        aid: Annotated[StrictStr, Field(description="Authentication data set identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
+        aid: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Authentication data set identifier.")],
         status: Status,
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
@@ -3073,8 +3073,8 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_set_authentication_status_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
-        aid: Annotated[StrictStr, Field(description="Authentication data set identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
+        aid: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Authentication data set identifier.")],
         status: Status,
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[
@@ -3157,8 +3157,8 @@ class DeviceAuthenticationManagementAPIApi:
     @validate_call
     def device_auth_management_set_authentication_status_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
-        aid: Annotated[StrictStr, Field(description="Authentication data set identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
+        aid: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Authentication data set identifier.")],
         status: Status,
         x_men_request_id: Annotated[Optional[StrictStr], Field(description="A request identification")] = None,
         _request_timeout: Union[

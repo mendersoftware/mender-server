@@ -368,6 +368,12 @@ func (a *DeviceAuthenticationManagementAPIAPIService) DeviceAuthManagementDecomm
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return nil, reportError("id must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -513,6 +519,18 @@ func (a *DeviceAuthenticationManagementAPIAPIService) DeviceAuthManagementGetAut
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return localVarReturnValue, nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return localVarReturnValue, nil, reportError("id must have less than 36 elements")
+	}
+	if strlen(r.aid) < 0 {
+		return localVarReturnValue, nil, reportError("aid must have at least 0 elements")
+	}
+	if strlen(r.aid) > 256 {
+		return localVarReturnValue, nil, reportError("aid must have less than 256 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -652,6 +670,12 @@ func (a *DeviceAuthenticationManagementAPIAPIService) DeviceAuthManagementGetDev
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return localVarReturnValue, nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return localVarReturnValue, nil, reportError("id must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1269,6 +1293,18 @@ func (a *DeviceAuthenticationManagementAPIAPIService) DeviceAuthManagementRemove
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return nil, reportError("id must have less than 36 elements")
+	}
+	if strlen(r.aid) < 0 {
+		return nil, reportError("aid must have at least 0 elements")
+	}
+	if strlen(r.aid) > 256 {
+		return nil, reportError("aid must have less than 256 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1410,6 +1446,12 @@ func (a *DeviceAuthenticationManagementAPIAPIService) DeviceAuthManagementRevoke
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 0 {
+		return nil, reportError("id must have at least 0 elements")
+	}
+	if strlen(r.id) > 256 {
+		return nil, reportError("id must have less than 256 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1736,6 +1778,18 @@ func (a *DeviceAuthenticationManagementAPIAPIService) DeviceAuthManagementSetAut
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return nil, reportError("id must have less than 36 elements")
+	}
+	if strlen(r.aid) < 0 {
+		return nil, reportError("aid must have at least 0 elements")
+	}
+	if strlen(r.aid) > 256 {
+		return nil, reportError("aid must have less than 256 elements")
+	}
 	if r.status == nil {
 		return nil, reportError("status is required and must be specified")
 	}

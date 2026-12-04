@@ -28,6 +28,7 @@ import (
 	"github.com/mendersoftware/mender-server/pkg/identity"
 	mredis "github.com/mendersoftware/mender-server/pkg/redis"
 	"github.com/mendersoftware/mender-server/pkg/rest.utils"
+	"github.com/mendersoftware/mender-server/pkg/rules"
 
 	"github.com/mendersoftware/mender-server/services/deviceauth/access"
 	"github.com/mendersoftware/mender-server/services/deviceauth/devauth"
@@ -314,7 +315,11 @@ func (i *DevAuthApiHandlers) GetDeviceV2Handler(c *gin.Context) {
 
 	ctx := c.Request.Context()
 
-	devId := c.Param("id")
+	devId, err := rest.PathParam(c, "id", rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	dev, err := i.app.GetDevice(ctx, devId)
 	switch {
@@ -331,7 +336,11 @@ func (i *DevAuthApiHandlers) DecommissionDeviceHandler(c *gin.Context) {
 
 	ctx := c.Request.Context()
 
-	devId := c.Param("id")
+	devId, err := rest.PathParam(c, "id", rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	if err := i.app.DecommissionDevice(ctx, devId); err != nil {
 		switch {
@@ -353,8 +362,17 @@ func (i *DevAuthApiHandlers) DeleteDeviceAuthSetHandler(c *gin.Context) {
 
 	ctx := c.Request.Context()
 
-	devId := c.Param("id")
-	authId := c.Param("aid")
+	devId, err := rest.PathParam(c, "id", rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
+	authId, err := rest.PathParam(c, "aid", rules.Func(rules.Identifier))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	if err := i.app.DeleteAuthSet(ctx, devId, authId); err != nil {
 		switch {
@@ -374,8 +392,13 @@ func (i *DevAuthApiHandlers) DeleteDeviceAuthSetHandler(c *gin.Context) {
 func (i *DevAuthApiHandlers) DeleteTokenHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	tokenID := c.Param("id")
-	err := i.app.RevokeToken(ctx, tokenID)
+	tokenID, err := rest.PathParam(c, "id", rules.Func(rules.Identifier))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
+	err = i.app.RevokeToken(ctx, tokenID)
 	if err != nil {
 		switch {
 		case err == store.ErrTokenNotFound ||
@@ -439,11 +462,20 @@ func (i *DevAuthApiHandlers) VerifyTokenHandler(c *gin.Context) {
 func (i *DevAuthApiHandlers) UpdateDeviceStatusHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	devid := c.Param("id")
-	authid := c.Param("aid")
+	devid, err := rest.PathParam(c, "id", rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
+	authid, err := rest.PathParam(c, "aid", rules.Func(rules.Identifier))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	var status DevAuthApiStatus
-	err := c.ShouldBindJSON(&status)
+	err = c.ShouldBindJSON(&status)
 	if err != nil {
 		err = errors.Wrap(err, "failed to decode status data")
 		rest.RenderError(c, http.StatusBadRequest, err)
@@ -610,8 +642,17 @@ func (i *DevAuthApiHandlers) DeleteTokensHandler(c *gin.Context) {
 func (i *DevAuthApiHandlers) GetAuthSetStatusHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	devid := c.Param("id")
-	authid := c.Param("aid")
+	devid, err := rest.PathParam(c, "id", rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
+	authid, err := rest.PathParam(c, "aid", rules.Func(rules.Identifier))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	// get authset directly from store
 	aset, err := i.db.GetAuthSetById(ctx, authid)
