@@ -23,15 +23,24 @@ import (
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
+const defaultBatchSize = 100
+
 type CopyOption func(opt *copyOptions)
 
 type copyOptions struct {
-	findOpts []options.Lister[options.FindOptions]
+	findOpts  []options.Lister[options.FindOptions]
+	batchSize int
 }
 
 func WithFindOptions(findOpts ...options.Lister[options.FindOptions]) CopyOption {
 	return func(opt *copyOptions) {
 		opt.findOpts = append(opt.findOpts, findOpts...)
+	}
+}
+
+func WithBatchSize(batchSize int) CopyOption {
+	return func(opt *copyOptions) {
+		opt.batchSize = batchSize
 	}
 }
 
@@ -41,24 +50,49 @@ func CopyCollection[S, T any](
 	transform func(doc T) S,
 	opts ...CopyOption,
 ) error {
-	var opt copyOptions
+	opt := copyOptions{
+		batchSize: defaultBatchSize,
+	}
 	for _, f := range opts {
 		f(&opt)
 	}
+	if opt.batchSize <= 0 {
+		return fmt.Errorf("invalid batch size parameter %d", opt.batchSize)
+	}
+	writeDocs := make([]S, 0, opt.batchSize)
 	cur, err := src.Find(ctx, bson.D{}, opt.findOpts...)
 	if err != nil {
 		return fmt.Errorf("failed to copy documents: %w", err)
 	}
 	defer cur.Close(ctx)
+
 	for cur.Next(ctx) {
 		var doc T
 		err := cur.Decode(&doc)
 		if err != nil {
 			return fmt.Errorf("failed to decode document: %w", err)
 		}
-		_, err = dst.InsertOne(ctx, transform(doc))
+		writeDocs = append(writeDocs, transform(doc))
+		if len(writeDocs) < cap(writeDocs) {
+			continue
+		}
+		_, err = dst.InsertMany(ctx, writeDocs, options.
+			InsertMany().
+			SetOrdered(false))
 		if err != nil {
-			return fmt.Errorf("failed to copy document: %w", err)
+			return fmt.Errorf("failed to copy documents: %w", err)
+		}
+		writeDocs = writeDocs[:0]
+	}
+	if err := cur.Err(); err != nil {
+		return fmt.Errorf("failed to read source documents: %w", err)
+	}
+	if len(writeDocs) > 0 {
+		_, err = dst.InsertMany(ctx, writeDocs, options.
+			InsertMany().
+			SetOrdered(false))
+		if err != nil {
+			return fmt.Errorf("failed to copy documents: %w", err)
 		}
 	}
 	return nil
@@ -71,10 +105,16 @@ func CopyUpsertCollection[T any](
 	dstUpdate func(doc T) any,
 	opts ...CopyOption,
 ) error {
-	var opt copyOptions
+	opt := copyOptions{
+		batchSize: defaultBatchSize,
+	}
 	for _, f := range opts {
 		f(&opt)
 	}
+	if opt.batchSize <= 0 {
+		return fmt.Errorf("invalid batch size parameter %d", opt.batchSize)
+	}
+	writeModels := make([]mongo.WriteModel, 0, opt.batchSize)
 	cur, err := src.Find(ctx, bson.D{}, opt.findOpts...)
 	if err != nil {
 		return fmt.Errorf("failed to copy documents: %w", err)
@@ -86,13 +126,30 @@ func CopyUpsertCollection[T any](
 		if err != nil {
 			return fmt.Errorf("failed to decode document: %w", err)
 		}
-		_, err = dst.UpdateOne(ctx,
-			dstQuery(doc),
-			dstUpdate(doc),
-			options.UpdateOne().
-				SetUpsert(true))
+		writeModels = append(writeModels, mongo.NewUpdateOneModel().
+			SetFilter(dstQuery(doc)).
+			SetUpdate(dstUpdate(doc)).
+			SetUpsert(true))
+		if len(writeModels) < cap(writeModels) {
+			continue
+		}
+		// NOTE: Since upserts are sensitive to order, these bulk writes needs
+		// to be ordered to be correct.
+		_, err = dst.BulkWrite(ctx, writeModels, options.BulkWrite().
+			SetOrdered(true))
 		if err != nil {
-			return fmt.Errorf("failed to copy document: %w", err)
+			return fmt.Errorf("failed to copy documents: %w", err)
+		}
+		writeModels = writeModels[:0]
+	}
+	if err := cur.Err(); err != nil {
+		return fmt.Errorf("failed to read source documents: %w", err)
+	}
+	if len(writeModels) > 0 {
+		_, err = dst.BulkWrite(ctx, writeModels, options.BulkWrite().
+			SetOrdered(true))
+		if err != nil {
+			return fmt.Errorf("failed to copy documents: %w", err)
 		}
 	}
 	return nil

@@ -16,6 +16,7 @@ package utils_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -79,6 +80,49 @@ func findAll[T any](t *testing.T, collection *mongo.Collection) []T {
 	return res
 }
 
+// genSrcDocs generates n source documents with zero-padded IDs so that
+// sorting on _id matches generation order.
+func genSrcDocs(n int) []any {
+	docs := make([]any, n)
+	for i := range docs {
+		docs[i] = srcDoc{
+			ID:    fmt.Sprintf("%03d", i),
+			Name:  fmt.Sprintf("doc-%03d", i),
+			Value: i,
+		}
+	}
+	return docs
+}
+
+// genDstDocs generates the expected destination documents for the
+// source documents in the range [from, to) returned by genSrcDocs.
+func genDstDocs(from, to int) []dstDoc {
+	docs := make([]dstDoc, 0, to-from)
+	for i := from; i < to; i++ {
+		docs = append(docs, dstDoc{
+			ID:      fmt.Sprintf("%03d", i),
+			Name:    fmt.Sprintf("doc-%03d", i),
+			Doubled: i * 2,
+		})
+	}
+	return docs
+}
+
+// serverRejectedUpdate returns an update that passes client-side validation
+// but is rejected by the server (conflicting operators on the same path),
+// so that the failure happens on a single operation inside a bulk write.
+func serverRejectedUpdate(doc srcDoc) any {
+	return bson.D{
+		{Key: "$set", Value: bson.D{{Key: "doubled", Value: doc.Value * 2}}},
+		{Key: "$inc", Value: bson.D{{Key: "doubled", Value: 1}}},
+	}
+}
+
+func sortByID() CopyOption {
+	return WithFindOptions(options.Find().
+		SetSort(bson.D{{Key: "_id", Value: 1}}))
+}
+
 func canceledContext() context.Context {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
@@ -96,6 +140,7 @@ func TestCopyCollection(t *testing.T) {
 		CTX     context.Context
 		SrcDocs []any
 		DstDocs []any
+		Opts    []CopyOption
 
 		Expected []dstDoc
 		Error    string
@@ -168,6 +213,91 @@ func TestCopyCollection(t *testing.T) {
 			{ID: "1", Name: "existing", Doubled: 0},
 		},
 		Error: "failed to copy document",
+	}, {
+		Name: "ok/multiple batches with partial last batch",
+
+		SrcDocs: genSrcDocs(25),
+		Opts:    []CopyOption{WithBatchSize(10)},
+
+		Expected: genDstDocs(0, 25),
+	}, {
+		Name: "ok/exact multiple of batch size",
+
+		SrcDocs: genSrcDocs(20),
+		Opts:    []CopyOption{WithBatchSize(10)},
+
+		Expected: genDstDocs(0, 20),
+	}, {
+		Name: "ok/batch size of one",
+
+		SrcDocs: genSrcDocs(5),
+		Opts:    []CopyOption{WithBatchSize(1)},
+
+		Expected: genDstDocs(0, 5),
+	}, {
+		Name: "ok/batch size larger than source",
+
+		SrcDocs: genSrcDocs(5),
+		Opts:    []CopyOption{WithBatchSize(10)},
+
+		Expected: genDstDocs(0, 5),
+	}, {
+		Name: "ok/empty source with batch size",
+
+		Opts: []CopyOption{WithBatchSize(10)},
+
+		Expected: []dstDoc{},
+	}, {
+		Name: "ok/more documents than default batch size",
+
+		SrcDocs: genSrcDocs(250),
+
+		Expected: genDstDocs(0, 250),
+	}, {
+		Name: "error/invalid batch size",
+
+		SrcDocs: genSrcDocs(5),
+		Opts:    []CopyOption{WithBatchSize(0)},
+
+		Expected: []dstDoc{},
+		Error:    "invalid batch size",
+	}, {
+		Name: "error/negative batch size",
+
+		SrcDocs: genSrcDocs(5),
+		Opts:    []CopyOption{WithBatchSize(-1)},
+
+		Expected: []dstDoc{},
+		Error:    "invalid batch size",
+	}, {
+		Name: "error/duplicate key in later batch",
+
+		// Unordered inserts: the conflicting document is skipped, but
+		// the rest of the batch is still written before the error is
+		// returned. Batches after the failing one are not written.
+		SrcDocs: genSrcDocs(25),
+		DstDocs: []any{
+			dstDoc{ID: "012", Name: "existing", Doubled: -1},
+		},
+		Opts: []CopyOption{sortByID(), WithBatchSize(10)},
+
+		Expected: append(append(genDstDocs(0, 12),
+			dstDoc{ID: "012", Name: "existing", Doubled: -1}),
+			genDstDocs(13, 20)...),
+		Error: "failed to copy documents",
+	}, {
+		Name: "error/duplicate key in last partial batch",
+
+		SrcDocs: genSrcDocs(25),
+		DstDocs: []any{
+			dstDoc{ID: "022", Name: "existing", Doubled: -1},
+		},
+		Opts: []CopyOption{sortByID(), WithBatchSize(10)},
+
+		Expected: append(append(genDstDocs(0, 22),
+			dstDoc{ID: "022", Name: "existing", Doubled: -1}),
+			genDstDocs(23, 25)...),
+		Error: "failed to copy documents",
 	}}
 
 	for _, tc := range testCases {
@@ -178,7 +308,7 @@ func TestCopyCollection(t *testing.T) {
 				ctx = db.CTX()
 			}
 
-			err := CopyCollection(ctx, dst, src, transformDoc)
+			err := CopyCollection(ctx, dst, src, transformDoc, tc.Opts...)
 			if tc.Error != "" {
 				assert.ErrorContains(t, err, tc.Error)
 			} else {
@@ -212,6 +342,7 @@ func TestCopyUpsertCollection(t *testing.T) {
 		DstDocs   []any
 		DstQuery  func(doc srcDoc) any
 		DstUpdate func(doc srcDoc) any
+		Opts      []CopyOption
 
 		Expected []dstDoc
 		Error    string
@@ -309,6 +440,133 @@ func TestCopyUpsertCollection(t *testing.T) {
 
 		Expected: []dstDoc{},
 		Error:    "failed to copy document",
+	}, {
+		Name: "ok/multiple batches with partial last batch",
+
+		SrcDocs: genSrcDocs(25),
+		Opts:    []CopyOption{WithBatchSize(10)},
+
+		Expected: genDstDocs(0, 25),
+	}, {
+		Name: "ok/exact multiple of batch size",
+
+		SrcDocs: genSrcDocs(20),
+		Opts:    []CopyOption{WithBatchSize(10)},
+
+		Expected: genDstDocs(0, 20),
+	}, {
+		Name: "ok/batch size of one",
+
+		SrcDocs: genSrcDocs(5),
+		Opts:    []CopyOption{WithBatchSize(1)},
+
+		Expected: genDstDocs(0, 5),
+	}, {
+		Name: "ok/empty source with batch size",
+
+		Opts: []CopyOption{WithBatchSize(10)},
+
+		Expected: []dstDoc{},
+	}, {
+		Name: "ok/more documents than default batch size",
+
+		SrcDocs: genSrcDocs(250),
+
+		Expected: genDstDocs(0, 250),
+	}, {
+		Name: "ok/last write wins across batches",
+
+		SrcDocs: genSrcDocs(25),
+		DstQuery: func(srcDoc) any {
+			return bson.D{{Key: "_id", Value: "merged"}}
+		},
+		Opts: []CopyOption{sortByID(), WithBatchSize(10)},
+
+		Expected: []dstDoc{
+			{ID: "merged", Name: "doc-024", Doubled: 48},
+		},
+	}, {
+		Name: "ok/non-idempotent update applied once per document",
+
+		// $inc detects batches being re-sent: every source document
+		// must be applied exactly once.
+		SrcDocs: genSrcDocs(25),
+		DstQuery: func(srcDoc) any {
+			return bson.D{{Key: "_id", Value: "merged"}}
+		},
+		DstUpdate: func(doc srcDoc) any {
+			return bson.D{{Key: "$inc", Value: bson.D{
+				{Key: "doubled", Value: doc.Value * 2},
+			}}}
+		},
+		Opts: []CopyOption{WithBatchSize(10)},
+
+		// 2 * (0 + 1 + ... + 24) = 600
+		Expected: []dstDoc{
+			{ID: "merged", Doubled: 600},
+		},
+	}, {
+		Name: "error/invalid batch size",
+
+		SrcDocs: genSrcDocs(5),
+		Opts:    []CopyOption{WithBatchSize(0)},
+
+		Expected: []dstDoc{},
+		Error:    "invalid batch size",
+	}, {
+		Name: "error/negative batch size",
+
+		SrcDocs: genSrcDocs(5),
+		Opts:    []CopyOption{WithBatchSize(-1)},
+
+		Expected: []dstDoc{},
+		Error:    "invalid batch size",
+	}, {
+		Name: "error/ordered write stops at failing document",
+
+		// Ordered bulk writes: documents before the failing one are
+		// written, the failing document and everything after it is not.
+		SrcDocs: genSrcDocs(25),
+		DstUpdate: func(doc srcDoc) any {
+			if doc.ID == "012" {
+				return serverRejectedUpdate(doc)
+			}
+			return dstUpdate(doc)
+		},
+		Opts: []CopyOption{sortByID(), WithBatchSize(10)},
+
+		Expected: genDstDocs(0, 12),
+		Error:    "failed to copy documents",
+	}, {
+		Name: "error/client-side validation rejects whole batch",
+
+		// The driver validates update documents before sending, so an
+		// invalid update discards the entire batch it belongs to.
+		SrcDocs: genSrcDocs(25),
+		DstUpdate: func(doc srcDoc) any {
+			if doc.ID == "012" {
+				return bson.D{{Key: "name", Value: doc.Name}}
+			}
+			return dstUpdate(doc)
+		},
+		Opts: []CopyOption{sortByID(), WithBatchSize(10)},
+
+		Expected: genDstDocs(0, 10),
+		Error:    "failed to copy documents",
+	}, {
+		Name: "error/failure in last partial batch",
+
+		SrcDocs: genSrcDocs(25),
+		DstUpdate: func(doc srcDoc) any {
+			if doc.ID == "022" {
+				return serverRejectedUpdate(doc)
+			}
+			return dstUpdate(doc)
+		},
+		Opts: []CopyOption{sortByID(), WithBatchSize(10)},
+
+		Expected: genDstDocs(0, 22),
+		Error:    "failed to copy documents",
 	}}
 
 	for _, tc := range testCases {
@@ -327,7 +585,7 @@ func TestCopyUpsertCollection(t *testing.T) {
 				update = tc.DstUpdate
 			}
 
-			err := CopyUpsertCollection(ctx, dst, src, query, update)
+			err := CopyUpsertCollection(ctx, dst, src, query, update, tc.Opts...)
 			if tc.Error != "" {
 				assert.ErrorContains(t, err, tc.Error)
 			} else {
