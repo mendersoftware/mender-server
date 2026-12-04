@@ -27,6 +27,8 @@ var (
 	tModelProvides = reflect.TypeOf(model.Provides(nil))
 	tReleaseKind   = reflect.TypeOf(model.ReleaseKind(""))
 	tString        = reflect.TypeOf("")
+	tDeployment    = reflect.TypeFor[Deployment]()
+	tStruct        = reflect.TypeFor[struct{}]()
 )
 
 func newRegistry() *bson.Registry {
@@ -47,7 +49,24 @@ func newRegistry() *bson.Registry {
 	reg.RegisterTypeDecoder(tModelProvides, providesCodec{})
 	reg.RegisterTypeEncoder(tModelDepends, dependsCodec{})
 	reg.RegisterTypeDecoder(tModelDepends, dependsCodec{})
+	reg.RegisterTypeEncoder(tDeployment, bson.ValueEncoderFunc(encodeDeployment))
 	return reg
+}
+
+func encodeDeployment(
+	ec bson.EncodeContext,
+	vw bson.ValueWriter,
+	v reflect.Value,
+) error {
+	deployment := v.Interface().(Deployment)
+	if deployment.ConstructorChecksum == "" {
+		deployment.ConstructorChecksum = deployment.Checksum()
+	}
+	enc, err := ec.LookupEncoder(tStruct)
+	if err != nil {
+		return err
+	}
+	return enc.EncodeValue(ec, vw, reflect.ValueOf(deployment))
 }
 
 type providesCodec struct{}
