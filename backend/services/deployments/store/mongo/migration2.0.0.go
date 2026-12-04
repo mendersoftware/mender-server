@@ -21,6 +21,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/mendersoftware/mender-server/pkg/log"
 	pkgmongo "github.com/mendersoftware/mender-server/pkg/mongo/v2"
 	"github.com/mendersoftware/mender-server/pkg/mongo/v2/migrate"
@@ -333,6 +334,9 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 				doc.TenantID = tenantID
 				if doc.Stats != nil {
 					doc.Statistics.Status = *doc.Stats
+				}
+				if doc.ConstructorChecksum == "" && doc.Finished == nil {
+					doc.ConstructorChecksum = uuid.NewString()
 				}
 				return doc.Deployment
 			})
