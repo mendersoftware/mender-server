@@ -1,5 +1,7 @@
 #directories
+api-coverage
 dist
+har
 junit
 node_modules
 videos
