@@ -28,12 +28,12 @@ def device_id():
     device_id = str(uuid.uuid4())
     new_device = {"device_id": device_id}
     r = client.provision_device_with_http_info(
-        tenant_id="tenant-id", new_device=new_device
+        tenant_id="123456789012345678901234", new_device=new_device
     )
     assert r.status_code == 201
     yield device_id
     r = client.decommission_device_with_http_info(
-        tenant_id="tenant-id", device_id=device_id
+        tenant_id="123456789012345678901234", device_id=device_id
     )
     assert r.status_code == 204
 
@@ -63,7 +63,9 @@ def dict_diff(subset: dict, superset: dict) -> dict:
 class TestAuditlogs:
     def test_config_device_set_auditlog(self, device_id, mmock_url):
         user_id = str(uuid.uuid4())
-        client = management_api_with_params(user_id=user_id, tenant_id="tenant-id")
+        client = management_api_with_params(
+            user_id=user_id, tenant_id="123456789012345678901234"
+        )
         #
         # set the initial configuration
         configuration = {
@@ -109,7 +111,9 @@ class TestAuditlogs:
 
     def test_config_device_deploy_auditlog(self, device_id, mmock_url):
         user_id = str(uuid.uuid4())
-        client = management_api_with_params(user_id=user_id, tenant_id="tenant-id")
+        client = management_api_with_params(
+            user_id=user_id, tenant_id="123456789012345678901234"
+        )
         #
         # set the initial configuration
         configuration = {

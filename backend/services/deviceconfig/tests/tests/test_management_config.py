@@ -29,12 +29,12 @@ def device_id():
     device_id = str(uuid.uuid4())
     new_device = {"device_id": device_id}
     r = client.provision_device_with_http_info(
-        tenant_id="tenant-id", new_device=new_device
+        tenant_id="123456789012345678901234", new_device=new_device
     )
     assert r.status_code == 201
     yield device_id
     r = client.decommission_device_with_http_info(
-        tenant_id="tenant-id", device_id=device_id
+        tenant_id="123456789012345678901234", device_id=device_id
     )
     assert r.status_code == 204
 
@@ -42,7 +42,9 @@ def device_id():
 class TestManagementConfig:
     def test_config_device_set_get_remove(self, device_id):
         user_id = str(uuid.uuid4())
-        client = management_api_with_params(user_id=user_id, tenant_id="tenant-id")
+        client = management_api_with_params(
+            user_id=user_id, tenant_id="123456789012345678901234"
+        )
         #
         # get the configuration (empty)
         r = client.get_device_configuration(device_id)
@@ -122,7 +124,9 @@ class TestManagementConfig:
 
     def test_config_device_replace_key_with_empty_value(self, device_id):
         user_id = str(uuid.uuid4())
-        client = management_api_with_params(user_id=user_id, tenant_id="tenant-id")
+        client = management_api_with_params(
+            user_id=user_id, tenant_id="123456789012345678901234"
+        )
         #
         # get the configuration (empty)
         r = client.get_device_configuration(device_id)
@@ -183,7 +187,7 @@ class TestManagementConfig:
         user_id = str(uuid.uuid4())
         configuration = {"key": "value", "another-key": 1234}
         response = management_api_set_config_raw(
-            user_id, "tenant-id", device_id, configuration
+            user_id, "123456789012345678901234", device_id, configuration
         )
         assert response.status == 400
 
@@ -191,7 +195,7 @@ class TestManagementConfig:
         user_id = str(uuid.uuid4())
         configuration = {"key": "value", "another-key": None}
         response = management_api_set_config_raw(
-            user_id, "tenant-id", device_id, configuration
+            user_id, "123456789012345678901234", device_id, configuration
         )
         assert response.status == 400
 
@@ -199,7 +203,7 @@ class TestManagementConfig:
         user_id = str(uuid.uuid4())
         configuration = {"key": "value", "another-key": False}
         response = management_api_set_config_raw(
-            user_id, "tenant-id", device_id, configuration
+            user_id, "123456789012345678901234", device_id, configuration
         )
         assert response.status == 400
 
@@ -207,7 +211,7 @@ class TestManagementConfig:
         user_id = str(uuid.uuid4())
         configuration = {"key": "value", "another-key": {}}
         response = management_api_set_config_raw(
-            user_id, "tenant-id", device_id, configuration
+            user_id, "123456789012345678901234", device_id, configuration
         )
         assert response.status == 400
 
@@ -215,7 +219,7 @@ class TestManagementConfig:
         user_id = str(uuid.uuid4())
         configuration = {"key": "value", "another-key": []}
         response = management_api_set_config_raw(
-            user_id, "tenant-id", device_id, configuration
+            user_id, "123456789012345678901234", device_id, configuration
         )
         assert response.status == 400
 
@@ -223,13 +227,15 @@ class TestManagementConfig:
         user_id = str(uuid.uuid4())
         configuration = {"k" * 4097: "value"}
         response = management_api_set_config_raw(
-            user_id, "tenant-id", device_id, configuration
+            user_id, "123456789012345678901234", device_id, configuration
         )
         assert response.status == 400
 
     def test_config_device_deploy(self, device_id):
         user_id = str(uuid.uuid4())
-        client = management_api_with_params(user_id=user_id, tenant_id="tenant-id")
+        client = management_api_with_params(
+            user_id=user_id, tenant_id="123456789012345678901234"
+        )
         #
         # set the initial configuration
         configuration = {
