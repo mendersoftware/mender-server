@@ -17,18 +17,18 @@ package http
 import (
 	"net/http"
 
-	validation "github.com/go-ozzo/ozzo-validation/v4"
-	"github.com/mendersoftware/mender-server/services/deviceconfig/app"
-	"github.com/mendersoftware/mender-server/services/deviceconfig/model"
-	"github.com/mendersoftware/mender-server/services/deviceconfig/store"
-
 	"github.com/gin-gonic/gin"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/pkg/errors"
 
 	"github.com/mendersoftware/mender-server/pkg/identity"
 	"github.com/mendersoftware/mender-server/pkg/plan"
 	"github.com/mendersoftware/mender-server/pkg/rest.utils"
 	"github.com/mendersoftware/mender-server/pkg/rules"
+
+	"github.com/mendersoftware/mender-server/services/deviceconfig/app"
+	"github.com/mendersoftware/mender-server/services/deviceconfig/model"
+	"github.com/mendersoftware/mender-server/services/deviceconfig/store"
 )
 
 // API errors
