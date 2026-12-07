@@ -26,6 +26,7 @@ test.describe('Manifests', () => {
     const context = await prepareNewContext({ baseUrl, browser });
     const page = await context.newPage();
     await page.goto(baseUrl);
+    await context.close();
 
     // Dump the yaml file (manifest.yaml) from the manifest mender file
     try {

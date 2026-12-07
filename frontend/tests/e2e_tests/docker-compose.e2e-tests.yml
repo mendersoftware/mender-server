@@ -25,6 +25,8 @@ services:
       - NODE_TLS_REJECT_UNAUTHORIZED=0
       - IS_SCHEDULED
       - MIRROR_REGISTRY
+      - RECORD_HAR
+      - HAR_LABEL
     networks:
       - default
     depends_on:
@@ -43,6 +45,7 @@ services:
       - traefik
     volumes:
       - ${GUI_REPOSITORY}/coverage:/e2e/coverage
+      - ${GUI_REPOSITORY}/har:/e2e/har
       - ${GUI_REPOSITORY}/junit:/e2e/junit
       - ${GUI_REPOSITORY}/logs:/root/.npm/_logs
       - ${GUI_REPOSITORY}/screenshots:/e2e/test-results

@@ -12,6 +12,7 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import type { APIRequestContext, APIResponse, Browser, BrowserContext, BrowserContextOptions, Page, Request, Response } from '@playwright/test';
+import { test } from '@playwright/test';
 import { spawn } from 'child_process';
 import * as fs from 'fs';
 import { jwtDecode } from 'jwt-decode';
@@ -26,6 +27,7 @@ import type { TestEnvironment } from '../fixtures/fixtures';
 import { expect } from '../fixtures/fixtures';
 import { emptyStorageState, selectors, storagePath, timeouts } from './constants';
 import type { EmailClient } from './email';
+import { recordHar } from './har';
 import { poll } from './utils';
 import { startServer } from './webhookListener';
 
@@ -161,9 +163,13 @@ const ensureFeedbackDisabled = async ({ baseUrl, page, token }: { baseUrl: strin
   return page;
 };
 
-// the context fixture is error watched already - custom contexts need to be watched separately
+// numbers the har recordings of the contexts a test creates on top of the fixture one
+let extraContextCount = 0;
+
+// the context fixture is error watched & recorded already - custom contexts need to be handled separately
 export const prepareNewContext = async ({ baseUrl, browser, options }: { baseUrl: string; browser: Browser; options?: BrowserContextOptions }) => {
   const context = await browser.newContext(options);
+  await recordHar(context, test.info(), `context-${extraContextCount++}`);
   if (process.env.BASE_URL) {
     await watchServerErrors(context, baseUrl);
   }

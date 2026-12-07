@@ -17,6 +17,7 @@ import { test as nonCoveredTest } from '@playwright/test';
 
 import { getPersistentLoginInfo, isEnterpriseOrStaging, login, resetServerErrors, watchServerErrors } from '../utils/commands.ts';
 import { timeouts } from '../utils/constants.ts';
+import { recordHar } from '../utils/har.ts';
 
 export type TestEnvironment = 'enterprise' | 'staging' | 'os';
 
@@ -82,7 +83,8 @@ const test = (process.env.BASE_URL ? nonCoveredTest : coveredTest).extend<TestFi
     },
     { auto: true }
   ],
-  context: async ({ baseUrl, context, isRemote }, use) => {
+  context: async ({ baseUrl, context, isRemote }, use, testInfo) => {
+    await recordHar(context, testInfo, 'main');
     const stopWatching = isRemote ? await watchServerErrors(context, baseUrl) : undefined;
     await use(context);
     await stopWatching?.();
