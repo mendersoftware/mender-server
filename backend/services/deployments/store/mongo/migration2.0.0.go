@@ -22,16 +22,18 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/mendersoftware/mender-server/pkg/log"
-	pkgmongo "github.com/mendersoftware/mender-server/pkg/mongo/v2"
-	"github.com/mendersoftware/mender-server/pkg/mongo/v2/migrate"
-	"github.com/mendersoftware/mender-server/pkg/mongo/v2/migrate/utils"
-	"github.com/mendersoftware/mender-server/services/deployments/model"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
 	"go.mongodb.org/mongo-driver/v2/mongo/readpref"
+
+	"github.com/mendersoftware/mender-server/pkg/log"
+	pkgmongo "github.com/mendersoftware/mender-server/pkg/mongo/v2"
+	"github.com/mendersoftware/mender-server/pkg/mongo/v2/migrate"
+	"github.com/mendersoftware/mender-server/pkg/mongo/v2/migrate/utils"
+
+	"github.com/mendersoftware/mender-server/services/deployments/model"
 )
 
 var _ pkgmongo.MigrationMajor = migration_2_0_0{}
@@ -79,7 +81,7 @@ func (m migration_2_0_0) listAndCheckLegacyDatabases(
 		if migrate.VersionIsLess(last.Version, m.MinimumVersion()) {
 			return nil, fmt.Errorf(
 				"[%s] database version %s is lower than minimum required "+
-					"version %s. Please upgrade to mender-server v4.1 first.",
+					"version %s. Please upgrade to mender-server v4.1 first",
 				dbName, last.Version, m.MinimumVersion(),
 			)
 		}
