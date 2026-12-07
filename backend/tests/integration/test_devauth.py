@@ -631,7 +631,7 @@ class TestDeviceMgmtBase:
             self._compare_dev(dev, api_dev)
 
         # non-existent devices
-        for id in ["foo", "bar"]:
+        for id in [str(uuid.uuid4()), str(uuid.uuid4())]:
             r = da.with_auth(utoken).call(
                 "GET", deviceauth.URL_DEVICE, path_params={"id": id}
             )
@@ -716,7 +716,7 @@ class TestDeviceMgmtBase:
 
         # try delete
         r = da.with_auth(utoken).call(
-            "DELETE", deviceauth.URL_DEVICE, path_params={"id": "foo"}
+            "DELETE", deviceauth.URL_DEVICE, path_params={"id": str(uuid.uuid4())}
         )
         assert r.status_code == 404
 
@@ -851,7 +851,10 @@ class TestAuthsetMgmtBase:
                 assert r.json()["status"] == a.status
 
         # invalid authset or device
-        for did, aid in [(devs_authsets[0].id, "foo"), ("foo", "bar")]:
+        for did, aid in [
+            (devs_authsets[0].id, str(uuid.uuid4())),
+            (str(uuid.uuid4()), str(uuid.uuid4())),
+        ]:
             r = devauthm.with_auth(utoken).call(
                 "GET",
                 deviceauth.URL_AUTHSET_STATUS,
@@ -1016,7 +1019,7 @@ class TestAuthsetMgmtBase:
             "PUT",
             deviceauth.URL_AUTHSET_STATUS,
             deviceauth.req_status("accepted"),
-            path_params={"did": devs_authsets[0].id, "aid": "foo"},
+            path_params={"did": devs_authsets[0].id, "aid": str(uuid.uuid4())},
         )
         assert r.status_code == 404
 
@@ -1025,7 +1028,7 @@ class TestAuthsetMgmtBase:
             "PUT",
             deviceauth.URL_AUTHSET_STATUS,
             deviceauth.req_status("accepted"),
-            path_params={"did": "foo", "aid": "bar"},
+            path_params={"did": str(uuid.uuid4()), "aid": str(uuid.uuid4())},
         )
         assert r.status_code == 404
 
@@ -1138,7 +1141,7 @@ class TestAuthsetMgmtBase:
         r = devauthm.with_auth(utoken).call(
             "DELETE",
             deviceauth.URL_AUTHSET,
-            path_params={"did": devs_authsets[0].id, "aid": "foo"},
+            path_params={"did": devs_authsets[0].id, "aid": str(uuid.uuid4())},
         )
         assert r.status_code == 404
 
@@ -1146,7 +1149,7 @@ class TestAuthsetMgmtBase:
         r = devauthm.with_auth(utoken).call(
             "DELETE",
             deviceauth.URL_AUTHSET,
-            path_params={"did": "foo", "aid": "bar"},
+            path_params={"did": str(uuid.uuid4()), "aid": str(uuid.uuid4())},
         )
         assert r.status_code == 404
 

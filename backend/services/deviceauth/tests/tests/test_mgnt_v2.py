@@ -11,6 +11,7 @@
 #    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 #    See the License for the specific language governing permissions and
 #    limitations under the License.
+import uuid
 
 from common import (
     Device,
@@ -88,7 +89,7 @@ class TestDeleteDevice:
         # try delete a nonexistent device
         try:
             management_api.decommission_device(
-                "some-devid-foo",
+                str(uuid.uuid4()),
                 x_men_request_id="delete_device",
             )
         except ApiException as e:

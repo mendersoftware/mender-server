@@ -25,6 +25,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/pkg/errors"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
@@ -386,6 +387,7 @@ func (d *DevicePreauthReturnID) CheckHeaders(t *testing.T, recorded *mt.Recorded
 func TestApiV2DevAuthPreauthDevice(t *testing.T) {
 	t.Parallel()
 
+	devID := uuid.NewString()
 	pubkeyStr := mtest.LoadPubKeyStr("testdata/public.pem")
 
 	type brokenPreAuthReq struct {
@@ -486,12 +488,12 @@ func TestApiV2DevAuthPreauthDevice(t *testing.T) {
 				PubKey: pubkeyStr,
 			},
 			devAuthErr: devauth.ErrDeviceExists,
-			outDev:     &model.Device{Id: "foo"},
+			outDev:     &model.Device{Id: devID},
 			callApp:    true,
 			checker: mt.NewJSONResponse(
 				http.StatusConflict,
 				nil,
-				model.Device{Id: "foo"}),
+				model.Device{Id: devID}),
 		},
 		"devauth: generic error": {
 			body: &preAuthReq{
@@ -537,29 +539,39 @@ func TestApiV2DevAuthPreauthDevice(t *testing.T) {
 func TestApiV2DevAuthUpdateStatusDevice(t *testing.T) {
 	t.Parallel()
 
+	devID1 := uuid.NewString()
+	authID1 := uuid.NewString()
+	devID2 := uuid.NewString()
+	authID2 := uuid.NewString()
+	devID3 := uuid.NewString()
+	authID3 := uuid.NewString()
+	devID4 := uuid.NewString()
+	authID4 := uuid.NewString()
+	devIDNotFound := uuid.NewString()
+
 	devs := map[string]struct {
 		dev *model.Device
 		err error
 	}{
-		"123,456": {
+		devID1 + "," + authID1: {
 			dev: &model.Device{
-				Id:     "foo",
+				Id:     devID1,
 				Status: "accepted",
 				IdData: "deadcafe",
 			},
 			err: nil,
 		},
-		"234,567": {
+		devID2 + "," + authID2: {
 			dev: nil,
 			err: devauth.ErrDevIdAuthIdMismatch,
 		},
-		"345,678": {
+		devID3 + "," + authID3: {
 			dev: nil,
 			err: errors.New("processing failed"),
 		},
-		"567,890": {
+		devID4 + "," + authID4: {
 			dev: &model.Device{
-				Id:     "foo",
+				Id:     devID4,
 				Status: "pending",
 				IdData: "deadcafe",
 			},
@@ -585,61 +597,61 @@ func TestApiV2DevAuthUpdateStatusDevice(t *testing.T) {
 		body             string
 	}{
 		{
-			deviceID: "123",
-			authID:   "456",
+			deviceID: devID1,
+			authID:   authID1,
 			status:   "",
 			code:     http.StatusBadRequest,
 			body:     RestError("failed to decode status data: invalid request"),
 		},
 		{
-			deviceID: "123",
-			authID:   "456",
+			deviceID: devID1,
+			authID:   authID1,
 			status:   "foo",
 			code:     http.StatusBadRequest,
 			body:     RestError("incorrect device status"),
 		},
 		{
-			deviceID: "123",
-			authID:   "456",
+			deviceID: devID1,
+			authID:   authID1,
 			status:   model.DevStatusAccepted,
 			code:     http.StatusNoContent,
 		},
 		{
-			deviceID: "345",
-			authID:   "678",
+			deviceID: devID3,
+			authID:   authID3,
 			status:   model.DevStatusAccepted,
 			code:     http.StatusInternalServerError,
 			body:     RestError("internal error"),
 		},
 		{
-			deviceID: "999",
-			authID:   "123",
+			deviceID: devIDNotFound,
+			authID:   authID1,
 			status:   model.DevStatusAccepted,
 			code:     http.StatusNotFound,
 			body:     RestError(store.ErrDevNotFound.Error()),
 		},
 		{
-			deviceID: "123",
-			authID:   "456",
+			deviceID: devID1,
+			authID:   authID1,
 			status:   model.DevStatusRejected,
 			code:     http.StatusNoContent,
 		},
 		{
-			deviceID: "123",
-			authID:   "456",
+			deviceID: devID1,
+			authID:   authID1,
 			status:   model.DevStatusPending,
 			code:     http.StatusNoContent,
 		},
 		{
-			deviceID: "234",
-			authID:   "567",
+			deviceID: devID2,
+			authID:   authID2,
 			status:   model.DevStatusPending,
 			code:     http.StatusBadRequest,
 			body:     RestError("dev auth: dev ID and auth ID mismatch"),
 		},
 		{
-			deviceID: "567",
-			authID:   "890",
+			deviceID: devID4,
+			authID:   authID4,
 			status:   model.DevStatusAccepted,
 			code:     http.StatusUnprocessableEntity,
 			body:     RestError("maximum number of accepted devices reached"),
@@ -792,6 +804,8 @@ func TestApiDevAuthVerifyToken(t *testing.T) {
 func TestApiV2DevAuthDeleteToken(t *testing.T) {
 	t.Parallel()
 
+	tokenID := uuid.NewString()
+
 	tcases := []struct {
 		req  *http.Request
 		code int
@@ -801,7 +815,7 @@ func TestApiV2DevAuthDeleteToken(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/management/v2/devauth/tokens/foo",
+				Path:   "http://localhost/api/management/v2/devauth/tokens/" + tokenID,
 				Auth:   true,
 			}),
 			code: http.StatusNoContent,
@@ -810,7 +824,7 @@ func TestApiV2DevAuthDeleteToken(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/management/v2/devauth/tokens/foo",
+				Path:   "http://localhost/api/management/v2/devauth/tokens/" + tokenID,
 				Auth:   true,
 			}),
 			code: http.StatusNotFound,
@@ -819,7 +833,7 @@ func TestApiV2DevAuthDeleteToken(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/management/v2/devauth/tokens/foo",
+				Path:   "http://localhost/api/management/v2/devauth/tokens/" + tokenID,
 				Auth:   true,
 			}),
 			code: http.StatusInternalServerError,
@@ -849,8 +863,12 @@ func TestApiV2DevAuthDeleteToken(t *testing.T) {
 func TestApiV2GetDevice(t *testing.T) {
 	t.Parallel()
 
+	devID1 := uuid.NewString()
+	devID2 := uuid.NewString()
+	authID1 := uuid.NewString()
+
 	dev := &model.Device{
-		Id:     "foo",
+		Id:     devID1,
 		IdData: `{"mac": "00:00:00:01"}`,
 		IdDataStruct: map[string]interface{}{
 			"mac": "00:00:00:01",
@@ -858,8 +876,8 @@ func TestApiV2GetDevice(t *testing.T) {
 		Status: model.DevStatusPending,
 		AuthSets: []model.AuthSet{
 			{
-				Id:       "1",
-				DeviceId: "foo",
+				Id:       authID1,
+				DeviceId: devID1,
 				IdData:   `{"mac": "00:00:00:01"}`,
 				IdDataStruct: map[string]interface{}{
 					"mac": "00:00:00:01",
@@ -880,7 +898,7 @@ func TestApiV2GetDevice(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/management/v2/devauth/devices/foo",
+				Path:   "http://localhost/api/management/v2/devauth/devices/" + devID1,
 				Auth:   true,
 			}),
 			device: dev,
@@ -892,7 +910,7 @@ func TestApiV2GetDevice(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/management/v2/devauth/devices/bar",
+				Path:   "http://localhost/api/management/v2/devauth/devices/" + devID2,
 				Auth:   true,
 			}),
 			device: nil,
@@ -904,7 +922,7 @@ func TestApiV2GetDevice(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/management/v2/devauth/devices/bar",
+				Path:   "http://localhost/api/management/v2/devauth/devices/" + devID2,
 				Auth:   true,
 			}),
 			device: nil,
@@ -1293,6 +1311,8 @@ func asJSON(sth interface{}) []byte {
 func TestApiV2DevAuthDecommissionDevice(t *testing.T) {
 	t.Parallel()
 
+	devID := uuid.NewString()
+
 	tcases := []struct {
 		req  *http.Request
 		code int
@@ -1302,7 +1322,7 @@ func TestApiV2DevAuthDecommissionDevice(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/management/v2/devauth/devices/foo",
+				Path:   "http://localhost/api/management/v2/devauth/devices/" + devID,
 				Auth:   true,
 			}),
 			code: http.StatusNoContent,
@@ -1311,7 +1331,7 @@ func TestApiV2DevAuthDecommissionDevice(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/management/v2/devauth/devices/foo",
+				Path:   "http://localhost/api/management/v2/devauth/devices/" + devID,
 				Auth:   true,
 			}),
 			code: http.StatusNotFound,
@@ -1320,7 +1340,7 @@ func TestApiV2DevAuthDecommissionDevice(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/management/v2/devauth/devices/foo",
+				Path:   "http://localhost/api/management/v2/devauth/devices/" + devID,
 				Auth:   true,
 			}),
 			code: http.StatusInternalServerError,
@@ -1360,7 +1380,7 @@ func TestApiDevAuthPutTenantLimit(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "PUT",
-				Path:   "http://localhost/api/internal/v1/devauth/tenant/foo/limits/max_devices",
+				Path:   "http://localhost/api/internal/v1/devauth/tenant/123456789012345678901234/limits/max_devices",
 				Body: map[string]int{
 					"limit": 123,
 				},
@@ -1369,13 +1389,13 @@ func TestApiDevAuthPutTenantLimit(t *testing.T) {
 				Name:  model.LimitMaxDevicesCount,
 				Value: 123,
 			},
-			tenant: "foo",
+			tenant: "123456789012345678901234",
 			code:   http.StatusNoContent,
 		},
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "PUT",
-				Path:   "http://localhost/api/internal/v1/devauth/tenant/foo/limits/max_devices",
+				Path:   "http://localhost/api/internal/v1/devauth/tenant/123456789012345678901234/limits/max_devices",
 				Body:   []string{"garbage"},
 			}),
 			code: http.StatusBadRequest,
@@ -1384,7 +1404,7 @@ func TestApiDevAuthPutTenantLimit(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "PUT",
-				Path:   "http://localhost/api/internal/v1/devauth/tenant/foo/limits/bogus-limit",
+				Path:   "http://localhost/api/internal/v1/devauth/tenant/123456789012345678901234/limits/bogus-limit",
 				Body: map[string]int{
 					"limit": 123,
 				},
@@ -1395,12 +1415,12 @@ func TestApiDevAuthPutTenantLimit(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "PUT",
-				Path:   "http://localhost/api/internal/v1/devauth/tenant/foo/limits/max_devices",
+				Path:   "http://localhost/api/internal/v1/devauth/tenant/123456789012345678901234/limits/max_devices",
 				Body: map[string]int{
 					"limit": 123,
 				},
 			}),
-			tenant: "foo",
+			tenant: "123456789012345678901234",
 			limit:  model.Limit{Name: model.LimitMaxDevicesCount, Value: 123},
 			code:   http.StatusInternalServerError,
 			err:    errors.New("failed"),
@@ -1440,16 +1460,16 @@ func TestApiDevAuthDeleteTenantLimit(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/internal/v1/devauth/tenant/foo/limits/max_devices",
+				Path:   "http://localhost/api/internal/v1/devauth/tenant/123456789012345678901234/limits/max_devices",
 			}),
 			limit:  model.LimitMaxDevicesCount,
-			tenant: "foo",
+			tenant: "123456789012345678901234",
 			code:   http.StatusNoContent,
 		},
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/internal/v1/devauth/tenant/foo/limits/bogus-limit",
+				Path:   "http://localhost/api/internal/v1/devauth/tenant/123456789012345678901234/limits/bogus-limit",
 			}),
 			code: http.StatusBadRequest,
 			body: RestError("unsupported limit bogus-limit"),
@@ -1457,9 +1477,9 @@ func TestApiDevAuthDeleteTenantLimit(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/internal/v1/devauth/tenant/foo/limits/max_devices",
+				Path:   "http://localhost/api/internal/v1/devauth/tenant/123456789012345678901234/limits/max_devices",
 			}),
-			tenant: "foo",
+			tenant: "123456789012345678901234",
 			limit:  model.LimitMaxDevicesCount,
 			code:   http.StatusInternalServerError,
 			err:    errors.New("failed"),
@@ -1567,7 +1587,7 @@ func TestApiDevAuthGetTenantLimit(t *testing.T) {
 	}{
 		{
 			limit:    "max_devices",
-			tenantId: "tenant-foo",
+			tenantId: "123456789012345678901234",
 
 			daLimit: &model.Limit{
 				Name:  model.LimitMaxDevicesCount,
@@ -1584,14 +1604,14 @@ func TestApiDevAuthGetTenantLimit(t *testing.T) {
 		},
 		{
 			limit:    "bogus",
-			tenantId: "tenant-foo",
+			tenantId: "123456789012345678901234",
 
 			code: http.StatusBadRequest,
 			body: RestError("unsupported limit bogus"),
 		},
 		{
 			limit:    "max_devices",
-			tenantId: "tenant-foo",
+			tenantId: "123456789012345678901234",
 
 			daLimit: nil,
 			daErr:   errors.New("generic error"),
@@ -1769,7 +1789,7 @@ func TestApiDevAuthPostTenants(t *testing.T) {
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "POST",
 				Path:   "http://localhost/api/internal/v1/devauth/tenants",
-				Body:   model.NewTenant{TenantId: "foo"},
+				Body:   model.NewTenant{TenantId: "123456789012345678901234"},
 			}),
 			respCode: 201,
 			respBody: "",
@@ -1797,6 +1817,9 @@ func restError(status string) map[string]interface{} {
 func TestApiV2DevAuthDeleteDeviceAuthSet(t *testing.T) {
 	t.Parallel()
 
+	devID := uuid.NewString()
+	authID := uuid.NewString()
+
 	tcases := []struct {
 		req  *http.Request
 		code int
@@ -1806,7 +1829,7 @@ func TestApiV2DevAuthDeleteDeviceAuthSet(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/management/v2/devauth/devices/foo/auth/bar",
+				Path:   fmt.Sprintf("http://localhost/api/management/v2/devauth/devices/%s/auth/%s", devID, authID),
 				Auth:   true,
 			}),
 			code: http.StatusNoContent,
@@ -1815,7 +1838,7 @@ func TestApiV2DevAuthDeleteDeviceAuthSet(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/management/v2/devauth/devices/foo/auth/bar",
+				Path:   fmt.Sprintf("http://localhost/api/management/v2/devauth/devices/%s/auth/%s", devID, authID),
 				Auth:   true,
 			}),
 			code: http.StatusNotFound,
@@ -1824,7 +1847,7 @@ func TestApiV2DevAuthDeleteDeviceAuthSet(t *testing.T) {
 		{
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/management/v2/devauth/devices/foo/auth/bar",
+				Path:   fmt.Sprintf("http://localhost/api/management/v2/devauth/devices/%s/auth/%s", devID, authID),
 				Auth:   true,
 			}),
 			code: http.StatusInternalServerError,
@@ -1841,8 +1864,8 @@ func TestApiV2DevAuthDeleteDeviceAuthSet(t *testing.T) {
 			da := &mocks.App{}
 			da.On("DeleteAuthSet",
 				mtest.ContextMatcher(),
-				"foo",
-				"bar").
+				devID,
+				authID).
 				Return(tc.err)
 
 			apih := makeMockApiHandler(t, da, nil)
@@ -1854,6 +1877,8 @@ func TestApiV2DevAuthDeleteDeviceAuthSet(t *testing.T) {
 func TestApiDeleteTokens(t *testing.T) {
 	t.Parallel()
 
+	devID := uuid.NewString()
+
 	tcases := map[string]struct {
 		tenantId string
 		deviceId string
@@ -1863,29 +1888,22 @@ func TestApiDeleteTokens(t *testing.T) {
 		checker mt.ResponseChecker
 	}{
 		"ok, all tokens": {
-			tenantId: "foo",
+			tenantId: "123456789012345678901234",
 			checker: mt.NewJSONResponse(
 				http.StatusNoContent,
 				nil,
 				nil),
 		},
 		"ok, device's tokens": {
-			tenantId: "foo",
-			deviceId: "dev-foo",
+			tenantId: "123456789012345678901234",
+			deviceId: devID,
 			checker: mt.NewJSONResponse(
 				http.StatusNoContent,
 				nil,
 				nil),
 		},
-		"error, no tenant id": {
-			deviceId: "dev-foo",
-			checker: mt.NewJSONResponse(
-				http.StatusBadRequest,
-				nil,
-				restError("tenant_id must be provided")),
-		},
 		"error, devauth": {
-			tenantId:   "foo",
+			tenantId:   "123456789012345678901234",
 			devAuthErr: errors.New("generic error"),
 			checker: mt.NewJSONResponse(
 				http.StatusInternalServerError,
@@ -1926,6 +1944,8 @@ func TestApiDeleteTokens(t *testing.T) {
 func TestApiDevAuthGetTenantDeviceStatus(t *testing.T) {
 	t.Parallel()
 
+	devID := uuid.NewString()
+
 	tcases := map[string]struct {
 		tid string
 		did string
@@ -1936,8 +1956,8 @@ func TestApiDevAuthGetTenantDeviceStatus(t *testing.T) {
 		checker mt.ResponseChecker
 	}{
 		"ok": {
-			tid: "foo",
-			did: "bar",
+			tid: "123456789012345678901234",
+			did: devID,
 
 			daStatus: &model.Status{Status: "accepted"},
 
@@ -1947,7 +1967,7 @@ func TestApiDevAuthGetTenantDeviceStatus(t *testing.T) {
 				model.Status{Status: "accepted"}),
 		},
 		"ok: tenant id empty": {
-			did: "bar",
+			did: devID,
 
 			daStatus: &model.Status{Status: "accepted"},
 
@@ -1957,16 +1977,16 @@ func TestApiDevAuthGetTenantDeviceStatus(t *testing.T) {
 				model.Status{Status: "accepted"}),
 		},
 		"error: device id empty": {
-			tid: "foo",
+			tid: "123456789012345678901234",
 
 			checker: mt.NewJSONResponse(
 				http.StatusBadRequest,
 				nil,
-				restError("device id (did) cannot be empty")),
+				restError("invalid path parameter did: cannot be blank")),
 		},
 		"error: not found": {
-			tid: "foo",
-			did: "bar",
+			tid: "123456789012345678901234",
+			did: devID,
 
 			daErr: devauth.ErrDeviceNotFound,
 
@@ -1976,8 +1996,8 @@ func TestApiDevAuthGetTenantDeviceStatus(t *testing.T) {
 				restError("device not found")),
 		},
 		"error: generic": {
-			tid: "foo",
-			did: "bar",
+			tid: "123456789012345678901234",
+			did: devID,
 
 			daErr: errors.New("generic error"),
 
@@ -2027,7 +2047,7 @@ func TestApiDevAuthGetTenantDeviceCount(t *testing.T) {
 		checker mt.ResponseChecker
 	}{
 		"ok": {
-			tid: "foo",
+			tid: "123456789012345678901234",
 
 			count: 1,
 
@@ -2045,7 +2065,7 @@ func TestApiDevAuthGetTenantDeviceCount(t *testing.T) {
 				model.Count{Count: 1}),
 		},
 		"ok, with status": {
-			tid:    "foo",
+			tid:    "123456789012345678901234",
 			status: "accepted",
 
 			count: 1,
@@ -2056,7 +2076,7 @@ func TestApiDevAuthGetTenantDeviceCount(t *testing.T) {
 				model.Count{Count: 1}),
 		},
 		"error: generic": {
-			tid: "foo",
+			tid: "123456789012345678901234",
 
 			countErr: errors.New("generic error"),
 
@@ -2106,6 +2126,9 @@ func ExtractHeader(hdr, val string, r *mt.Recorded) string {
 func TestApiGetTenantDevicesV2(t *testing.T) {
 	t.Parallel()
 
+	devID1 := uuid.NewString()
+	devID2 := uuid.NewString()
+
 	devs := []model.Device{
 		{
 			Id:     "id1",
@@ -2144,7 +2167,7 @@ func TestApiGetTenantDevicesV2(t *testing.T) {
 		"ok": {
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/internal/v1/devauth/tenants/powerpuff123/devices",
+				Path:   "http://localhost/api/internal/v1/devauth/tenants/123456789012345678901234/devices",
 			}),
 			code:      http.StatusOK,
 			devices:   devs,
@@ -2152,7 +2175,7 @@ func TestApiGetTenantDevicesV2(t *testing.T) {
 			skip:      0,
 			limit:     rest.PerPageDefault + 1,
 			body:      string(asJSON(devs)),
-			tenant_id: "powerpuff123",
+			tenant_id: "123456789012345678901234",
 
 			filterMatch: mock.AnythingOfType("model.DeviceFilter"),
 		},
@@ -2167,14 +2190,14 @@ func TestApiGetTenantDevicesV2(t *testing.T) {
 			skip:      0,
 			limit:     rest.PerPageDefault + 1,
 			body:      string(asJSON(devs)),
-			tenant_id: "powerpuff123",
+			tenant_id: "123456789012345678901234",
 
 			filterMatch: mock.AnythingOfType("model.DeviceFilter"),
 		},
 		"ok with IDs": {
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/internal/v1/devauth/tenants/powerpuff123/devices?id=id1&id=id2",
+				Path:   fmt.Sprintf("http://localhost/api/internal/v1/devauth/tenants/123456789012345678901234/devices?id=%s&id=%s", devID1, devID2),
 			}),
 			code:      http.StatusOK,
 			devices:   devs[:2],
@@ -2182,10 +2205,10 @@ func TestApiGetTenantDevicesV2(t *testing.T) {
 			skip:      0,
 			limit:     rest.PerPageDefault + 1,
 			body:      string(asJSON(devs[:2])),
-			tenant_id: "powerpuff123",
+			tenant_id: "123456789012345678901234",
 
 			filterMatch: mock.MatchedBy(func(filter model.DeviceFilter) bool {
-				assert.Equal(t, filter.IDs, []string{"id1", "id2"})
+				assert.Equal(t, filter.IDs, []string{devID1, devID2})
 
 				return true
 			}),
@@ -2193,7 +2216,7 @@ func TestApiGetTenantDevicesV2(t *testing.T) {
 		"no devices": {
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/internal/v1/devauth/tenants/powerpuff123/devices",
+				Path:   "http://localhost/api/internal/v1/devauth/tenants/123456789012345678901234/devices",
 			}),
 			code:      http.StatusOK,
 			devices:   []model.Device{},
@@ -2201,7 +2224,7 @@ func TestApiGetTenantDevicesV2(t *testing.T) {
 			limit:     rest.PerPageDefault + 1,
 			err:       nil,
 			body:      "[]",
-			tenant_id: "powerpuff123",
+			tenant_id: "123456789012345678901234",
 
 			filterMatch: mock.AnythingOfType("model.DeviceFilter"),
 		},
@@ -2210,7 +2233,7 @@ func TestApiGetTenantDevicesV2(t *testing.T) {
 		"limit number of devices": {
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/internal/v1/devauth/tenants/powerpuff123/devices?page=2&per_page=2",
+				Path:   "http://localhost/api/internal/v1/devauth/tenants/123456789012345678901234/devices?page=2&per_page=2",
 			}),
 			devices: devs[:2],
 			skip:    2,
@@ -2218,21 +2241,21 @@ func TestApiGetTenantDevicesV2(t *testing.T) {
 			code:    http.StatusOK,
 			// requested 2 devices per page, so expect only 2
 			body:      string(asJSON(devs[:2])),
-			tenant_id: "powerpuff123",
+			tenant_id: "123456789012345678901234",
 
 			filterMatch: mock.AnythingOfType("model.DeviceFilter"),
 		},
 		"internal error": {
 			req: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/internal/v1/devauth/tenants/powerpuff123/devices?page=2&per_page=2",
+				Path:   "http://localhost/api/internal/v1/devauth/tenants/123456789012345678901234/devices?page=2&per_page=2",
 			}),
 			skip:      2,
 			limit:     3,
 			code:      http.StatusInternalServerError,
 			err:       errors.New("failed"),
 			body:      RestError("internal error"),
-			tenant_id: "powerpuff123",
+			tenant_id: "123456789012345678901234",
 
 			filterMatch: mock.AnythingOfType("model.DeviceFilter"),
 		},

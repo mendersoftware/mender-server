@@ -11,6 +11,7 @@
 #    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 #    See the License for the specific language governing permissions and
 #    limitations under the License.
+from bson.objectid import ObjectId
 import pytest
 from mender_client import ApiException
 
@@ -26,33 +27,32 @@ from common import (
 @pytest.mark.usefixtures("clean_db")
 class TestLimits:
     def test_get_limit_default_limit(self, internal_api):
-        limit = internal_api.get_max_devices_limit(
-            "cd280942-852f-4527-9aba-746ee110a845"
-        )
+        limit = internal_api.get_max_devices_limit(str(ObjectId()))
         assert limit.limit == LIMIT_UNLIMITED
 
     def test_put_limit(self, internal_api):
         max_devs = 100
-        internal_api.put_max_devices_limit("foo", max_devs)
+        internal_api.put_max_devices_limit(str(ObjectId()), max_devs)
 
     def test_limit(self, internal_api):
         max_devs = 10
-        internal_api.put_max_devices_limit("foo", max_devs)
+        tenant_id = str(ObjectId())
+        internal_api.put_max_devices_limit(tenant_id, max_devs)
 
-        limit = internal_api.get_max_devices_limit("foo")
+        limit = internal_api.get_max_devices_limit(tenant_id)
         assert limit.limit == max_devs
 
     def test_limit_differnt_tenants(self, internal_api):
         max_devs = 10
-        internal_api.put_max_devices_limit("foo", max_devs)
+        internal_api.put_max_devices_limit(str(ObjectId()), max_devs)
 
-        limit = internal_api.get_max_devices_limit("bar")
+        limit = internal_api.get_max_devices_limit(str(ObjectId()))
         assert limit.limit == LIMIT_UNLIMITED
 
     def test_put_limit_malformed_limit(self, internal_api):
         try:
             response = internal_api.put_max_devices_limit(
-                "foo", "1", client_side_validation=False
+                str(ObjectId()), "1", client_side_validation=False
             )
             assert response.status == 400
         except ApiException as e:
