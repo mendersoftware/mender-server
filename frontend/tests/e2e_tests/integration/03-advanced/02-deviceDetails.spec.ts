@@ -15,7 +15,7 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 
 import test, { expect } from '../../fixtures/fixtures';
-import { compareImages, triggerDockerClientUpdateCheck } from '../../utils/commands';
+import { compareImages, establishDeviceConnection, triggerDockerClientUpdateCheck } from '../../utils/commands';
 import { selectors, timeouts } from '../../utils/constants';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -45,15 +45,8 @@ test.describe('Device details', () => {
     });
     test('can open a terminal', async ({ browserName, page }) => {
       await page.locator(`css=${selectors.deviceListItem} div:last-child`).last().click();
-      await page.getByText(/troubleshooting/i).click();
-      // the deviceconnect connection might not be established right away + polling interval is 10s on device details
-      await page.getByText(/Session status/i).waitFor({ timeout: 3 * timeouts.tenSeconds });
-      const connectionButton = await page.getByRole('button', { name: /connect/i });
-      await connectionButton.first().click();
-      const cookies = await page.context().cookies();
-      const hasJwtCookie = cookies.some(({ name }) => name === 'JWT');
-      test.skip(browserName === 'firefox' && !hasJwtCookie, 'firefox did not keep the cookie required to authorize the websocket connection');
-      await page.getByText('Connection with the device established').waitFor({ timeout: timeouts.tenSeconds });
+      const skipReason = await establishDeviceConnection({ browserName, page });
+      test.skip(!!skipReason, skipReason);
       await expect(page.locator('.terminal.xterm .xterm-screen')).toBeVisible();
 
       // the terminal content might take a bit to get painted - thus the waiting
@@ -92,10 +85,11 @@ test.describe('Device details', () => {
     });
   });
 
-  test('can trigger on device updates', async ({ page }) => {
+  test('can trigger on device updates', async ({ browserName, page }) => {
     await page.locator(`css=${selectors.deviceListItem} div:last-child`).last().click();
-    const updateLoadingIndicator = await triggerDockerClientUpdateCheck({ page });
-    await updateLoadingIndicator.waitFor({ state: 'hidden', timeout: timeouts.tenSeconds });
+    const { loadingIndicator: updateLoadingIndicator, skipReason } = await triggerDockerClientUpdateCheck({ browserName, page });
+    test.skip(!!skipReason, skipReason);
+    await updateLoadingIndicator!.waitFor({ state: 'hidden', timeout: timeouts.tenSeconds });
     await expect(updateLoadingIndicator).not.toBeVisible();
   });
 

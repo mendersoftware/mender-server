@@ -11,7 +11,7 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import type { APIRequestContext, APIResponse, Browser, BrowserContext, BrowserContextOptions, Page, Request, Response } from '@playwright/test';
+import type { APIRequestContext, APIResponse, Browser, BrowserContext, BrowserContextOptions, Locator, Page, Request, Response } from '@playwright/test';
 import { spawn } from 'child_process';
 import * as fs from 'fs';
 import { jwtDecode } from 'jwt-decode';
@@ -326,13 +326,31 @@ export const startDockerClient = async (baseUrl, token) => {
   return Promise.resolve();
 };
 
-export const triggerDockerClientUpdateCheck = async ({ page }: { page: Page }) => {
+export const establishDeviceConnection = async ({ page, browserName }: { browserName: string; page: Page }) => {
   await page.getByText(/troubleshooting/i).click();
   // the deviceconnect connection might not be established right away + polling interval is 10s on device details
   await page.getByText(/Session status/i).waitFor({ timeout: 3 * timeouts.tenSeconds });
   const connectionButton = await page.getByRole('button', { name: /connect/i });
   await connectionButton.first().click();
+  const cookies = await page.context().cookies();
+  const hasJwtCookie = cookies.some(({ name }) => name === 'JWT');
+  if (browserName === 'firefox' && !hasJwtCookie) {
+    return 'firefox did not keep the cookie required to authorize the websocket connection';
+  }
   await page.getByText('Connection with the device established').waitFor({ timeout: timeouts.tenSeconds });
+};
+
+export const triggerDockerClientUpdateCheck = async ({
+  page,
+  browserName
+}: {
+  browserName: string;
+  page: Page;
+}): Promise<{ loadingIndicator?: Locator; skipReason?: string }> => {
+  const skipReason = await establishDeviceConnection({ browserName, page });
+  if (skipReason) {
+    return { skipReason };
+  }
   const quickActionMenu = await page.getByText(/quick commands/i);
   await quickActionMenu.scrollIntoViewIfNeeded();
   await quickActionMenu.click();
@@ -340,7 +358,7 @@ export const triggerDockerClientUpdateCheck = async ({ page }: { page: Page }) =
   await expect(updateLoadingIndicator).not.toBeVisible();
   await page.getByRole('menuitem', { name: 'Trigger update check' }).click();
   await expect(updateLoadingIndicator).toBeVisible();
-  return updateLoadingIndicator;
+  return { loadingIndicator: updateLoadingIndicator };
 };
 
 export const stopDockerClient = (): Promise<void> =>

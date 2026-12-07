@@ -48,7 +48,7 @@ test.describe('Test devices', () => {
   });
 
   let deploymentId = '';
-  test('can have its test device status unset and then be slow to deploy', async ({ baseUrl, page }) => {
+  test('can have its test device status unset and then be slow to deploy', async ({ baseUrl, browserName, page }) => {
     await openDeviceDetails(page);
     const testDeviceChip = page.getByRole('button', { name: 'Test device', exact: true });
     const deviceActions = page.getByRole('button', { name: 'device-actions' });
@@ -74,14 +74,15 @@ test.describe('Test devices', () => {
     );
     await openDeviceDetails(page);
     // a rate limited client honours the Retry-After header of the server and won't poll for deployments again on its own for a long time
-    await triggerDockerClientUpdateCheck({ page });
+    const { skipReason } = await triggerDockerClientUpdateCheck({ browserName, page });
+    test.skip(!!skipReason, skipReason);
     await page.waitForTimeout(2 * timeouts.fifteenSeconds);
     await page.goto(`${baseUrl}ui/deployments?open=true&id=${deploymentId}`);
     const deploymentDetails = page.getByRole('dialog');
     await expect(deploymentDetails.getByText('awaiting devices')).toBeVisible();
   });
 
-  test('can have its test device status set again & pick up the deployment', async ({ baseUrl, page }) => {
+  test('can have its test device status set again & pick up the deployment', async ({ baseUrl, browserName, page }) => {
     await openDeviceDetails(page);
     const testDeviceChip = page.getByRole('button', { name: 'Test device', exact: true });
     const deviceActions = page.getByRole('button', { name: 'device-actions' });
@@ -95,7 +96,8 @@ test.describe('Test devices', () => {
     await additionDialog.getByRole('button', { name: 'Set as test device', exact: true }).click();
     await expect(testDeviceChip).toBeVisible();
     // a rate limited client honours the Retry-After header of the server and won't poll for deployments again on its own for a long time
-    await triggerDockerClientUpdateCheck({ page });
+    const { skipReason } = await triggerDockerClientUpdateCheck({ browserName, page });
+    test.skip(!!skipReason, skipReason);
     await page.goto(`${baseUrl}ui/deployments?open=true&id=${deploymentId}`);
     const deploymentDetails = page.getByRole('dialog');
     const deviceDeploymentsIndicator = deploymentDetails.getByRole('heading', { name: 'Devices', exact: true });
