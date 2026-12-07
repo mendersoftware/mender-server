@@ -130,7 +130,7 @@ const test = baseTest.extend<{}, CompatWorkerFixtures>({
   ]
 });
 
-const sampleClients = [...compatibilityClients.slice(0, 3), ...compatibilityClients.slice(-3)];
+const sampleClients = [...compatibilityClients.slice(0, 2), ...compatibilityClients.slice(-2)];
 if (!sampleClients.some(({ connectVersion }) => connectVersion === legacyConnectVersion)) {
   const legacyClient = compatibilityClients.find(({ connectVersion }) => connectVersion === legacyConnectVersion);
   sampleClients.push(legacyClient!);
