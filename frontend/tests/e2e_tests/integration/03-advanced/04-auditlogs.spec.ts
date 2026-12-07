@@ -17,7 +17,7 @@ import * as readline from 'readline';
 import { fileURLToPath } from 'url';
 
 import test, { expect } from '../../fixtures/fixtures';
-import { compareImages, isEnterpriseOrStaging } from '../../utils/commands';
+import { compareImages, establishDeviceConnection, isEnterpriseOrStaging } from '../../utils/commands';
 import { selectors, timeouts } from '../../utils/constants';
 import { navigateTo } from '../../utils/utils';
 
@@ -74,15 +74,8 @@ test.describe('Auditlogs', () => {
     test.skip(!isEnterpriseOrStaging(environment));
     await navigateTo(page, 'devices');
     await page.locator(`css=${selectors.deviceListItem} div:last-child`).last().click();
-    await page.getByText(/troubleshooting/i).click();
-    // the deviceconnect connection might not be established right away + polling interval is 10s on device details
-    await page.getByText(/Session status/i).waitFor({ timeout: 3 * timeouts.tenSeconds });
-    const connectionButton = await page.getByRole('button', { name: /connect/i });
-    await connectionButton.first().click();
-    const cookies = await page.context().cookies();
-    const hasJwtCookie = cookies.some(({ name }) => name === 'JWT');
-    test.skip(browserName === 'firefox' && !hasJwtCookie, 'firefox did not keep the cookie required to authorize the websocket connection');
-    await page.getByText('Connection with the device established').waitFor({ timeout: timeouts.tenSeconds });
+    const skipReason = await establishDeviceConnection({ browserName, page });
+    test.skip(!!skipReason, skipReason);
     await expect(page.locator(selectors.terminalElement)).toBeVisible();
 
     // the terminal content might take a bit to get painted - thus the waiting
