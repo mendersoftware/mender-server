@@ -19,10 +19,11 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/asaskevich/govalidator"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/pkg/errors"
 
 	"github.com/mendersoftware/mender-server/pkg/ratelimits"
+	"github.com/mendersoftware/mender-server/pkg/rules"
 )
 
 const (
@@ -47,6 +48,12 @@ var (
 		DevStatusPreauth,
 		DevStatusNoAuth,
 	}
+	errInvalidStatus = fmt.Sprintf(
+		"filter status must be one of: %s, %s, %s, %s or %s",
+		DevStatusAccepted, DevStatusPending,
+		DevStatusRejected, DevStatusPreauth,
+		DevStatusNoAuth,
+	)
 )
 
 func ValidateStatusTransition(fromStatus, toStatus string) error {
@@ -164,17 +171,13 @@ type DeviceFilter struct {
 
 func (fltr DeviceFilter) Validate() error {
 	for _, stat := range fltr.Status {
-		if !govalidator.IsIn(stat, DevStatuses...) {
-			return errors.Errorf(
-				`filter status must be one of: `+
-					`%s, %s, %s, %s or %s`,
-				DevStatusAccepted, DevStatusPending,
-				DevStatusRejected, DevStatusPreauth,
-				DevStatusNoAuth,
-			)
+		if err := rules.InSlice(DevStatuses).Validate(stat); err != nil {
+			return errors.New(errInvalidStatus)
 		}
 	}
-	return nil
+	return validation.ValidateStruct(&fltr,
+		validation.Field(&fltr.IDs, validation.Each(validation.By(rules.Identifier))),
+	)
 }
 
 func (fltr *DeviceFilter) UnmarshalJSON(b []byte) error {
