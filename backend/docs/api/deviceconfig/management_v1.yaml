@@ -26,8 +26,7 @@ paths:
         - in: path
           name: deviceId
           schema:
-            type: string
-            format: uuid
+            $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
           required: true
           description: ID of the device to query.
       responses:
@@ -59,7 +58,7 @@ paths:
         - in: path
           name: deviceId
           schema:
-            type: string
+            $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
           required: true
           description: ID of the device to query.
       responses:
@@ -88,7 +87,7 @@ paths:
         - in: path
           name: deviceId
           schema:
-            type: string
+            $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
           required: true
           description: ID of the device.
       responses:

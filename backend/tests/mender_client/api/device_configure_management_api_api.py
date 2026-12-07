@@ -16,10 +16,9 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictStr
+from pydantic import Field, StrictStr, field_validator
 from typing import Dict, Optional
 from typing_extensions import Annotated
-from uuid import UUID
 from mender_client.models.device_configuration import DeviceConfiguration
 from mender_client.models.new_configuration_deployment import NewConfigurationDeployment
 from mender_client.models.new_configuration_deployment_response import NewConfigurationDeploymentResponse
@@ -45,7 +44,7 @@ class DeviceConfigureManagementAPIApi:
     @validate_call
     def device_config_management_deploy_device_configuration(
         self,
-        device_id: Annotated[StrictStr, Field(description="ID of the device.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         new_configuration_deployment: NewConfigurationDeployment,
         _request_timeout: Union[
             None,
@@ -118,7 +117,7 @@ class DeviceConfigureManagementAPIApi:
     @validate_call
     def device_config_management_deploy_device_configuration_with_http_info(
         self,
-        device_id: Annotated[StrictStr, Field(description="ID of the device.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         new_configuration_deployment: NewConfigurationDeployment,
         _request_timeout: Union[
             None,
@@ -191,7 +190,7 @@ class DeviceConfigureManagementAPIApi:
     @validate_call
     def device_config_management_deploy_device_configuration_without_preload_content(
         self,
-        device_id: Annotated[StrictStr, Field(description="ID of the device.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         new_configuration_deployment: NewConfigurationDeployment,
         _request_timeout: Union[
             None,
@@ -340,7 +339,7 @@ class DeviceConfigureManagementAPIApi:
     @validate_call
     def device_config_management_get_device_configuration(
         self,
-        device_id: Annotated[UUID, Field(description="ID of the device to query.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device to query.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -358,7 +357,7 @@ class DeviceConfigureManagementAPIApi:
 
 
         :param device_id: ID of the device to query. (required)
-        :type device_id: UUID
+        :type device_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -409,7 +408,7 @@ class DeviceConfigureManagementAPIApi:
     @validate_call
     def device_config_management_get_device_configuration_with_http_info(
         self,
-        device_id: Annotated[UUID, Field(description="ID of the device to query.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device to query.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -427,7 +426,7 @@ class DeviceConfigureManagementAPIApi:
 
 
         :param device_id: ID of the device to query. (required)
-        :type device_id: UUID
+        :type device_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -478,7 +477,7 @@ class DeviceConfigureManagementAPIApi:
     @validate_call
     def device_config_management_get_device_configuration_without_preload_content(
         self,
-        device_id: Annotated[UUID, Field(description="ID of the device to query.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device to query.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -496,7 +495,7 @@ class DeviceConfigureManagementAPIApi:
 
 
         :param device_id: ID of the device to query. (required)
-        :type device_id: UUID
+        :type device_id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -607,7 +606,7 @@ class DeviceConfigureManagementAPIApi:
     @validate_call
     def device_config_management_set_device_configuration(
         self,
-        device_id: Annotated[StrictStr, Field(description="ID of the device to query.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device to query.")],
         request_body: Optional[Dict[str, StrictStr]] = None,
         _request_timeout: Union[
             None,
@@ -679,7 +678,7 @@ class DeviceConfigureManagementAPIApi:
     @validate_call
     def device_config_management_set_device_configuration_with_http_info(
         self,
-        device_id: Annotated[StrictStr, Field(description="ID of the device to query.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device to query.")],
         request_body: Optional[Dict[str, StrictStr]] = None,
         _request_timeout: Union[
             None,
@@ -751,7 +750,7 @@ class DeviceConfigureManagementAPIApi:
     @validate_call
     def device_config_management_set_device_configuration_without_preload_content(
         self,
-        device_id: Annotated[StrictStr, Field(description="ID of the device to query.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device to query.")],
         request_body: Optional[Dict[str, StrictStr]] = None,
         _request_timeout: Union[
             None,

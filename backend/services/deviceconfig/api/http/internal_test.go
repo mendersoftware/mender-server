@@ -285,7 +285,7 @@ func TestDeleteTenant(t *testing.T) {
 
 		Request: func() *http.Request {
 			repl := strings.NewReplacer(
-				":tenant_id", "123456789012345678901234",
+				":tenant_id", tenantID,
 			)
 			req, _ := http.NewRequest("DELETE",
 				"http://localhost"+URIInternal+repl.Replace(URITenant),
@@ -331,6 +331,9 @@ func TestProvisionDevice(t *testing.T) {
 			return assert.Equal(t, expected, dev.ID)
 		})
 	}
+	repl := strings.NewReplacer(":tenant_id", "123456789012345678901234")
+	uri := "http://localhost" + URIInternal + repl.Replace(URITenantDevices)
+
 	testCases := []struct {
 		Name string
 
@@ -350,7 +353,7 @@ func TestProvisionDevice(t *testing.T) {
 			})
 
 			req, _ := http.NewRequest("POST",
-				"http://localhost"+URIInternal+URITenantDevices,
+				uri,
 				bytes.NewReader(body),
 			)
 			return req
@@ -372,7 +375,7 @@ func TestProvisionDevice(t *testing.T) {
 
 		Request: func() *http.Request {
 			req, _ := http.NewRequest("POST",
-				"http://localhost"+URIInternal+URITenantDevices,
+				uri,
 				bytes.NewReader([]byte("device_id=foobar")),
 			)
 			req.Header.Set("X-Men-Requestid", "test")
@@ -397,7 +400,7 @@ func TestProvisionDevice(t *testing.T) {
 			})
 
 			req, _ := http.NewRequest("POST",
-				"http://localhost"+URIInternal+URITenantDevices,
+				uri,
 				bytes.NewReader(body),
 			)
 			req.Header.Set("X-Men-Requestid", "test")
@@ -421,7 +424,7 @@ func TestProvisionDevice(t *testing.T) {
 			})
 
 			req, _ := http.NewRequest("POST",
-				"http://localhost"+URIInternal+URITenantDevices,
+				uri,
 				bytes.NewReader(body),
 			)
 			req.Header.Set("X-Men-Requestid", "test")
@@ -454,7 +457,7 @@ func TestProvisionDevice(t *testing.T) {
 			})
 
 			req, _ := http.NewRequest("POST",
-				"http://localhost"+URIInternal+URITenantDevices,
+				uri,
 				bytes.NewReader(body),
 			)
 			req.Header.Set("X-Men-Requestid", "test")
@@ -764,7 +767,7 @@ func TestDecommissionDevice(t *testing.T) {
 
 func TestInternalDeployConfiguration(t *testing.T) {
 	// Keep the test brief since the rest is covered in management_test.go
-	tenantID := "1123456789012345678901234"
+	tenantID := "123456789012345678901234"
 	device := model.Device{
 		ID: "6aff21b7-7b88-4182-98df-9b9df7787d67",
 	}

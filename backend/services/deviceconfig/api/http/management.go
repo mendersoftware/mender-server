@@ -17,16 +17,18 @@ package http
 import (
 	"net/http"
 
-	"github.com/mendersoftware/mender-server/services/deviceconfig/app"
-	"github.com/mendersoftware/mender-server/services/deviceconfig/model"
-	"github.com/mendersoftware/mender-server/services/deviceconfig/store"
-
 	"github.com/gin-gonic/gin"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/pkg/errors"
 
 	"github.com/mendersoftware/mender-server/pkg/identity"
 	"github.com/mendersoftware/mender-server/pkg/plan"
 	"github.com/mendersoftware/mender-server/pkg/rest.utils"
+	"github.com/mendersoftware/mender-server/pkg/rules"
+
+	"github.com/mendersoftware/mender-server/services/deviceconfig/app"
+	"github.com/mendersoftware/mender-server/services/deviceconfig/model"
+	"github.com/mendersoftware/mender-server/services/deviceconfig/store"
 )
 
 // API errors
@@ -42,9 +44,14 @@ func (api *ManagementAPI) SetConfiguration(c *gin.Context) {
 	var configuration model.Attributes
 
 	ctx := c.Request.Context()
-	devID := c.Param("device_id")
+	devID, err := rest.PathParam(c, pathParamDeviceID,
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
-	err := c.ShouldBindJSON(&configuration)
+	err = c.ShouldBindJSON(&configuration)
 	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
@@ -78,7 +85,12 @@ func (api *ManagementAPI) SetConfiguration(c *gin.Context) {
 func (api *ManagementAPI) GetConfiguration(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	devID := c.Param("device_id")
+	devID, err := rest.PathParam(c, pathParamDeviceID,
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	device, err := api.App.GetDevice(ctx, devID)
 	if err != nil {
@@ -105,7 +117,12 @@ func (api *ManagementAPI) GetConfiguration(c *gin.Context) {
 
 func (api *ManagementAPI) DeployConfiguration(c *gin.Context) {
 	ctx := c.Request.Context()
-	devID := c.Param("device_id")
+	devID, err := rest.PathParam(c, pathParamDeviceID,
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	device, err := api.App.GetDevice(ctx, devID)
 	if err != nil {
