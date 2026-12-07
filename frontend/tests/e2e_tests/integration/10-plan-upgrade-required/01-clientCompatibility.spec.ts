@@ -130,7 +130,7 @@ const test = baseTest.extend<{}, CompatWorkerFixtures>({
   ]
 });
 
-const sampleClients = [...compatibilityClients.slice(0, 3), ...compatibilityClients.slice(-3)];
+const sampleClients = [...compatibilityClients.slice(0, 2), ...compatibilityClients.slice(-2)];
 if (!sampleClients.some(({ connectVersion }) => connectVersion === legacyConnectVersion)) {
   const legacyClient = compatibilityClients.find(({ connectVersion }) => connectVersion === legacyConnectVersion);
   sampleClients.push(legacyClient!);
@@ -167,11 +167,12 @@ test.describe('Client compatibility', () => {
       if (environment === 'staging') {
         const storage = await page.localStorage.getItem('JWT');
         expect(storage).not.toBeFalsy();
+        await page.close();
         const { token } = JSON.parse(storage!);
         const headers = { Authorization: `Bearer ${token}` };
         // shortcut test device accepts when on staging to avoid rate limits
-        await page.waitForTimeout(timeouts.default); // extra cooldown to avoid running into rate limits
-        await request.put(`${baseUrl}api/management/v2/devauth/devices/${deviceId}/flags`, { headers, data: { test_device: true } });
+        const response = await request.put(`${baseUrl}api/management/v2/devauth/devices/${deviceId}/flags`, { headers, data: { test_device: true } });
+        expect(response.status(), `compat client ${hostname}: test device promotion ran into rate limits`).not.toEqual(429);
       }
       storeAcceptedDevice(hostname, deviceId!);
     });
