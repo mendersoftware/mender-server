@@ -11,7 +11,8 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
 
 import { Add as AddIcon } from '@mui/icons-material';
 // material ui
@@ -36,8 +37,9 @@ import {
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeviceAttributes, saveGlobalSettings, setDeviceListState } from '@northern.tech/store/thunks';
 import { filtersFilter } from '@northern.tech/store/utils';
-import { deepCompare, toggle } from '@northern.tech/utils/helpers';
+import { deepCompare } from '@northern.tech/utils/helpers';
 
+import type { FilterFormValues } from './FilterItem';
 import FilterItem from './FilterItem';
 
 const { setDeviceFilters } = storeActions;
@@ -58,9 +60,9 @@ const useStyles = makeStyles()(theme => ({
 
 export const Filters = ({ className = '', onGroupClick, open }) => {
   const { classes } = useStyles();
-  const [reset, setReset] = useState(false);
-  const [newFilter, setNewFilter] = useState(emptyFilter);
-  const [addAttempted, setAddAttempted] = useState(false);
+  const methods = useForm<FilterFormValues>({ defaultValues: emptyFilter });
+  const { control, handleSubmit, reset } = methods;
+  const newFilter = useWatch({ control });
 
   const dispatch = useAppDispatch();
   const { canManageUsers } = useAppSelector(getUserCapabilities);
@@ -109,10 +111,9 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
     updatedFilter => {
       saveUpdatedFilter(updatedFilter);
       handleFilterChange([...filters, updatedFilter]);
-      setReset(toggle);
-      setAddAttempted(false);
+      reset();
     },
-    [filters, handleFilterChange, saveUpdatedFilter]
+    [filters, handleFilterChange, reset, saveUpdatedFilter]
   );
 
   const resetIdFilter = () => dispatch(setDeviceListState({ selectedId: undefined, setOnly: true }));
@@ -128,18 +129,10 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
   const clearFilters = () => {
     handleFilterChange([]);
     resetIdFilter();
-    setReset(toggle);
-    setAddAttempted(false);
+    reset();
   };
 
   const isFilterDefined = newFilter.key && newFilter.operator && (newFilter.value || DEVICE_FILTERING_OPTIONS[newFilter.operator].value !== undefined);
-
-  const onAddClick = () => {
-    if (!isFilterDefined) {
-      return setAddAttempted(true);
-    }
-    updateFilter(newFilter);
-  };
 
   const currentFilters = filters.filter(filtersFilter);
   const isFiltering = !!currentFilters.length || isFilterDefined;
@@ -170,16 +163,10 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
           </InfoHintContainer>
         </div>
         <div className="flexbox align-items-start gap-x-small margin-top-small margin-bottom-small">
-          <FilterItem
-            attributes={attributes}
-            enabledTiers={enabledTiers}
-            onChange={setNewFilter}
-            onSelect={applyPreviewFilter}
-            onSave={updateFilter}
-            reset={reset}
-            showErrors={addAttempted}
-          />
-          <Button className={classes.addButton} onClick={onAddClick} startIcon={<AddIcon />} variant="contained">
+          <FormProvider {...methods}>
+            <FilterItem attributes={attributes} enabledTiers={enabledTiers} onSelect={applyPreviewFilter} onSave={updateFilter} />
+          </FormProvider>
+          <Button className={classes.addButton} onClick={handleSubmit(updateFilter)} startIcon={<AddIcon />} variant="contained">
             Add
           </Button>
         </div>

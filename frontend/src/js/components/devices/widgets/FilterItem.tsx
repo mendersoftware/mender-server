@@ -13,6 +13,7 @@
 //    limitations under the License.
 import type { ComponentType, KeyboardEvent } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useController, useFormContext, useWatch } from 'react-hook-form';
 
 // material ui
 import { CalendarMonth as CalendarIcon, Close as CloseIcon } from '@mui/icons-material';
@@ -32,6 +33,13 @@ import { HELPTOOLTIPS } from '../../helptips/HelpTooltips';
 import { MenderHelpTooltip } from '../../helptips/MenderTooltip';
 import AttributeAutoComplete from './AttributeAutocomplete';
 
+export type FilterFormValues = {
+  key: string | null;
+  operator: FilterOperator;
+  scope: string;
+  value: string;
+};
+
 type FilterOptions = Partial<typeof DEVICE_FILTERING_OPTIONS>;
 type ValueOption = { id: string; title: string };
 
@@ -41,9 +49,10 @@ type ValueInputProps = {
   onChange: (value: string) => void;
   onKeyDown: (event: KeyboardEvent) => void;
   options: ValueOption[];
-  placeholder?: string;
   value: string;
 };
+
+type TextValueInputProps = Omit<ValueInputProps, 'options'> & { placeholder?: string };
 
 type NonStandardAttributeFilter = {
   coerceValue: (value: string) => string;
@@ -54,7 +63,7 @@ type NonStandardAttributeFilter = {
   ValueInput: ComponentType<ValueInputProps> | null;
 };
 
-const TextValueInput = ({ classes, error, onChange, onKeyDown, placeholder, value }: Omit<ValueInputProps, 'options'>) => (
+const TextValueInput = ({ classes, error, onChange, onKeyDown, placeholder, value }: TextValueInputProps) => (
   <TextField
     className={classes.valueFilter}
     error={!!error}
@@ -194,6 +203,11 @@ const getNonStandardAttributeFilters = ({ enabledTiers }: { enabledTiers: string
 
 const requiredFieldError = 'This field is required.';
 
+const validateValue = (value: string, { operator }: FilterFormValues) => {
+  const { value: impliedValue, valueError } = DEVICE_FILTERING_OPTIONS[operator] ?? {};
+  return !!value || typeof impliedValue !== 'undefined' || valueError;
+};
+
 const findNonStandardAttributeFilter = (filters: NonStandardAttributeFilter[], { key, scope }) =>
   filters.find(filter => filter.key === key && filter.scope === scope);
 
@@ -215,9 +229,6 @@ const useStyles = makeStyles()(theme => ({
   operator: {
     minWidth: 0
   },
-  operatorHelp: {
-    whiteSpace: 'nowrap'
-  },
   valueFilter: {
     flexGrow: 1,
     [theme.breakpoints.up('xl')]: {
@@ -226,11 +237,21 @@ const useStyles = makeStyles()(theme => ({
   }
 }));
 
-export const FilterItem = ({ attributes, enabledTiers, onChange, onSelect, reset, onSave, showErrors = false }) => {
-  const [key, setKey] = useState(emptyFilter.key); // this refers to the selected filter with key as the id
-  const [value, setValue] = useState(emptyFilter.value); // while this is the value that is applied with the filter
-  const [operator, setOperator] = useState(emptyFilter.operator);
-  const [scope, setScope] = useState(emptyFilter.scope);
+export const FilterItem = ({ attributes, enabledTiers, onSave, onSelect }) => {
+  const { control, handleSubmit, reset, setValue } = useFormContext<FilterFormValues>();
+  const {
+    field: { onChange: onKeyChange, value: key },
+    fieldState: { error: keyError }
+  } = useController({ control, name: 'key', rules: { required: requiredFieldError } });
+  const {
+    field: { onChange: onOperatorChange, value: operator }
+  } = useController({ control, name: 'operator', rules: { deps: 'value' } });
+  const {
+    field: { onChange: onValueChange, value },
+    fieldState: { error: valueError }
+  } = useController({ control, name: 'value', rules: { validate: validateValue } });
+
+  const scope = useWatch({ control, name: 'scope' });
   const timer = useRef();
   const { classes } = useStyles();
 
@@ -240,15 +261,11 @@ export const FilterItem = ({ attributes, enabledTiers, onChange, onSelect, reset
 
   useEffect(() => {
     clearTimeout(timer.current);
-    setKey(emptyFilter.key);
-    setValue(emptyFilter.value);
-    setOperator(emptyFilter.operator);
-    setScope(emptyFilter.scope);
+    reset();
   }, [attributes.length, reset]);
 
   useEffect(() => {
     clearTimeout(timer.current);
-    onChange({ key, operator, scope, value });
     timer.current = setTimeout(
       () =>
         onSelect({
@@ -262,46 +279,39 @@ export const FilterItem = ({ attributes, enabledTiers, onChange, onSelect, reset
     return () => {
       clearTimeout(timer.current);
     };
-  }, [key, onChange, onSelect, operator, scope, value]);
+  }, [key, onSelect, operator, scope, value]);
 
   const updateFilterKey = ({ key: nextKey, scope: nextScope }) => {
-    setKey(nextKey);
-    setScope(nextScope);
-    if (specialAttributeFilter) {
-      // non standard attributes might carry special values, so we need to clear them
-      setValue(emptyFilter.value);
+    // skip the updates if nothing changed
+    if (nextKey === key && nextScope === scope) {
+      return;
     }
+    onKeyChange(nextKey);
+    setValue('scope', nextScope);
+    // non standard attributes might carry special values, so we need to clear them
+    let nextValue = specialAttributeFilter ? emptyFilter.value : value;
     const nextSpecialFilter = findNonStandardAttributeFilter(nonStandardAttributeFilters, { key: nextKey, scope: nextScope });
     if (nextSpecialFilter) {
       const { coerceValue, operators = DEVICE_FILTERING_OPTIONS } = nextSpecialFilter;
-      const nextOperator = Object.hasOwn(operators, operator) ? operator : (Object.keys(operators)[0] as FilterOperator);
-      setOperator(nextOperator);
-      setValue(coerceValue(value));
+      onOperatorChange(Object.hasOwn(operators, operator) ? operator : (Object.keys(operators)[0] as FilterOperator));
+      nextValue = coerceValue(value);
     }
+    onValueChange(nextValue);
   };
 
-  const updateFilterOperator = ({ target: { value: changedOperator } }) => setOperator(changedOperator);
+  const removeFilter = useCallback(() => reset(), [reset]);
 
-  const removeFilter = useCallback(() => {
-    setKey(emptyFilter.key);
-    setValue(emptyFilter.value);
-    setOperator(emptyFilter.operator);
-    setScope(emptyFilter.scope);
-  }, []);
+  const { help: operatorHelpMessage = '', valuePlaceholder } = DEVICE_FILTERING_OPTIONS[operator] || {};
+  const showValue = typeof (filterOptions[operator] || {}).value === 'undefined';
+  const isFilterDefined = Object.values({ key, operator, scope, ...(showValue ? { value } : {}) }).every(thing => !!thing);
 
   const onKeyDown = e => {
-    if (e.key !== 'Enter' || ![key, operator, scope, value].every(thing => !!thing)) {
+    if (e.key !== 'Enter' || !isFilterDefined) {
       return;
     }
     e.preventDefault();
-    onSave({ key, operator, scope, value });
+    handleSubmit(onSave)();
   };
-
-  const { help: operatorHelpMessage = '', valueError: missingValueError, valuePlaceholder } = DEVICE_FILTERING_OPTIONS[operator] || {};
-  const showValue = typeof (filterOptions[operator] || {}).value === 'undefined';
-  const isFilterDefined = Object.values({ key, operator, scope, ...(showValue ? { value } : {}) }).every(thing => !!thing);
-  const attributeError = showErrors && !key ? requiredFieldError : '';
-  const valueError = showErrors && showValue && !value ? missingValueError : '';
 
   return (
     <div className="flexbox align-items-start relative">
@@ -310,7 +320,7 @@ export const FilterItem = ({ attributes, enabledTiers, onChange, onSelect, reset
         <AttributeAutoComplete
           attributes={attributes}
           className={classes.filterItem}
-          error={attributeError}
+          error={keyError?.message}
           filter={{ key, operator, scope, value }}
           label="Attribute"
           onKeyDown={onKeyDown}
@@ -320,8 +330,8 @@ export const FilterItem = ({ attributes, enabledTiers, onChange, onSelect, reset
         <Select
           className={classes.operator}
           // the helptext goes under the value input, so give way to the value error there
-          helperText={!valueError && operatorHelpMessage && <span className={classes.operatorHelp}>{operatorHelpMessage}</span>}
-          onChange={updateFilterOperator}
+          helperText={!valueError && operatorHelpMessage && <span className="no-wrap">{operatorHelpMessage}</span>}
+          onChange={({ target: { value: changedOperator } }) => onOperatorChange(changedOperator)}
           options={Object.values(filterOptions)}
           selectionAttribute="key"
           value={operator}
@@ -330,8 +340,8 @@ export const FilterItem = ({ attributes, enabledTiers, onChange, onSelect, reset
         {showValue && ValueInput && (
           <ValueInput
             classes={classes}
-            error={valueError}
-            onChange={setValue}
+            error={valueError?.message}
+            onChange={onValueChange}
             onKeyDown={onKeyDown}
             options={valueOptions}
             placeholder={valuePlaceholder}
