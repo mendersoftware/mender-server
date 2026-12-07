@@ -272,7 +272,7 @@ func (h ManagementController) Playback(c *gin.Context) {
 		return
 	}
 
-	sleepInterval := c.Param(PlaybackSleepIntervalMsField)
+	sleepInterval := c.Query(PlaybackSleepIntervalMsField)
 	sleepMilliseconds := uint(app.DefaultPlaybackSleepIntervalMs)
 	if len(sleepInterval) > 1 {
 		n, err := strconv.ParseUint(sleepInterval, 10, 32)
