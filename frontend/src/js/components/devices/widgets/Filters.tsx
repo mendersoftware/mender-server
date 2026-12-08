@@ -11,11 +11,13 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
 
 import { Add as AddIcon } from '@mui/icons-material';
 // material ui
 import { Button, Chip, Collapse, Divider, Typography } from '@mui/material';
+import { makeStyles } from 'tss-react/mui';
 
 import EnterpriseNotification from '@northern.tech/common-ui/EnterpriseNotification';
 import { InfoHintContainer } from '@northern.tech/common-ui/InfoHint';
@@ -35,8 +37,9 @@ import {
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeviceAttributes, saveGlobalSettings, setDeviceListState } from '@northern.tech/store/thunks';
 import { filtersFilter } from '@northern.tech/store/utils';
-import { deepCompare, toggle } from '@northern.tech/utils/helpers';
+import { deepCompare } from '@northern.tech/utils/helpers';
 
+import type { FilterFormValues } from './FilterItem';
 import FilterItem from './FilterItem';
 
 const { setDeviceFilters } = storeActions;
@@ -51,9 +54,15 @@ const MAX_PREVIOUS_FILTERS_COUNT = 3;
 const filterDefinedFilters = (filters: DeviceFilter[]) =>
   filters.filter(filtersFilter).filter(item => item.key && (item.value !== '' || DEVICE_FILTERING_OPTIONS[item.operator]?.value !== undefined));
 
+const useStyles = makeStyles()(theme => ({
+  addButton: { minHeight: theme.spacing(5) }
+}));
+
 export const Filters = ({ className = '', onGroupClick, open }) => {
-  const [reset, setReset] = useState(false);
-  const [newFilter, setNewFilter] = useState(emptyFilter);
+  const { classes } = useStyles();
+  const methods = useForm<FilterFormValues>({ defaultValues: emptyFilter });
+  const { control, handleSubmit, reset } = methods;
+  const newFilter = useWatch({ control });
 
   const dispatch = useAppDispatch();
   const { canManageUsers } = useAppSelector(getUserCapabilities);
@@ -102,9 +111,9 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
     updatedFilter => {
       saveUpdatedFilter(updatedFilter);
       handleFilterChange([...filters, updatedFilter]);
-      setReset(toggle);
+      reset();
     },
-    [filters, handleFilterChange, saveUpdatedFilter]
+    [filters, handleFilterChange, reset, saveUpdatedFilter]
   );
 
   const resetIdFilter = () => dispatch(setDeviceListState({ selectedId: undefined, setOnly: true }));
@@ -120,12 +129,11 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
   const clearFilters = () => {
     handleFilterChange([]);
     resetIdFilter();
-    setReset(toggle);
+    reset();
   };
 
-  const onAddClick = () => updateFilter(newFilter);
-
   const isFilterDefined = newFilter.key && newFilter.operator && (newFilter.value || DEVICE_FILTERING_OPTIONS[newFilter.operator].value !== undefined);
+
   const currentFilters = filters.filter(filtersFilter);
   const isFiltering = !!currentFilters.length || isFilterDefined;
   return (
@@ -154,24 +162,12 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
             <EnterpriseNotification id={BENEFITS.dynamicGroups.id} />
           </InfoHintContainer>
         </div>
-        <div className="flexbox column">
-          <FilterItem
-            attributes={attributes}
-            enabledTiers={enabledTiers}
-            onChange={setNewFilter}
-            onSelect={applyPreviewFilter}
-            onSave={updateFilter}
-            reset={reset}
-          />
-          <Button
-            className="align-self-start margin-bottom-small"
-            color="info"
-            disabled={!isFilterDefined}
-            onClick={onAddClick}
-            startIcon={<AddIcon />}
-            variant="outlined"
-          >
-            Add rule
+        <div className="flexbox align-items-start gap-x-small margin-top-small margin-bottom-small">
+          <FormProvider {...methods}>
+            <FilterItem attributes={attributes} enabledTiers={enabledTiers} onSelect={applyPreviewFilter} onSave={updateFilter} />
+          </FormProvider>
+          <Button className={classes.addButton} onClick={handleSubmit(updateFilter)} startIcon={<AddIcon />} variant="contained">
+            Add
           </Button>
         </div>
         {!!filters.length && (

@@ -11,12 +11,16 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import { useEffect } from 'react';
+import { FormProvider, useForm, useWatch } from 'react-hook-form';
+
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 
 import { render } from '@/testUtils';
+import { emptyFilter } from '@northern.tech/store/constants';
 import { undefineds } from '@northern.tech/testing/mockData';
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 
@@ -30,10 +34,26 @@ describe('FilterItem Component', () => {
     { key: 'created_ts', value: 'First request', scope: 'system', category: 'system', priority: 2 }
   ];
 
-  const renderFilterItem = props =>
+  const FormWrapper = ({ children, onChange, onSubmit }) => {
+    const methods = useForm({ defaultValues: emptyFilter });
+    const values = useWatch({ control: methods.control });
+    useEffect(() => {
+      onChange(values);
+    }, [onChange, values]);
+    return (
+      <FormProvider {...methods}>
+        {children}
+        <button onClick={methods.handleSubmit(onSubmit)}>Add</button>
+      </FormProvider>
+    );
+  };
+
+  const renderFilterItem = ({ onChange = vi.fn(), onSubmit = vi.fn(), ...props }: Record<string, unknown> = {}) =>
     render(
       <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <FilterItem attributes={attributes} enabledTiers={[]} onChange={vi.fn()} onSave={vi.fn()} onSelect={vi.fn()} {...props} />
+        <FormWrapper onChange={onChange} onSubmit={onSubmit}>
+          <FilterItem attributes={attributes} enabledTiers={[]} onSave={vi.fn()} onSelect={vi.fn()} {...props} />
+        </FormWrapper>
       </LocalizationProvider>
     );
 
@@ -50,6 +70,23 @@ describe('FilterItem Component', () => {
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });
 
+  it('shows the missing fields only once adding is attempted and clears them as they get filled in', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onSubmit = vi.fn();
+    renderFilterItem({ onSubmit });
+    expect(screen.queryByText('This field is required.')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Add' }));
+    expect(await screen.findByText('This field is required.')).toBeVisible();
+    expect(screen.getByText('Enter a value to compare.')).toBeVisible();
+    expect(onSubmit).not.toHaveBeenCalled();
+    await selectAttribute(user, /Current artifact/);
+    expect(screen.queryByText('This field is required.')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('combobox', { name: '' }));
+    await user.click(screen.getByRole('option', { name: 'exists' }));
+    expect(screen.queryByText('Enter a value to compare.')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Add' }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith({ key: 'artifact_name', operator: '$exists', scope: 'inventory', value: '' }, expect.anything()));
+  });
   it('implies the value of the test device attribute without showing an input', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const onChange = vi.fn();
