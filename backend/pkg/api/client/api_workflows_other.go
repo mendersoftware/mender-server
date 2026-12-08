@@ -170,6 +170,12 @@ func (a *WorkflowsOtherAPIService) JobStructureExecute(r ApiJobStructureRequest)
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return localVarReturnValue, nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 24 {
+		return localVarReturnValue, nil, reportError("id must have less than 24 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -528,6 +534,12 @@ func (a *WorkflowsOtherAPIService) StartBatchWorkflowsExecute(r ApiStartBatchWor
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.name) < 0 {
+		return localVarReturnValue, nil, reportError("name must have at least 0 elements")
+	}
+	if strlen(r.name) > 256 {
+		return localVarReturnValue, nil, reportError("name must have less than 256 elements")
+	}
 	if r.requestBody == nil {
 		return localVarReturnValue, nil, reportError("requestBody is required and must be specified")
 	}
@@ -672,6 +684,12 @@ func (a *WorkflowsOtherAPIService) StartWorkflowExecute(r ApiStartWorkflowReques
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.name) < 0 {
+		return localVarReturnValue, nil, reportError("name must have at least 0 elements")
+	}
+	if strlen(r.name) > 256 {
+		return localVarReturnValue, nil, reportError("name must have less than 256 elements")
+	}
 	if r.requestBody == nil {
 		return localVarReturnValue, nil, reportError("requestBody is required and must be specified")
 	}

@@ -18,11 +18,20 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
+
+	"github.com/mendersoftware/mender-server/pkg/rest.utils"
+	"github.com/mendersoftware/mender-server/pkg/rules"
 )
 
 // GetJobByID responds to GET /api/jobs/:id
 func (h WorkflowController) GetJobByID(c *gin.Context) {
-	var id = c.Param("id")
+	id, err := rest.PathParam(c, "id",
+		validation.Required, rules.Func(rules.ObjectId))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	job, err := h.dataStore.GetJobByID(c, id)
 	if err != nil {

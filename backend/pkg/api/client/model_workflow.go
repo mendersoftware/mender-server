@@ -21,8 +21,10 @@ var _ MappedNullable = &Workflow{}
 
 // Workflow struct for Workflow
 type Workflow struct {
-	Name string `json:"name"`
-	Description *string `json:"description,omitempty"`
+	// Human-readable name consisting of up to 256 valid UTF-8 encoded, graphic Unicode characters (letters, marks, numbers, punctuation, symbols and spaces). 
+	Name string `json:"name" validate:"regexp=^[^\\\\x00-\\\\x1F\\\\x7F-\\\\x9F]*$"`
+	// Free-form text consisting of up to 4096 valid UTF-8 encoded, graphic Unicode characters (letters, marks, numbers, punctuation, symbols and spaces), tabs and line breaks. 
+	Description *string `json:"description,omitempty" validate:"regexp=^[^\\\\x00-\\\\x08\\\\x0B\\\\x0C\\\\x0E-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	Version int32 `json:"version"`
 	Schemaversion *int32 `json:"schemaversion,omitempty"`
 	Tasks []Task `json:"tasks"`

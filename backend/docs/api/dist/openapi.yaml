@@ -7338,7 +7338,7 @@ paths:
           description: Workflow identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/Name'
       requestBody:
         description: Contains the definition of the job to be started.
         content:
@@ -7377,7 +7377,7 @@ paths:
           description: Workflow identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/Name'
       requestBody:
         description: Contains the definition of the job to be started.
         content:
@@ -7456,7 +7456,7 @@ paths:
           description: Job identifier
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/ObjectId'
       responses:
         '200':
           description: Successful query
@@ -10789,7 +10789,7 @@ components:
       type: object
       properties:
         name:
-          type: string
+          $ref: '#/components/schemas/Name'
         type:
           type: string
         retries:
@@ -10813,9 +10813,9 @@ components:
       type: object
       properties:
         name:
-          type: string
+          $ref: '#/components/schemas/Name'
         description:
-          type: string
+          $ref: '#/components/schemas/Text'
         version:
           type: integer
         schemaversion:

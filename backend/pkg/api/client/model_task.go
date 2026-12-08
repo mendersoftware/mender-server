@@ -21,7 +21,8 @@ var _ MappedNullable = &Task{}
 
 // Task Task definition
 type Task struct {
-	Name string `json:"name"`
+	// Human-readable name consisting of up to 256 valid UTF-8 encoded, graphic Unicode characters (letters, marks, numbers, punctuation, symbols and spaces). 
+	Name string `json:"name" validate:"regexp=^[^\\\\x00-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	Type string `json:"type"`
 	Retries *int32 `json:"retries,omitempty"`
 	RetryDelaySeconds *int32 `json:"retryDelaySeconds,omitempty"`
