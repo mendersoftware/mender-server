@@ -28,6 +28,7 @@ import (
 
 	"github.com/mendersoftware/mender-server/pkg/log"
 	"github.com/mendersoftware/mender-server/pkg/rest.utils"
+	"github.com/mendersoftware/mender-server/pkg/rules"
 
 	"github.com/mendersoftware/mender-server/services/workflows/client/nats"
 	"github.com/mendersoftware/mender-server/services/workflows/model"
@@ -95,10 +96,8 @@ func (h WorkflowController) RegisterWorkflow(c *gin.Context) {
 		})
 		return
 	}
-	if workflow.Name == "" {
-		c.JSON(http.StatusBadRequest, gin.H{
-			"error": "Workflow missing name",
-		})
+	if err := workflow.Validate(); err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
 		return
 	}
 	_, err = h.dataStore.InsertWorkflows(c, workflow)
@@ -166,7 +165,13 @@ func (h WorkflowController) startWorkflowGetJob(
 func (h WorkflowController) StartWorkflow(c *gin.Context) {
 	l := log.FromContext(c.Request.Context())
 
-	var name string = c.Param("name")
+	name, err := rest.PathParam(c, "name",
+		validation.Required, rules.Func(rules.Name))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
 	l.Infof("StartWorkflow starting workflow %s", name)
 
 	var inputParameters map[string]interface{}
@@ -217,7 +222,12 @@ func (h WorkflowController) StartWorkflow(c *gin.Context) {
 func (h WorkflowController) StartBatchWorkflows(c *gin.Context) {
 	l := log.FromContext(c.Request.Context())
 
-	var name string = c.Param("name")
+	name, err := rest.PathParam(c, "name",
+		validation.Required, rules.Func(rules.Name))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 	l.Infof("StartWorkflow starting workflow %s", name)
 
 	var inputParametersBatch []map[string]interface{}

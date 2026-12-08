@@ -37,7 +37,7 @@ func TestGetJobByID(t *testing.T) {
 		Name: "test",
 	}
 	mockedJob := &model.Job{
-		ID:           "123456",
+		ID:           "123456789012345678901234",
 		WorkflowName: workflow.Name,
 	}
 
@@ -75,7 +75,7 @@ func TestGetJobByIDNotFound(t *testing.T) {
 		Name: "test",
 	}
 	mockedJob := &model.Job{
-		ID:           "123456",
+		ID:           "123456789012345678901234",
 		WorkflowName: workflow.Name,
 	}
 

@@ -832,7 +832,25 @@ func TestRegisterWorkflowBadRequestIncompletePayload(t *testing.T) {
 func TestRegisterWorkflowBadRequestMissingName(t *testing.T) {
 	dataStore := mocks.NewDataStore(t)
 
-	payload := `{}`
+	payload := `{
+		"tasks": [
+			{
+				"name": "test_http_call",
+				"type": "http",
+				"http": {
+					"uri": "http://localhost:8000",
+					"method": "POST",
+					"body": "{\"device_id\": \"${workflow.input.device_id}\"}",
+					"connectionTimeOut": 1000,
+					"readTimeOut": 1000
+				}
+			}
+		],
+		"inputParameters": [
+			"device_id"
+		],
+		"schemaVersion": 1
+	}`
 	req, err := http.NewRequest(http.MethodPost, APIURLWorkflows, strings.NewReader(payload))
 	assert.NoError(t, err)
 
@@ -851,7 +869,7 @@ func TestRegisterWorkflowBadRequestMissingName(t *testing.T) {
 	assert.True(t, ok)
 
 	expectedBody := gin.H{
-		"error": "Workflow missing name",
+		"error": "name: cannot be blank.",
 	}
 	assert.Equal(t, expectedBody["error"], value)
 }
@@ -867,7 +885,28 @@ func TestRegisterWorkflowAlreadyExists(t *testing.T) {
 		mocklib.AnythingOfType("[]model.Workflow"),
 	).Return(1, store.ErrWorkflowAlreadyExists)
 
-	payload := `{"name": "workflow"}`
+	payload := `{
+		"name": "workflow",
+		"description": "Test workflow",
+		"version": 4,
+		"tasks": [
+			{
+				"name": "test_http_call",
+				"type": "http",
+				"http": {
+					"uri": "http://localhost:8000",
+					"method": "POST",
+					"body": "{\"device_id\": \"${workflow.input.device_id}\"}",
+					"connectionTimeOut": 1000,
+					"readTimeOut": 1000
+				}
+			}
+		],
+		"inputParameters": [
+			"device_id"
+		],
+		"schemaVersion": 1
+	}`
 	req, err := http.NewRequest(http.MethodPost, APIURLWorkflows, strings.NewReader(payload))
 	assert.NoError(t, err)
 
