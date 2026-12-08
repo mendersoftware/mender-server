@@ -398,54 +398,65 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 			DeviceID            string `bson:"deviceid"`
 			DeploymentID        string `bson:"deploymentid"`
 		}
-		err = utils.CopyUpsertCollection(ctx,
+		err = utils.CopyBulkWriteColleciton(ctx,
 			db.Collection(CollectionDevices),
 			legacyDB.Collection(legacyCollectionDeviceDeploymentLogs),
-			func(doc DeploymentLogExt) any {
-				return bson.D{{
-					Key:   StorageKeyDeviceDeploymentDeploymentID,
-					Value: doc.DeploymentID,
-				}, {
-					Key:   StorageKeyDeviceDeploymentDeviceId,
-					Value: doc.DeviceID,
-				}, {
-					Key:   StorageKeyTenantId,
-					Value: tenantID,
-				}}
-			}, func(doc DeploymentLogExt) any {
-				return bson.D{{Key: "$set", Value: bson.D{
-					{Key: "log", Value: doc.DeploymentLog},
-				}}}
+			func(doc DeploymentLogExt) mongo.WriteModel {
+				return mongo.NewUpdateOneModel().
+					SetFilter(bson.D{{
+						Key:   StorageKeyDeviceDeploymentDeploymentID,
+						Value: doc.DeploymentID,
+					}, {
+						Key:   StorageKeyDeviceDeploymentDeviceId,
+						Value: doc.DeviceID,
+					}, {
+						Key:   StorageKeyTenantId,
+						Value: tenantID,
+					}, {
+						Key:   StorageKeyDeviceDeploymentDeleted,
+						Value: nil,
+					}}).
+					SetUpdate(bson.D{
+						{Key: "$set", Value: bson.D{
+							{Key: "log", Value: doc.DeploymentLog},
+						}},
+					})
 			},
 		)
 		if err != nil {
 			return fmt.Errorf("[%s] failed to migrate DeviceDeployments: %w", dbName, err)
 		}
-		err = utils.CopyCollection(ctx,
+		err = utils.CopyBulkWriteColleciton(ctx,
 			db.Collection(CollectionSettings),
 			legacyDB.Collection(CollectionSettings),
-			func(doc model.StorageSettings) Settings {
-				return Settings{
-					Storage:  &doc,
-					TenantID: tenantID,
-				}
+			func(doc model.StorageSettings) mongo.WriteModel {
+				return mongo.NewReplaceOneModel().
+					SetFilter(bson.D{
+						{Key: StorageKeyId, Value: tenantID},
+					}).
+					SetReplacement(Settings{
+						Storage:  &doc,
+						TenantID: tenantID,
+					}).
+					SetUpsert(true)
 			})
 		if err != nil {
 			return fmt.Errorf("[%s] failed to migrate storage settings: %w", dbName, err)
 		}
-		err = utils.CopyUpsertCollection(ctx,
+		err = utils.CopyBulkWriteColleciton(ctx,
 			db.Collection(CollectionSettings),
 			legacyDB.Collection(legacyCollectionLimits),
-			func(doc model.Limit) any {
-				return bson.D{
-					{Key: "_id", Value: tenantID},
-				}
-			}, func(doc model.Limit) any {
-				return bson.D{
-					{Key: "$push", Value: bson.D{
-						{Key: "limits", Value: doc},
-					}},
-				}
+			func(doc model.Limit) mongo.WriteModel {
+				return mongo.NewUpdateOneModel().
+					SetFilter(bson.D{
+						{Key: StorageKeyId, Value: tenantID},
+					}).
+					SetUpdate(bson.D{
+						{Key: "$push", Value: bson.D{
+							{Key: "limits", Value: doc},
+						}},
+					}).
+					SetUpsert(true)
 			},
 			utils.WithFindOptions(options.Find().
 				SetProjection(bson.M{

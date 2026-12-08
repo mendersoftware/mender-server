@@ -17,6 +17,7 @@ package utils_test
 import (
 	"context"
 	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -319,7 +320,7 @@ func TestCopyCollection(t *testing.T) {
 	}
 }
 
-func TestCopyUpsertCollection(t *testing.T) {
+func TestCopyBulkWriteColleciton(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping TestCopyUpsertCollection in short mode.")
 	}
@@ -333,16 +334,21 @@ func TestCopyUpsertCollection(t *testing.T) {
 			{Key: "doubled", Value: doc.Value * 2},
 		}}}
 	}
+	writeModelUpdate := func(doc srcDoc) *mongo.UpdateOneModel {
+		return mongo.NewUpdateOneModel().
+			SetFilter(dstQuery(doc)).
+			SetUpdate(dstUpdate(doc)).
+			SetUpsert(true)
+	}
 
 	testCases := []struct {
 		Name string
 
-		CTX       context.Context
-		SrcDocs   []any
-		DstDocs   []any
-		DstQuery  func(doc srcDoc) any
-		DstUpdate func(doc srcDoc) any
-		Opts      []CopyOption
+		CTX        context.Context
+		SrcDocs    []any
+		DstDocs    []any
+		WriteModel func(doc srcDoc) mongo.WriteModel
+		Opts       []CopyOption
 
 		Expected []dstDoc
 		Error    string
@@ -382,13 +388,13 @@ func TestCopyUpsertCollection(t *testing.T) {
 			srcDoc{ID: "1", Name: "one", Value: 1},
 			srcDoc{ID: "2", Name: "two", Value: 2},
 		},
-		DstQuery: func(srcDoc) any {
-			return bson.D{{Key: "_id", Value: "merged"}}
-		},
-		DstUpdate: func(doc srcDoc) any {
-			return bson.D{{Key: "$inc", Value: bson.D{
-				{Key: "doubled", Value: doc.Value * 2},
-			}}}
+		WriteModel: func(doc srcDoc) mongo.WriteModel {
+			return mongo.NewUpdateOneModel().
+				SetFilter(bson.D{{Key: "_id", Value: "merged"}}).
+				SetUpdate(bson.D{{Key: "$inc", Value: bson.D{
+					{Key: "doubled", Value: doc.Value * 2},
+				}}}).
+				SetUpsert(true)
 		},
 
 		Expected: []dstDoc{
@@ -433,9 +439,10 @@ func TestCopyUpsertCollection(t *testing.T) {
 		SrcDocs: []any{
 			srcDoc{ID: "1", Name: "one", Value: 1},
 		},
-		DstUpdate: func(doc srcDoc) any {
-			// Update documents must only contain update operators
-			return bson.D{{Key: "name", Value: doc.Name}}
+
+		WriteModel: func(doc srcDoc) mongo.WriteModel {
+			return writeModelUpdate(doc).
+				SetUpdate(bson.D{{Key: "name", Value: doc.Name}})
 		},
 
 		Expected: []dstDoc{},
@@ -477,8 +484,9 @@ func TestCopyUpsertCollection(t *testing.T) {
 		Name: "ok/last write wins across batches",
 
 		SrcDocs: genSrcDocs(25),
-		DstQuery: func(srcDoc) any {
-			return bson.D{{Key: "_id", Value: "merged"}}
+		WriteModel: func(doc srcDoc) mongo.WriteModel {
+			return writeModelUpdate(doc).
+				SetFilter(bson.D{{Key: "_id", Value: "merged"}})
 		},
 		Opts: []CopyOption{sortByID(), WithBatchSize(10)},
 
@@ -491,13 +499,14 @@ func TestCopyUpsertCollection(t *testing.T) {
 		// $inc detects batches being re-sent: every source document
 		// must be applied exactly once.
 		SrcDocs: genSrcDocs(25),
-		DstQuery: func(srcDoc) any {
-			return bson.D{{Key: "_id", Value: "merged"}}
-		},
-		DstUpdate: func(doc srcDoc) any {
-			return bson.D{{Key: "$inc", Value: bson.D{
-				{Key: "doubled", Value: doc.Value * 2},
-			}}}
+
+		WriteModel: func(doc srcDoc) mongo.WriteModel {
+			return mongo.NewUpdateOneModel().
+				SetFilter(bson.D{{Key: "_id", Value: "merged"}}).
+				SetUpdate(bson.D{{Key: "$inc", Value: bson.D{
+					{Key: "doubled", Value: doc.Value * 2},
+				}}}).
+				SetUpsert(true)
 		},
 		Opts: []CopyOption{WithBatchSize(10)},
 
@@ -522,32 +531,17 @@ func TestCopyUpsertCollection(t *testing.T) {
 		Expected: []dstDoc{},
 		Error:    "invalid batch size",
 	}, {
-		Name: "error/ordered write stops at failing document",
-
-		// Ordered bulk writes: documents before the failing one are
-		// written, the failing document and everything after it is not.
-		SrcDocs: genSrcDocs(25),
-		DstUpdate: func(doc srcDoc) any {
-			if doc.ID == "012" {
-				return serverRejectedUpdate(doc)
-			}
-			return dstUpdate(doc)
-		},
-		Opts: []CopyOption{sortByID(), WithBatchSize(10)},
-
-		Expected: genDstDocs(0, 12),
-		Error:    "failed to copy documents",
-	}, {
 		Name: "error/client-side validation rejects whole batch",
 
 		// The driver validates update documents before sending, so an
 		// invalid update discards the entire batch it belongs to.
 		SrcDocs: genSrcDocs(25),
-		DstUpdate: func(doc srcDoc) any {
+		WriteModel: func(doc srcDoc) mongo.WriteModel {
+			model := writeModelUpdate(doc)
 			if doc.ID == "012" {
-				return bson.D{{Key: "name", Value: doc.Name}}
+				model.SetUpdate(bson.D{{Key: "name", Value: doc.Name}})
 			}
-			return dstUpdate(doc)
+			return model
 		},
 		Opts: []CopyOption{sortByID(), WithBatchSize(10)},
 
@@ -557,15 +551,16 @@ func TestCopyUpsertCollection(t *testing.T) {
 		Name: "error/failure in last partial batch",
 
 		SrcDocs: genSrcDocs(25),
-		DstUpdate: func(doc srcDoc) any {
+		WriteModel: func(doc srcDoc) mongo.WriteModel {
+			model := writeModelUpdate(doc)
 			if doc.ID == "022" {
-				return serverRejectedUpdate(doc)
+				model.SetUpdate(serverRejectedUpdate(doc))
 			}
-			return dstUpdate(doc)
+			return model
 		},
 		Opts: []CopyOption{sortByID(), WithBatchSize(10)},
 
-		Expected: genDstDocs(0, 22),
+		Expected: slices.Delete(genDstDocs(0, 25), 22, 23),
 		Error:    "failed to copy documents",
 	}}
 
@@ -576,16 +571,14 @@ func TestCopyUpsertCollection(t *testing.T) {
 			if ctx == nil {
 				ctx = db.CTX()
 			}
-			query := dstQuery
-			update := dstUpdate
-			if tc.DstQuery != nil {
-				query = tc.DstQuery
+			writeModel := func(doc srcDoc) mongo.WriteModel {
+				return writeModelUpdate(doc)
 			}
-			if tc.DstUpdate != nil {
-				update = tc.DstUpdate
+			if tc.WriteModel != nil {
+				writeModel = tc.WriteModel
 			}
 
-			err := CopyUpsertCollection(ctx, dst, src, query, update, tc.Opts...)
+			err := CopyBulkWriteColleciton(ctx, dst, src, writeModel, tc.Opts...)
 			if tc.Error != "" {
 				assert.ErrorContains(t, err, tc.Error)
 			} else {

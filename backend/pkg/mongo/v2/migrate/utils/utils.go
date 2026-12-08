@@ -98,11 +98,10 @@ func CopyCollection[S, T any](
 	return nil
 }
 
-func CopyUpsertCollection[T any](
+func CopyBulkWriteColleciton[T any](
 	ctx context.Context,
 	dst, src *mongo.Collection,
-	dstQuery func(doc T) any,
-	dstUpdate func(doc T) any,
+	writeModel func(doc T) mongo.WriteModel,
 	opts ...CopyOption,
 ) error {
 	opt := copyOptions{
@@ -126,17 +125,12 @@ func CopyUpsertCollection[T any](
 		if err != nil {
 			return fmt.Errorf("failed to decode document: %w", err)
 		}
-		writeModels = append(writeModels, mongo.NewUpdateOneModel().
-			SetFilter(dstQuery(doc)).
-			SetUpdate(dstUpdate(doc)).
-			SetUpsert(true))
+		writeModels = append(writeModels, writeModel(doc))
 		if len(writeModels) < cap(writeModels) {
 			continue
 		}
-		// NOTE: Since upserts are sensitive to order, these bulk writes needs
-		// to be ordered to be correct.
 		_, err = dst.BulkWrite(ctx, writeModels, options.BulkWrite().
-			SetOrdered(true))
+			SetOrdered(false))
 		if err != nil {
 			return fmt.Errorf("failed to copy documents: %w", err)
 		}
@@ -147,7 +141,7 @@ func CopyUpsertCollection[T any](
 	}
 	if len(writeModels) > 0 {
 		_, err = dst.BulkWrite(ctx, writeModels, options.BulkWrite().
-			SetOrdered(true))
+			SetOrdered(false))
 		if err != nil {
 			return fmt.Errorf("failed to copy documents: %w", err)
 		}
