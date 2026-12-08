@@ -11,21 +11,22 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import { useCallback, useEffect } from 'react';
-import { FormProvider, useForm, useWatch } from 'react-hook-form';
+import { useCallback, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { FormProvider, useForm } from 'react-hook-form';
 
-import { Add as AddIcon } from '@mui/icons-material';
+import { Add as AddIcon, ArrowDropDown as ArrowDropDownIcon, ArrowDropUp as ArrowDropUpIcon } from '@mui/icons-material';
 // material ui
-import { Button, Chip, Collapse, Divider, Typography } from '@mui/material';
+import { Button, Chip, Collapse, Menu, MenuItem, Tooltip, Typography, alpha, chipClasses } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
 import EnterpriseNotification from '@northern.tech/common-ui/EnterpriseNotification';
 import { InfoHintContainer } from '@northern.tech/common-ui/InfoHint';
-import MenderTooltip from '@northern.tech/common-ui/helptips/MenderTooltip';
 import storeActions from '@northern.tech/store/actions';
 import { BENEFITS, DEVICE_FILTERING_OPTIONS, emptyFilter } from '@northern.tech/store/constants';
 import type { DeviceFilter } from '@northern.tech/store/devicesSlice';
 import {
+  getDeviceFilterChanges,
   getDeviceFilters,
   getEnabledTiers,
   getFilterAttributes,
@@ -54,21 +55,91 @@ const MAX_PREVIOUS_FILTERS_COUNT = 3;
 const filterDefinedFilters = (filters: DeviceFilter[]) =>
   filters.filter(filtersFilter).filter(item => item.key && (item.value !== '' || DEVICE_FILTERING_OPTIONS[item.operator]?.value !== undefined));
 
+const getFilterValueLabel = ({ operator, value }: DeviceFilter) => {
+  if (operator === DEVICE_FILTERING_OPTIONS.$exists.key || operator === DEVICE_FILTERING_OPTIONS.$nexists.key) {
+    return '';
+  }
+  return operator === DEVICE_FILTERING_OPTIONS.$regex.key ? `${value}.*` : value;
+};
+
 const useStyles = makeStyles()(theme => ({
-  addButton: { minHeight: theme.spacing(5) }
+  addButton: { minHeight: theme.spacing(5) },
+  filterList: {
+    flexWrap: 'wrap',
+    rowGap: theme.spacing(1),
+    [`.${chipClasses.label}`]: { whiteSpace: 'normal' }
+  },
+  backgroundInconsistency: {
+    backgroundColor: alpha(theme.palette.primary.main, theme.palette.action.hoverOpacity)
+  },
+  savedFilter: {
+    backgroundColor: theme.palette.action.hover
+  }
 }));
+
+const MaybeWrapper = ({ children, disabled }: { children: ReactNode; disabled: boolean }) =>
+  disabled ? (
+    <Tooltip arrow title="View only. Contact admin to edit.">
+      <div>{children}</div>
+    </Tooltip>
+  ) : (
+    children
+  );
+
+type SaveFilterMenuProps = {
+  canSave: boolean;
+  canSaveChanges: boolean;
+  hasPendingChanges: boolean;
+  onSaveAsNew: () => void;
+  onSaveChanges: () => void;
+};
+
+const SaveFilterMenu = ({ canSave, canSaveChanges, hasPendingChanges, onSaveAsNew, onSaveChanges }: SaveFilterMenuProps) => {
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const { classes } = useStyles();
+
+  const onSelect = (action: () => void) => {
+    setAnchorEl(null);
+    action();
+  };
+
+  if (!hasPendingChanges || !canSaveChanges) {
+    return (
+      <Button disabled={!canSave} onClick={() => onSelect(onSaveAsNew)}>
+        Save as new group
+      </Button>
+    );
+  }
+
+  return (
+    <>
+      <Button
+        className={anchorEl ? classes.backgroundInconsistency : ''}
+        disabled={!canSave}
+        endIcon={anchorEl ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
+        onClick={({ currentTarget }) => setAnchorEl(currentTarget)}
+      >
+        Save filter
+      </Button>
+      <Menu anchorEl={anchorEl} onClose={() => setAnchorEl(null)} open={!!anchorEl}>
+        <MenuItem onClick={() => onSelect(onSaveChanges)}>Save changes</MenuItem>
+        <MenuItem onClick={() => onSelect(onSaveAsNew)}>Save as new group</MenuItem>
+      </Menu>
+    </>
+  );
+};
 
 export const Filters = ({ className = '', onGroupClick, open }) => {
   const { classes } = useStyles();
   const methods = useForm<FilterFormValues>({ defaultValues: emptyFilter });
-  const { control, handleSubmit, reset } = methods;
-  const newFilter = useWatch({ control });
+  const { handleSubmit, reset } = methods;
 
   const dispatch = useAppDispatch();
-  const { canManageUsers } = useAppSelector(getUserCapabilities);
+  const { canManageUsers, canManageDevices } = useAppSelector(getUserCapabilities);
   const { groupFilters, selectedGroup } = useAppSelector(getSelectedGroupInfo);
   const attributes = useAppSelector(getFilterAttributes);
   const filters = useAppSelector(getDeviceFilters);
+  const { hasPendingChanges, pendingFilters } = useAppSelector(getDeviceFilterChanges);
   const enabledTiers = useAppSelector(getEnabledTiers);
   const isEnterprise = useAppSelector(getIsEnterprise);
   const { previousFilters = [] } = useAppSelector(getGlobalSettings);
@@ -126,43 +197,67 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
     handleFilterChange(changedFilters);
   };
 
-  const clearFilters = () => {
-    handleFilterChange([]);
-    resetIdFilter();
+  // undoing changes restores the saved filters of the selected group or clears all filters if there is nothing saved to go back to
+  const onUndoChanges = () => {
+    if (filters.some(({ key }) => key === 'id')) {
+      resetIdFilter();
+    }
+    handleFilterChange(groupFilters);
     reset();
   };
 
-  const isFilterDefined = newFilter.key && newFilter.operator && (newFilter.value || DEVICE_FILTERING_OPTIONS[newFilter.operator].value !== undefined);
-
   const currentFilters = filters.filter(filtersFilter);
-  const isFiltering = !!currentFilters.length || isFilterDefined;
+  const canSave = isEnterprise && !!currentFilters.length && canManageDevices;
   return (
     <Collapse in={open} timeout="auto" unmountOnExit>
-      <div className={`${className} filter-wrapper`}>
-        <div className="flexbox">
-          <Typography>Devices matching:</Typography>
-          <div className="margin-left-small filter-list">
-            {currentFilters.map(item => (
-              <Chip
-                className="margin-right-small"
-                key={`filter-${item.key}-${item.operator}-${item.value}`}
-                label={`${getFilterLabelByKey(item.key, attributes)} ${DEVICE_FILTERING_OPTIONS[item.operator].shortform} ${
-                  item.operator !== DEVICE_FILTERING_OPTIONS.$exists.key && item.operator !== DEVICE_FILTERING_OPTIONS.$nexists.key
-                    ? item.operator === DEVICE_FILTERING_OPTIONS.$regex.key
-                      ? `${item.value}.*`
-                      : item.value
-                    : ''
-                }`}
-                size="small"
-                onDelete={() => removeFilter(item)}
-              />
-            ))}
+      <div className={`${className} padding-small`}>
+        {(!!currentFilters.length || hasPendingChanges) && (
+          <div className="flexbox align-items-center margin-bottom">
+            <Typography className="margin-right-small" color="text.secondary">
+              Filter:
+            </Typography>
+            <div className={`flexbox align-items-center gap-x-small ${classes.filterList}`}>
+              {currentFilters.map(item => {
+                const isPending = pendingFilters.some(filter => deepCompare(filter, item));
+                return (
+                  <Chip
+                    className={isPending ? classes.backgroundInconsistency : classes.savedFilter}
+                    color={isPending ? 'primary' : 'default'}
+                    key={`filter-${item.key}-${item.operator}-${item.value}`}
+                    label={`${getFilterLabelByKey(item.key, attributes)} ${DEVICE_FILTERING_OPTIONS[item.operator].shortform} ${getFilterValueLabel(item)}`}
+                    onDelete={() => removeFilter(item)}
+                    variant="outlined"
+                  />
+                );
+              })}
+              {groupFilters.length && hasPendingChanges ? (
+                <Button color="inherit" onClick={onUndoChanges}>
+                  Undo changes
+                </Button>
+              ) : (
+                <Button color="inherit" onClick={() => handleFilterChange([])}>
+                  Clear filters
+                </Button>
+              )}
+              <MaybeWrapper disabled={!canManageDevices}>
+                <SaveFilterMenu
+                  canSave={canSave}
+                  canSaveChanges={!!(selectedGroup && groupFilters.length)}
+                  hasPendingChanges={hasPendingChanges}
+                  onSaveAsNew={() => onGroupClick({ asNewGroup: true })}
+                  onSaveChanges={() => onGroupClick({ asNewGroup: false })}
+                />
+              </MaybeWrapper>
+            </div>
           </div>
+        )}
+        <div className="flexbox align-items-center">
+          <Typography variant="caption">Device matching:</Typography>
           <InfoHintContainer>
             <EnterpriseNotification id={BENEFITS.dynamicGroups.id} />
           </InfoHintContainer>
         </div>
-        <div className="flexbox align-items-start gap-x-small margin-top-small margin-bottom-small">
+        <div className="flexbox align-items-start gap-x-small margin-top-x-small margin-bottom-small">
           <FormProvider {...methods}>
             <FilterItem attributes={attributes} enabledTiers={enabledTiers} onSelect={applyPreviewFilter} onSave={updateFilter} />
           </FormProvider>
@@ -170,40 +265,6 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
             Add
           </Button>
         </div>
-        {!!filters.length && (
-          <>
-            <Divider />
-            <div className="flexbox space-between margin-top-small margin-bottom-small">
-              {!groupFilters.length && (
-                <Button disabled={!isFiltering} onClick={clearFilters} variant="outlined" color="info">
-                  Clear filter
-                </Button>
-              )}
-              {isEnterprise ? (
-                <div>
-                  {selectedGroup ? (
-                    !!groupFilters.length && (
-                      <MenderTooltip
-                        title="Saved changes will not change the target devices of any ongoing deployments to this group, but will take effect for new deployments"
-                        arrow
-                      >
-                        <Button variant="contained" onClick={onGroupClick}>
-                          Save group
-                        </Button>
-                      </MenderTooltip>
-                    )
-                  ) : (
-                    <Button variant="contained" onClick={onGroupClick}>
-                      Create group with this filter
-                    </Button>
-                  )}
-                </div>
-              ) : (
-                <div />
-              )}
-            </div>
-          </>
-        )}
       </div>
     </Collapse>
   );

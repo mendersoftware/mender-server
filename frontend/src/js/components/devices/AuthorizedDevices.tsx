@@ -102,13 +102,7 @@ const useStyles = makeStyles()(theme => ({
     borderWidth: 1,
     borderRadius: theme.shape.borderRadius,
     borderColor: theme.palette.divider,
-    marginBottom: 10,
-    [`.filter-list > .MuiChip-root > .MuiChip-label`]: {
-      whiteSpace: 'normal'
-    },
-    ['&.filter-wrapper']: {
-      padding: `${theme.spacing(3)} ${theme.spacing(2)}`
-    }
+    marginBottom: 10
   }
 }));
 

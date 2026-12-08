@@ -110,7 +110,7 @@ const useStyles = makeStyles()(theme => ({
 export const DeviceGroups = () => {
   const [createGroupExplanation, setCreateGroupExplanation] = useState(false);
   const [fromFilters, setFromFilters] = useState(false);
-  const [modifyGroupDialog, setModifyGroupDialog] = useState(false);
+  const [showGroupDialog, setShowGroupDialog] = useState(false);
   const [openIdDialog, setOpenIdDialog] = useState(false);
   const [openPreauth, setOpenPreauth] = useState(false);
   const [removeGroup, setRemoveGroup] = useState('');
@@ -246,7 +246,7 @@ export const DeviceGroups = () => {
   const addDevicesToGroup = tmpDevices => {
     // (save selected devices in state, open dialog)
     setTmpDevices(tmpDevices);
-    setModifyGroupDialog(toggle);
+    setShowGroupDialog(true);
   };
 
   const createGroupFromDialog = (devices, group) => {
@@ -271,17 +271,17 @@ export const DeviceGroups = () => {
       }
       // reached end of list
       setCreateGroupExplanation(false);
-      setModifyGroupDialog(false);
+      setShowGroupDialog(false);
       setFromFilters(false);
     });
   };
 
-  const onGroupClick = () => {
-    if (selectedGroup && groupFilters.length) {
-      return dispatch(updateDynamicGroup({ groupName: selectedGroup, filterPredicates: filters }));
-    }
-    setModifyGroupDialog(true);
-    setFromFilters(true);
+  const updateGroupFromDialog = (groupName, filters) => dispatch(updateDynamicGroup({ groupName, filterPredicates: filters })).unwrap();
+
+  const onGroupClick = ({ asNewGroup = false } = {}) => {
+    setShowGroupDialog(true);
+    setFromFilters(asNewGroup);
+    setTmpDevices([]);
   };
 
   const onRemoveDevicesFromGroup = devices => {
@@ -298,7 +298,7 @@ export const DeviceGroups = () => {
   const openSettingsDialog = () => setOpenIdDialog(toggle);
 
   const onCreateGroupClose = () => {
-    setModifyGroupDialog(false);
+    setShowGroupDialog(false);
     setFromFilters(false);
     setTmpDevices([]);
   };
@@ -396,7 +396,7 @@ export const DeviceGroups = () => {
             onPreauthClick={setOpenPreauth}
             openSettingsDialog={openSettingsDialog}
             removeDevicesFromGroup={onRemoveDevicesFromGroup}
-            showsDialog={showDeviceConnectionDialog || !!removeGroup || modifyGroupDialog || createGroupExplanation || openIdDialog || openPreauth}
+            showsDialog={showDeviceConnectionDialog || !!removeGroup || showGroupDialog || createGroupExplanation || openIdDialog || openPreauth}
           />
         </div>
         <ConfirmModal
@@ -417,9 +417,27 @@ export const DeviceGroups = () => {
           confirmButtonText="Delete group"
           onConfirm={removeCurrentGroup}
         />
-        {modifyGroupDialog && fromFilters && <CreateDynamicGroup onClose={onCreateGroupClose} onCreate={group => createGroupFromDialog(tmpDevices, group)} />}
-        {modifyGroupDialog && !fromFilters && (
-          <CreateGroup addListOfDevices={createGroupFromDialog} selectedDevices={tmpDevices} onClose={onCreateGroupClose} />
+        {showGroupDialog && (
+          <>
+            {tmpDevices.length ? (
+              <CreateGroup addListOfDevices={createGroupFromDialog} selectedDevices={tmpDevices} onClose={onCreateGroupClose} />
+            ) : fromFilters ? (
+              <CreateDynamicGroup onClose={onCreateGroupClose} onCreate={group => createGroupFromDialog(tmpDevices, group)} />
+            ) : (
+              <ConfirmModal
+                open
+                close={onCreateGroupClose}
+                onConfirm={() => updateGroupFromDialog(selectedGroup, filters)}
+                header="Save the changes?"
+                isDanger={false}
+                description={
+                  <>
+                    Updated filter rules apply to <b>new deployments only</b>. Active deployments won&apos;t change. Do you want to continue?
+                  </>
+                }
+              />
+            )}
+          </>
         )}
         {createGroupExplanation && <CreateGroupExplainer isEnterprise={isEnterprise} onClose={() => setCreateGroupExplanation(false)} />}
         <DeviceIdentityDialog open={openIdDialog} onClose={openSettingsDialog} />
