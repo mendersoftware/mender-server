@@ -13,6 +13,7 @@
 //    limitations under the License.
 import type { ComponentType, KeyboardEvent } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { FieldValues } from 'react-hook-form';
 import { useController, useFormContext, useWatch } from 'react-hook-form';
 
 // material ui
@@ -22,7 +23,9 @@ import type { DateView } from '@mui/x-date-pickers';
 import { DateCalendar } from '@mui/x-date-pickers';
 import { makeStyles } from 'tss-react/mui';
 
+import { ControlledSelect } from '@northern.tech/common-ui/forms/ControlledSelect';
 import { Select } from '@northern.tech/common-ui/forms/Select';
+import TextInput from '@northern.tech/common-ui/forms/TextInput';
 import type { FilterOperator } from '@northern.tech/store/constants';
 import { ATTRIBUTE_SCOPES, DEVICE_FILTERING_OPTIONS, TIMEOUTS, dateTimeAttributes, emptyFilter } from '@northern.tech/store/constants';
 import { tryParseDate } from '@northern.tech/store/utils';
@@ -45,11 +48,8 @@ type ValueOption = { id: string; title: string };
 
 type ValueInputProps = {
   classes: Record<'filterItem' | 'valueFilter', string>;
-  error?: string;
-  onChange: (value: string) => void;
   onKeyDown: (event: KeyboardEvent) => void;
   options: ValueOption[];
-  value: string;
 };
 
 type TextValueInputProps = Omit<ValueInputProps, 'options'> & { placeholder?: string };
@@ -63,32 +63,36 @@ type NonStandardAttributeFilter = {
   ValueInput: ComponentType<ValueInputProps> | null;
 };
 
-const TextValueInput = ({ classes, error, onChange, onKeyDown, placeholder, value }: TextValueInputProps) => (
-  <TextField
-    className={classes.valueFilter}
-    error={!!error}
-    helperText={error}
-    label="Value"
-    onChange={({ target: { value = '' } }) => onChange(value)}
-    onKeyDown={onKeyDown}
-    placeholder={placeholder}
-    value={value}
-  />
+const validateValue = (value: string, { operator }: FieldValues) => {
+  const { value: impliedValue, valueError } = DEVICE_FILTERING_OPTIONS[operator as FilterOperator] ?? {};
+  return !!value || typeof impliedValue !== 'undefined' || valueError;
+};
+
+const valueRules = { validate: validateValue };
+
+const TextValueInput = ({ classes, onKeyDown, placeholder }: TextValueInputProps) => (
+  <TextInput className={classes.valueFilter} hint={placeholder} InputProps={{ onKeyDown }} label="Value" name="value" rules={valueRules} width={null} />
 );
 
-const OptionsValueInput = ({ classes, error, onChange, onKeyDown, options, value }: ValueInputProps) => (
-  <Select
-    className={`capitalized ${classes.filterItem}`}
-    error={!!error}
-    helperText={error}
-    label="Value"
-    MenuItemProps={{ className: 'capitalized' }}
-    onChange={({ target: { value = '' } }) => onChange(value)}
-    onKeyDown={onKeyDown}
-    options={options}
-    value={options.some(({ id }) => id === value) ? value : ''}
-  />
-);
+const OptionsValueInput = ({ classes, onKeyDown, options }: ValueInputProps) => {
+  const {
+    field: { onChange, value },
+    fieldState: { error }
+  } = useController<FilterFormValues, 'value'>({ name: 'value', rules: valueRules });
+  return (
+    <Select
+      className={`capitalized ${classes.filterItem}`}
+      error={!!error}
+      helperText={error?.message}
+      label="Value"
+      MenuItemProps={{ className: 'capitalized' }}
+      onChange={({ target: { value = '' } }) => onChange(value)}
+      onKeyDown={onKeyDown}
+      options={options}
+      value={options.some(({ id }) => id === value) ? value : ''}
+    />
+  );
+};
 
 const calendarViews: Record<DateView, string> = {
   year: 'YYYY',
@@ -96,7 +100,11 @@ const calendarViews: Record<DateView, string> = {
   day: 'YYYY-MM-DD'
 } as const;
 
-const DateValueInput = ({ classes, error, onChange, onKeyDown, value }: Omit<ValueInputProps, 'options'>) => {
+const DateValueInput = ({ classes, onKeyDown }: Omit<ValueInputProps, 'options'>) => {
+  const {
+    field: { onChange, value },
+    fieldState: { error }
+  } = useController<FilterFormValues, 'value'>({ name: 'value', rules: valueRules });
   const [text, setText] = useState(value);
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [calendarView, setCalendarView] = useState<DateView>('day');
@@ -135,7 +143,7 @@ const DateValueInput = ({ classes, error, onChange, onKeyDown, value }: Omit<Val
       <TextField
         className={classes.valueFilter}
         error={isInvalid || !!error}
-        helperText={error}
+        helperText={error?.message}
         label="Value"
         onChange={onTextChange}
         onKeyDown={onKeyDown}
@@ -203,11 +211,6 @@ const getNonStandardAttributeFilters = ({ enabledTiers }: { enabledTiers: string
 
 const requiredFieldError = 'This field is required.';
 
-const validateValue = (value: string, { operator }: FilterFormValues) => {
-  const { value: impliedValue, valueError } = DEVICE_FILTERING_OPTIONS[operator] ?? {};
-  return !!value || typeof impliedValue !== 'undefined' || valueError;
-};
-
 const findNonStandardAttributeFilter = (filters: NonStandardAttributeFilter[], { key, scope }) =>
   filters.find(filter => filter.key === key && filter.scope === scope);
 
@@ -239,20 +242,20 @@ const useStyles = makeStyles()(theme => ({
 }));
 
 export const FilterItem = ({ attributes, enabledTiers, onSave, onSelect }) => {
-  const { control, handleSubmit, reset, setValue } = useFormContext<FilterFormValues>();
+  const {
+    control,
+    formState: { errors, isSubmitted },
+    handleSubmit,
+    reset,
+    setValue,
+    trigger
+  } = useFormContext<FilterFormValues>();
   const {
     field: { onChange: onKeyChange, value: key },
     fieldState: { error: keyError }
   } = useController({ control, name: 'key', rules: { required: requiredFieldError } });
-  const {
-    field: { onChange: onOperatorChange, value: operator }
-  } = useController({ control, name: 'operator', rules: { deps: 'value' } });
-  const {
-    field: { onChange: onValueChange, value },
-    fieldState: { error: valueError }
-  } = useController({ control, name: 'value', rules: { validate: validateValue } });
-
-  const scope = useWatch({ control, name: 'scope' });
+  const [operator, scope, value] = useWatch({ control, name: ['operator', 'scope', 'value'] });
+  const valueError = errors.value;
   const timer = useRef();
   const { classes } = useStyles();
 
@@ -294,10 +297,10 @@ export const FilterItem = ({ attributes, enabledTiers, onSave, onSelect }) => {
     const nextSpecialFilter = findNonStandardAttributeFilter(nonStandardAttributeFilters, { key: nextKey, scope: nextScope });
     if (nextSpecialFilter) {
       const { coerceValue, operators = DEVICE_FILTERING_OPTIONS } = nextSpecialFilter;
-      onOperatorChange(Object.hasOwn(operators, operator) ? operator : (Object.keys(operators)[0] as FilterOperator));
+      setValue('operator', Object.hasOwn(operators, operator) ? operator : (Object.keys(operators)[0] as FilterOperator));
       nextValue = coerceValue(value);
     }
-    onValueChange(nextValue);
+    setValue('value', nextValue, { shouldValidate: isSubmitted });
   };
 
   const removeFilter = useCallback(() => reset(), [reset]);
@@ -328,27 +331,17 @@ export const FilterItem = ({ attributes, enabledTiers, onSave, onSelect }) => {
           onRemove={removeFilter}
           onSelect={updateFilterKey}
         />
-        <Select
+        <ControlledSelect
           className={classes.operator}
           // the helptext goes under the value input, so give way to the value error there
           helperText={!valueError && operatorHelpMessage && <span className="nowrap">{operatorHelpMessage}</span>}
-          onChange={({ target: { value: changedOperator } }) => onOperatorChange(changedOperator)}
+          name="operator"
+          onChange={() => isSubmitted && trigger('value')}
           options={Object.values(filterOptions)}
           selectionAttribute="key"
-          value={operator}
           width={120}
         />
-        {showValue && ValueInput && (
-          <ValueInput
-            classes={classes}
-            error={valueError?.message}
-            onChange={onValueChange}
-            onKeyDown={onKeyDown}
-            options={valueOptions}
-            placeholder={valuePlaceholder}
-            value={value}
-          />
-        )}
+        {showValue && ValueInput && <ValueInput classes={classes} onKeyDown={onKeyDown} options={valueOptions} placeholder={valuePlaceholder} />}
       </div>
       {isFilterDefined && (
         <IconButton onClick={removeFilter} size="small">
