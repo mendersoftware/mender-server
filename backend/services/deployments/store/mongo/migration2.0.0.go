@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/pkg/errors"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
@@ -91,7 +92,7 @@ func (m migration_2_0_0) listAndCheckLegacyDatabases(
 
 //nolint:gocyclo
 func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrate.Version) error {
-	logger := log.FromContext(ctx)
+	rootLogger := log.FromContext(ctx)
 	var indexes = map[string][]mongo.IndexModel{
 		CollectionDeployments: {
 			{
@@ -287,17 +288,44 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 		return err
 	}
 	registry := newRegistry()
+	type migrationStatus struct {
+		Started  *time.Time `bson:"started_at,omitempty"`
+		Finished *time.Time `bson:"finished_at,omitempty"`
+	}
 	for _, dbName := range dbNames {
-		logger.Infof("migrating database documents from %q", dbName)
 		tenantID, found := strings.CutPrefix(dbName, legacyDbNamePrefix)
 		if !found {
 			continue
 		}
+		logger := rootLogger.F(log.Ctx{"database": dbName})
+		ctx = log.WithContext(ctx, logger)
 		tenantID = strings.TrimPrefix(tenantID, "-")
 		legacyDB := dbClient.Database(dbName,
 			options.Database().
 				SetReadPreference(readpref.Nearest()).
 				SetRegistry(registry))
+		statusColl := db.Collection("migration_status")
+		var status migrationStatus
+		err := statusColl.
+			FindOneAndUpdate(ctx, bson.D{
+				{Key: StorageKeyId, Value: legacyDB.Name()},
+			}, bson.D{
+				{Key: "$setOnInsert", Value: migrationStatus{
+					Started: new(time.Now()),
+				}},
+			}, options.FindOneAndUpdate().
+				SetUpsert(true).
+				SetReturnDocument(options.After)).
+			Decode(&status)
+		if err != nil {
+			if !errors.Is(err, mongo.ErrNoDocuments) {
+				return fmt.Errorf("failed to check migration status: %w", err)
+			}
+		} else if status.Finished != nil {
+			logger.Infof("migration already finished at %s", status.Finished)
+			continue
+		}
+		logger.Infof("migrating database documents from %q", dbName)
 
 		err = utils.CopyCollection(ctx,
 			db.Collection(CollectionReleases),
@@ -433,6 +461,17 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 
 		// UploadIntents does not require document migration.
 		// Only caches state for ad-hoc uploads.
+		_, err = statusColl.
+			UpdateOne(ctx, bson.D{
+				{Key: StorageKeyId, Value: legacyDB.Name()},
+			}, bson.D{
+				{Key: "$set", Value: migrationStatus{
+					Finished: new(time.Now()),
+				}},
+			})
+		if err != nil {
+			return fmt.Errorf("failed to record finished migration: %w", err)
+		}
 	}
 	return nil
 }
