@@ -16,7 +16,7 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictStr
+from pydantic import Field, field_validator
 from typing import Any, Dict, List
 from typing_extensions import Annotated
 from mender_client.models.job_object import JobObject
@@ -46,7 +46,7 @@ class WorkflowsOtherApi:
     @validate_call
     def job_structure(
         self,
-        id: Annotated[StrictStr, Field(description="Job identifier")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=24, description="Job identifier")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -114,7 +114,7 @@ class WorkflowsOtherApi:
     @validate_call
     def job_structure_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="Job identifier")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=24, description="Job identifier")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -182,7 +182,7 @@ class WorkflowsOtherApi:
     @validate_call
     def job_structure_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="Job identifier")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=24, description="Job identifier")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -827,7 +827,7 @@ class WorkflowsOtherApi:
     @validate_call
     def start_batch_workflows(
         self,
-        name: Annotated[StrictStr, Field(description="Workflow identifier.")],
+        name: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Workflow identifier.")],
         request_body: Annotated[List[Dict[str, Any]], Field(description="Contains the definition of the job to be started.")],
         _request_timeout: Union[
             None,
@@ -900,7 +900,7 @@ class WorkflowsOtherApi:
     @validate_call
     def start_batch_workflows_with_http_info(
         self,
-        name: Annotated[StrictStr, Field(description="Workflow identifier.")],
+        name: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Workflow identifier.")],
         request_body: Annotated[List[Dict[str, Any]], Field(description="Contains the definition of the job to be started.")],
         _request_timeout: Union[
             None,
@@ -973,7 +973,7 @@ class WorkflowsOtherApi:
     @validate_call
     def start_batch_workflows_without_preload_content(
         self,
-        name: Annotated[StrictStr, Field(description="Workflow identifier.")],
+        name: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Workflow identifier.")],
         request_body: Annotated[List[Dict[str, Any]], Field(description="Contains the definition of the job to be started.")],
         _request_timeout: Union[
             None,
@@ -1122,7 +1122,7 @@ class WorkflowsOtherApi:
     @validate_call
     def start_workflow(
         self,
-        name: Annotated[StrictStr, Field(description="Workflow identifier.")],
+        name: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Workflow identifier.")],
         request_body: Annotated[Dict[str, Any], Field(description="Contains the definition of the job to be started.")],
         _request_timeout: Union[
             None,
@@ -1195,7 +1195,7 @@ class WorkflowsOtherApi:
     @validate_call
     def start_workflow_with_http_info(
         self,
-        name: Annotated[StrictStr, Field(description="Workflow identifier.")],
+        name: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Workflow identifier.")],
         request_body: Annotated[Dict[str, Any], Field(description="Contains the definition of the job to be started.")],
         _request_timeout: Union[
             None,
@@ -1268,7 +1268,7 @@ class WorkflowsOtherApi:
     @validate_call
     def start_workflow_without_preload_content(
         self,
-        name: Annotated[StrictStr, Field(description="Workflow identifier.")],
+        name: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Workflow identifier.")],
         request_body: Annotated[Dict[str, Any], Field(description="Contains the definition of the job to be started.")],
         _request_timeout: Union[
             None,

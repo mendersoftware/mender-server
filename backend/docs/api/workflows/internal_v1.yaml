@@ -52,7 +52,7 @@ paths:
         description: Workflow identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/Name'
       requestBody:
         description: Contains the definition of the job to be started.
         content:
@@ -89,7 +89,7 @@ paths:
         description: Workflow identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/Name'
       requestBody:
         description: Contains the definition of the job to be started.
         content:
@@ -162,7 +162,7 @@ paths:
         description: Job identifier
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/ObjectId'
       responses:
         "200":
           description: Successful query
@@ -217,7 +217,7 @@ components:
       type: object
       properties:
         name:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/Name'
         type:
           type: string
         retries:
@@ -241,9 +241,9 @@ components:
       type: object
       properties:
         name:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/Name'
         description:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/Text'
         version:
           type: integer
         schemaversion:
