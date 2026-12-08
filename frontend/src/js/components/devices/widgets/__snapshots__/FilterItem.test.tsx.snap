@@ -817,6 +817,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-13:focus::-ms-input-
   -webkit-flex-grow: 1;
   -ms-flex-positive: 1;
   flex-grow: 1;
+  min-width: 240px;
 }
 
 @media (min-width:1536px) {
@@ -975,6 +976,30 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-21:focus::-ms-input-
   border-radius: inherit;
 }
 
+.emotion-24 {
+  color: rgba(0, 0, 0, 0.6);
+  font-family: "Roboto","Helvetica","Arial",sans-serif;
+  font-weight: 400;
+  font-size: 0.75rem;
+  line-height: 1.66;
+  letter-spacing: 0.03333em;
+  text-align: left;
+  margin-top: 3px;
+  margin-right: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  margin-left: 14px;
+  margin-right: 14px;
+}
+
+.emotion-24.Mui-disabled {
+  color: rgba(0, 0, 0, 0.38);
+}
+
+.emotion-24.Mui-error {
+  color: #d32f2f;
+}
+
 <div
   class="flexbox align-items-start relative"
 >
@@ -1059,7 +1084,9 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-21:focus::-ms-input-
         <div
           aria-expanded="false"
           aria-haspopup="listbox"
+          aria-label=""
           class="MuiSelect-select MuiSelect-outlined MuiInputBase-input MuiOutlinedInput-input emotion-13"
+          id="mui-component-select-operator"
           role="combobox"
           tabindex="0"
         >
@@ -1070,6 +1097,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-21:focus::-ms-input-
           aria-invalid="false"
           class="MuiSelect-nativeInput emotion-14"
           id="_r_X_"
+          name="operator"
           tabindex="-1"
           value="$eq"
         />
@@ -1102,13 +1130,12 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-21:focus::-ms-input-
       </div>
     </div>
     <div
-      class="MuiFormControl-root MuiTextField-root emotion-18"
+      class="MuiFormControl-root emotion-18"
     >
       <label
         class="MuiFormLabel-root MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-outlined MuiFormLabel-colorPrimary MuiInputLabel-root MuiInputLabel-formControl MuiInputLabel-animated MuiInputLabel-outlined emotion-3"
         data-shrink="false"
-        for="_r_X_"
-        id="_r_X_-label"
+        for="value"
       >
         Value
       </label>
@@ -1118,7 +1145,8 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-21:focus::-ms-input-
         <input
           aria-invalid="false"
           class="MuiInputBase-input MuiOutlinedInput-input emotion-21"
-          id="_r_X_"
+          id="value"
+          name="value"
           placeholder="e.g. "v2.3.1""
           type="text"
           value=""
@@ -1136,6 +1164,9 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-21:focus::-ms-input-
           </legend>
         </fieldset>
       </div>
+      <p
+        class="MuiFormHelperText-root MuiFormHelperText-sizeMedium MuiFormHelperText-contained emotion-24"
+      />
     </div>
   </div>
 </div>
