@@ -18,6 +18,9 @@ x-compat-client: &compat-client
     - source: identity
       target: /usr/share/mender/identity/mender-device-identity
       mode: 0555
+    - source: inventory_geo
+      target: /usr/share/mender/inventory/mender-inventory-geo
+      mode: 0555
 
 services:
   compat-client-2-0-1:
@@ -156,3 +159,7 @@ configs:
       #!/bin/sh
       echo "hostname=$$(cat /etc/hostname)"
       echo "mac=01:02:03:04:05:06"
+  inventory_geo:
+    content: |
+      #!/bin/sh
+      exit 0
