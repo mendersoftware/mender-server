@@ -12,6 +12,7 @@
 #    See the License for the specific language governing permissions and
 #    limitations under the License.
 import os
+import uuid
 
 import pytest
 
@@ -74,13 +75,13 @@ class TestDevice:
 
     def test_device_accept_nonexistent(self, management_api):
         try:
-            management_api.accept_device("funnyid", "funnyid")
+            management_api.accept_device(str(uuid.uuid4()), str(uuid.uuid4()))
         except ApiException as e:
             assert e.status == 404
 
     def test_device_reject_nonexistent(self, management_api):
         try:
-            management_api.reject_device("funnyid", "funnyid")
+            management_api.reject_device(str(uuid.uuid4()), str(uuid.uuid4()))
         except ApiException as e:
             assert e.status == 404
 
@@ -147,7 +148,7 @@ class TestDevice:
 
     def test_get_single_device_none(self, management_api):
         try:
-            management_api.get_device(id="some-devid-foo")
+            management_api.get_device(id=str(uuid.uuid4()))
         except ApiException as e:
             assert e.status == 404
 
@@ -163,7 +164,7 @@ class TestDevice:
     def test_delete_device_nonexistent(self, management_api):
         # try delete a nonexistent device
         try:
-            management_api.decommission_device("some-devid-foo")
+            management_api.decommission_device(str(uuid.uuid4()))
         except ApiException as e:
             assert e.status == 404
 
@@ -333,7 +334,7 @@ class TestDeleteAuthsetBase:
         self, management_api, devices, **kwargs
     ):
         try:
-            management_api.delete_authset("foo", "bar")
+            management_api.delete_authset(str(uuid.uuid4()), str(uuid.uuid4()))
         except ApiException as e:
             assert e.status == 404
 
@@ -350,7 +351,7 @@ class TestDeleteAuthsetBase:
         print("found matching device with ID:", dev.id)
 
         try:
-            management_api.delete_authset(devid, "foobar")
+            management_api.delete_authset(devid, str(uuid.uuid4()))
         except ApiException as e:
             assert e.status == 404
 

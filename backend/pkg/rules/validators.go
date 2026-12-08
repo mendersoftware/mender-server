@@ -219,3 +219,11 @@ func Password(value interface{}) error {
 		is.ASCII,
 	)
 }
+
+func InSlice[T any](slice []T) validation.InRule {
+	items := make([]interface{}, len(slice))
+	for i, v := range slice {
+		items[i] = v
+	}
+	return validation.In(items...)
+}

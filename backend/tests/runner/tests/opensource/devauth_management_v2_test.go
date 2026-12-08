@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/mendersoftware/mender-server/pkg/api/client"
 	"github.com/mendersoftware/mender-server/services/deviceauth/model"
 	"github.com/mendersoftware/mender-server/tests/runner/tests/common"
@@ -341,10 +342,11 @@ func (s *DevauthManagementV2Suite) testDeviceMgmtGetDevice() {
 		require.Len(apiDev.AuthSets, len(dev.AuthSets))
 	}
 
-	for _, id := range []string{"foo", "bar"} {
+	for _, id := range []string{uuid.NewString(), uuid.NewString()} {
 		_, r, err := s.APIClient.DeviceAuthenticationManagementAPIAPI.
 			DeviceAuthManagementGetDevice(ctx, id).Execute()
 		require.Error(err)
+		require.NotNil(r, "expected HTTP response, err: %v", err)
 		assert.Equal(http.StatusNotFound, r.StatusCode)
 	}
 }
@@ -412,8 +414,9 @@ func (s *DevauthManagementV2Suite) testDeviceMgmtDeleteDeviceNotFound() {
 	require.NoError(err)
 
 	r, err := s.APIClient.DeviceAuthenticationManagementAPIAPI.
-		DeviceAuthManagementDecommissionDevice(ctx, "foo").Execute()
+		DeviceAuthManagementDecommissionDevice(ctx, uuid.NewString()).Execute()
 	require.Error(err)
+	require.NotNil(r, "expected HTTP response, err: %v", err)
 	assert.Equal(http.StatusNotFound, r.StatusCode)
 }
 
@@ -471,6 +474,7 @@ func (s *DevauthManagementV2Suite) testDeviceMgmtDeviceCount() {
 	s.Run("Failure/InvalidStatus", func() {
 		_, r, err := devauthm.DeviceAuthManagementCountDevices(ctx).Status("foo").Execute()
 		s.Require().Error(err)
+		s.Require().NotNil(r, "expected HTTP response, err: %v", err)
 		s.Assert().Equal(http.StatusBadRequest, r.StatusCode)
 	})
 }
@@ -511,8 +515,8 @@ func (s *DevauthManagementV2Suite) testAuthsetMgmtGetStatus() {
 		name     string
 		did, aid string
 	}{
-		{"UnknownAuthSet", devs[0].GetId(), "foo"},
-		{"UnknownDevice", "foo", "bar"},
+		{"UnknownAuthSet", devs[0].GetId(), uuid.NewString()},
+		{"UnknownDevice", uuid.NewString(), uuid.NewString()},
 	}
 	for _, tc := range notFoundCases {
 		s.Run("Failure/"+tc.name, func() {
@@ -520,6 +524,7 @@ func (s *DevauthManagementV2Suite) testAuthsetMgmtGetStatus() {
 			_, r, err := devauthm.
 				DeviceAuthManagementGetAuthenticationStatus(ctx, tc.did, tc.aid).Execute()
 			require.Error(err)
+			require.NotNil(r, "expected HTTP response, err: %v", err)
 			assert.Equal(http.StatusNotFound, r.StatusCode)
 		})
 	}
@@ -732,23 +737,26 @@ func (s *DevauthManagementV2Suite) testAuthsetMgmtPutStatusFailed() {
 
 	// not found: valid device, bogus auth set
 	r, err := devauthm.
-		DeviceAuthManagementSetAuthenticationStatus(ctx, devs[0].GetId(), "foo").
+		DeviceAuthManagementSetAuthenticationStatus(ctx, devs[0].GetId(), uuid.NewString()).
 		Status(client.Status{Status: model.DevStatusAccepted}).Execute()
 	require.Error(err)
+	require.NotNil(r, "expected HTTP response, err: %v", err)
 	assert.Equal(http.StatusNotFound, r.StatusCode)
 
 	// not found: bogus device
 	r, err = devauthm.
-		DeviceAuthManagementSetAuthenticationStatus(ctx, "foo", "bar").
+		DeviceAuthManagementSetAuthenticationStatus(ctx, uuid.NewString(), uuid.NewString()).
 		Status(client.Status{Status: model.DevStatusAccepted}).Execute()
 	require.Error(err)
+	require.NotNil(r, "expected HTTP response, err: %v", err)
 	assert.Equal(http.StatusNotFound, r.StatusCode)
 
 	// not found: bogus device, status rejected
 	r, err = devauthm.
-		DeviceAuthManagementSetAuthenticationStatus(ctx, "foo", "bar").
+		DeviceAuthManagementSetAuthenticationStatus(ctx, uuid.NewString(), uuid.NewString()).
 		Status(client.Status{Status: model.DevStatusRejected}).Execute()
 	require.Error(err)
+	require.NotNil(r, "expected HTTP response, err: %v", err)
 	assert.Equal(http.StatusNotFound, r.StatusCode)
 
 	// bad request: invalid status
@@ -756,6 +764,7 @@ func (s *DevauthManagementV2Suite) testAuthsetMgmtPutStatusFailed() {
 		DeviceAuthManagementSetAuthenticationStatus(ctx, devs[0].GetId(), asetID).
 		Status(client.Status{Status: "invalid"}).Execute()
 	require.Error(err)
+	require.NotNil(r, "expected HTTP response, err: %v", err)
 	assert.Equal(http.StatusBadRequest, r.StatusCode)
 }
 
@@ -847,14 +856,16 @@ func (s *DevauthManagementV2Suite) testAuthsetMgmtDeleteStatusFailed() {
 
 	// not found: valid device, bogus auth set
 	r, err := devauthm.
-		DeviceAuthManagementRemoveAuthentication(ctx, devs[0].GetId(), "foo").Execute()
+		DeviceAuthManagementRemoveAuthentication(ctx, devs[0].GetId(), uuid.NewString()).Execute()
 	require.Error(err)
+	require.NotNil(r, "expected HTTP response, err: %v", err)
 	assert.Equal(http.StatusNotFound, r.StatusCode)
 
 	// not found: bogus device
 	r, err = devauthm.
-		DeviceAuthManagementRemoveAuthentication(ctx, "foo", "bar").Execute()
+		DeviceAuthManagementRemoveAuthentication(ctx, uuid.NewString(), uuid.NewString()).Execute()
 	require.Error(err)
+	require.NotNil(r, "expected HTTP response, err: %v", err)
 	assert.Equal(http.StatusNotFound, r.StatusCode)
 }
 

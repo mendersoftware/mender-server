@@ -3044,12 +3044,12 @@ paths:
           in: query
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
         - name: device_id
           in: query
           required: false
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
       responses:
         '204':
           description: Tokens deleted.
@@ -3071,7 +3071,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
       responses:
         '200':
           description: Successful response.
@@ -3094,7 +3094,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
       requestBody:
         required: true
         content:
@@ -3119,7 +3119,7 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
       responses:
         '204':
           description: Limit information deleted.
@@ -3156,12 +3156,12 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
         - name: did
           in: path
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
       responses:
         '201':
           description: Device deleted successfully.
@@ -3182,13 +3182,13 @@ paths:
           description: Tenant identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
         - name: did
           in: path
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
       requestBody:
         required: true
         content:
@@ -3216,13 +3216,13 @@ paths:
           description: Tenant identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
         - name: did
           in: path
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
       requestBody:
         required: true
         content:
@@ -3249,13 +3249,13 @@ paths:
           description: Tenant identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
         - name: did
           in: path
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
       responses:
         '200':
           description: Success.
@@ -3282,7 +3282,7 @@ paths:
           description: Tenant identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
         - name: status
           in: query
           description: Device status filter. If not specified, all devices are listed.
@@ -3302,7 +3302,7 @@ paths:
           schema:
             type: array
             items:
-              type: string
+              $ref: '#/components/schemas/DeviceID'
         - name: page
           in: query
           description: Results page number.
@@ -3348,7 +3348,7 @@ paths:
           description: Tenant identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
         - name: status
           in: query
           description: Device status filter, one of 'pending', 'accepted', 'rejected', 'noauth'. Default is 'all devices'.
@@ -3394,7 +3394,7 @@ paths:
           schema:
             type: array
             items:
-              type: string
+              $ref: '#/components/schemas/DeviceID'
           style: form
           explode: true
         - name: page
@@ -3513,8 +3513,7 @@ paths:
                   type: array
                   description: Device ID filter. Can be a string for querying for a single device.
                   items:
-                    type: string
-                    description: Device ID
+                    $ref: '#/components/schemas/DeviceID'
       responses:
         '200':
           description: Successful response
@@ -3548,7 +3547,7 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
         - $ref: '#/components/parameters/RequestId'
       responses:
         '200':
@@ -3574,7 +3573,7 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
         - $ref: '#/components/parameters/RequestId'
       responses:
         '204':
@@ -3600,13 +3599,13 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
         - name: aid
           in: path
           description: Authentication data set identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/Identifier'
         - $ref: '#/components/parameters/RequestId'
       responses:
         '204':
@@ -3632,13 +3631,13 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
         - name: aid
           in: path
           description: Authentication data set identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/Identifier'
         - $ref: '#/components/parameters/RequestId'
       requestBody:
         required: true
@@ -3676,13 +3675,13 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
         - name: aid
           in: path
           description: Authentication data set identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/Identifier'
         - $ref: '#/components/parameters/RequestId'
       responses:
         '200':
@@ -3737,7 +3736,7 @@ paths:
           description: Unique token identifier('jti').
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/Identifier'
         - $ref: '#/components/parameters/RequestId'
       responses:
         '204':

@@ -22,12 +22,14 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/pkg/errors"
 
 	ctxhttpheader "github.com/mendersoftware/mender-server/pkg/context/httpheader"
 	"github.com/mendersoftware/mender-server/pkg/identity"
 	mredis "github.com/mendersoftware/mender-server/pkg/redis"
 	"github.com/mendersoftware/mender-server/pkg/rest.utils"
+	"github.com/mendersoftware/mender-server/pkg/rules"
 
 	"github.com/mendersoftware/mender-server/services/deviceauth/access"
 	"github.com/mendersoftware/mender-server/services/deviceauth/devauth"
@@ -314,7 +316,12 @@ func (i *DevAuthApiHandlers) GetDeviceV2Handler(c *gin.Context) {
 
 	ctx := c.Request.Context()
 
-	devId := c.Param("id")
+	devId, err := rest.PathParam(c, "id",
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	dev, err := i.app.GetDevice(ctx, devId)
 	switch {
@@ -331,7 +338,12 @@ func (i *DevAuthApiHandlers) DecommissionDeviceHandler(c *gin.Context) {
 
 	ctx := c.Request.Context()
 
-	devId := c.Param("id")
+	devId, err := rest.PathParam(c, "id",
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	if err := i.app.DecommissionDevice(ctx, devId); err != nil {
 		switch {
@@ -353,8 +365,19 @@ func (i *DevAuthApiHandlers) DeleteDeviceAuthSetHandler(c *gin.Context) {
 
 	ctx := c.Request.Context()
 
-	devId := c.Param("id")
-	authId := c.Param("aid")
+	devId, err := rest.PathParam(c, "id",
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
+	authId, err := rest.PathParam(c, "aid",
+		validation.Required, rules.Func(rules.Identifier))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	if err := i.app.DeleteAuthSet(ctx, devId, authId); err != nil {
 		switch {
@@ -374,8 +397,14 @@ func (i *DevAuthApiHandlers) DeleteDeviceAuthSetHandler(c *gin.Context) {
 func (i *DevAuthApiHandlers) DeleteTokenHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	tokenID := c.Param("id")
-	err := i.app.RevokeToken(ctx, tokenID)
+	tokenID, err := rest.PathParam(c, "id",
+		validation.Required, rules.Func(rules.Identifier))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
+	err = i.app.RevokeToken(ctx, tokenID)
 	if err != nil {
 		switch {
 		case err == store.ErrTokenNotFound ||
@@ -439,11 +468,22 @@ func (i *DevAuthApiHandlers) VerifyTokenHandler(c *gin.Context) {
 func (i *DevAuthApiHandlers) UpdateDeviceStatusHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	devid := c.Param("id")
-	authid := c.Param("aid")
+	devid, err := rest.PathParam(c, "id",
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
+	authid, err := rest.PathParam(c, "aid",
+		validation.Required, rules.Func(rules.Identifier))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	var status DevAuthApiStatus
-	err := c.ShouldBindJSON(&status)
+	err = c.ShouldBindJSON(&status)
 	if err != nil {
 		err = errors.Wrap(err, "failed to decode status data")
 		rest.RenderError(c, http.StatusBadRequest, err)
@@ -484,7 +524,11 @@ type LimitValue struct {
 func (i *DevAuthApiHandlers) PutTenantLimitHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	tenantId := c.Param("id")
+	tenantId, err := rest.PathParam(c, "id", rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 	reqLimitName := c.Param("name")
 
 	if !model.IsValidLimit(reqLimitName) {
@@ -495,7 +539,7 @@ func (i *DevAuthApiHandlers) PutTenantLimitHandler(c *gin.Context) {
 	}
 
 	var value LimitValue
-	err := c.ShouldBindJSON(&value)
+	err = c.ShouldBindJSON(&value)
 	if err != nil {
 		err = errors.Wrap(err, "failed to decode limit request")
 		rest.RenderError(c, http.StatusBadRequest, err)
@@ -518,7 +562,11 @@ func (i *DevAuthApiHandlers) PutTenantLimitHandler(c *gin.Context) {
 func (i *DevAuthApiHandlers) DeleteTenantLimitHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	tenantId := c.Param("id")
+	tenantId, err := rest.PathParam(c, "id", rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 	reqLimitName := c.Param("name")
 
 	if !model.IsValidLimit(reqLimitName) {
@@ -539,7 +587,11 @@ func (i *DevAuthApiHandlers) DeleteTenantLimitHandler(c *gin.Context) {
 func (i *DevAuthApiHandlers) GetTenantLimitHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	tenantId := c.Param("id")
+	tenantId, err := rest.PathParam(c, "id", rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 	limitName := c.Param("name")
 
 	if !model.IsValidLimit(limitName) {
@@ -588,15 +640,20 @@ func (i *DevAuthApiHandlers) DeleteTokensHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
 	tenantId := c.Query("tenant_id")
-	if tenantId == "" {
-		rest.RenderError(c,
-			http.StatusBadRequest,
-			errors.New("tenant_id must be provided"))
+	err := rules.TenantID(tenantId)
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, validation.Errors{"tenant_id": err})
 		return
 	}
-	devId := c.Query("device_id")
 
-	err := i.app.DeleteTokens(ctx, tenantId, devId)
+	devId := c.Query("device_id")
+	err = rules.DeviceID(devId)
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, validation.Errors{"device_id": err})
+		return
+	}
+
+	err = i.app.DeleteTokens(ctx, tenantId, devId)
 	switch {
 	case err == nil:
 		c.Status(http.StatusNoContent)
@@ -610,8 +667,18 @@ func (i *DevAuthApiHandlers) DeleteTokensHandler(c *gin.Context) {
 func (i *DevAuthApiHandlers) GetAuthSetStatusHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	devid := c.Param("id")
-	authid := c.Param("aid")
+	devid, err := rest.PathParam(c, "id",
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
+	authid, err := rest.PathParam(c, "aid", rules.Func(rules.Identifier))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	// get authset directly from store
 	aset, err := i.db.GetAuthSetById(ctx, authid)
@@ -637,13 +704,15 @@ func (i *DevAuthApiHandlers) ProvisionTenantHandler(c *gin.Context) {
 func (i *DevAuthApiHandlers) GetTenantDeviceStatus(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	tid := c.Param("tid")
-	did := c.Param("did")
-
-	if did == "" {
-		rest.RenderError(c,
-			http.StatusBadRequest,
-			errors.New("device id (did) cannot be empty"))
+	tid, err := rest.PathParam(c, "tid", rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+	did, err := rest.PathParam(c, "did",
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
 		return
 	}
 
@@ -660,7 +729,12 @@ func (i *DevAuthApiHandlers) GetTenantDeviceStatus(c *gin.Context) {
 
 func (i *DevAuthApiHandlers) GetTenantDevicesHandler(c *gin.Context) {
 	ctx := c.Request.Context()
-	if tid := c.Param("tid"); tid != "" {
+	tid, err := rest.PathParam(c, "tid", rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+	if tid != "" {
 		ctx = identity.WithContext(ctx, &identity.Identity{Tenant: tid})
 	}
 	c.Request = c.Request.WithContext(ctx)
@@ -670,7 +744,12 @@ func (i *DevAuthApiHandlers) GetTenantDevicesHandler(c *gin.Context) {
 
 func (i *DevAuthApiHandlers) GetTenantDevicesCountHandler(c *gin.Context) {
 	ctx := c.Request.Context()
-	if tid := c.Param("tid"); tid != "" {
+	tid, err := rest.PathParam(c, "tid", rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+	if tid != "" {
 		ctx = identity.WithContext(ctx, &identity.Identity{Tenant: tid})
 	}
 	c.Request = c.Request.WithContext(ctx)
@@ -681,12 +760,22 @@ func (i *DevAuthApiHandlers) GetTenantDevicesCountHandler(c *gin.Context) {
 func (i *DevAuthApiHandlers) UpdateDeviceInternal(c *gin.Context) {
 	var update model.DeviceUpdate
 	ctx := c.Request.Context()
-	deviceID := c.Param("did")
-	tenantID := c.Param("tid")
+	deviceID, err := rest.PathParam(c, "did",
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+	tenantID, err := rest.PathParam(c, "tid", rules.Func(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
 	ctx = identity.WithContext(ctx, &identity.Identity{
 		Subject: deviceID, Tenant: tenantID,
 	})
-	err := c.ShouldBindJSON(&update)
+	err = c.ShouldBindJSON(&update)
 	if err != nil {
 		rest.RenderError(c, http.StatusBadRequest,
 			fmt.Errorf("invalid request body: %w", err))
@@ -707,9 +796,14 @@ func (i *DevAuthApiHandlers) UpdateDeviceInternal(c *gin.Context) {
 
 func (i *DevAuthApiHandlers) DeleteDeviceHandler(c *gin.Context) {
 	ctx := c.Request.Context()
-	did := c.Param("did")
+	did, err := rest.PathParam(c, "did",
+		validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
-	err := i.app.DeleteDevice(ctx, did)
+	err = i.app.DeleteDevice(ctx, did)
 	switch {
 	case err == nil:
 		c.Status(http.StatusNoContent)

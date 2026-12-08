@@ -20,6 +20,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -28,7 +29,7 @@ class DeviceAuthManagementSearchDevicesRequest(BaseModel):
     DeviceAuthManagementSearchDevicesRequest
     """ # noqa: E501
     status: Optional[List[StrictStr]] = Field(default=None, description="Device status filter. Can be an array for querying devices from multiple device statuses.")
-    id: Optional[List[StrictStr]] = Field(default=None, description="Device ID filter. Can be a string for querying for a single device.")
+    id: Optional[List[Annotated[str, Field(min_length=24, strict=True, max_length=36)]]] = Field(default=None, description="Device ID filter. Can be a string for querying for a single device.")
     __properties: ClassVar[List[str]] = ["status", "id"]
 
     @field_validator('status')

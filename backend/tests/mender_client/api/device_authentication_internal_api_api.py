@@ -541,7 +541,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_clear_device_limit(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -608,7 +608,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_clear_device_limit_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -675,7 +675,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_clear_device_limit_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -801,7 +801,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_count_devices(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
         status: Annotated[Optional[StrictStr], Field(description="Device status filter, one of 'pending', 'accepted', 'rejected', 'noauth'. Default is 'all devices'.")] = None,
         _request_timeout: Union[
             None,
@@ -873,7 +873,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_count_devices_with_http_info(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
         status: Annotated[Optional[StrictStr], Field(description="Device status filter, one of 'pending', 'accepted', 'rejected', 'noauth'. Default is 'all devices'.")] = None,
         _request_timeout: Union[
             None,
@@ -945,7 +945,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_count_devices_without_preload_content(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
         status: Annotated[Optional[StrictStr], Field(description="Device status filter, one of 'pending', 'accepted', 'rejected', 'noauth'. Default is 'all devices'.")] = None,
         _request_timeout: Union[
             None,
@@ -1360,8 +1360,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_delete_device(
         self,
-        tid: StrictStr,
-        did: StrictStr,
+        tid: Annotated[str, Field(strict=True, max_length=24)],
+        did: Annotated[str, Field(min_length=24, strict=True, max_length=36)],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1433,8 +1433,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_delete_device_with_http_info(
         self,
-        tid: StrictStr,
-        did: StrictStr,
+        tid: Annotated[str, Field(strict=True, max_length=24)],
+        did: Annotated[str, Field(min_length=24, strict=True, max_length=36)],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1506,8 +1506,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_delete_device_without_preload_content(
         self,
-        tid: StrictStr,
-        did: StrictStr,
+        tid: Annotated[str, Field(strict=True, max_length=24)],
+        did: Annotated[str, Field(min_length=24, strict=True, max_length=36)],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1641,8 +1641,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_device_status(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
-        did: Annotated[StrictStr, Field(description="Device identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
+        did: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1715,8 +1715,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_device_status_with_http_info(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
-        did: Annotated[StrictStr, Field(description="Device identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
+        did: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1789,8 +1789,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_device_status_without_preload_content(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
-        did: Annotated[StrictStr, Field(description="Device identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
+        did: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1925,7 +1925,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_get_device_limit(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1993,7 +1993,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_get_device_limit_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2061,7 +2061,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_get_device_limit_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2188,9 +2188,9 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_list_devices(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
         status: Annotated[Optional[StrictStr], Field(description="Device status filter. If not specified, all devices are listed.")] = None,
-        id: Annotated[Optional[List[StrictStr]], Field(description="Device ID filter. Can be repeated to query a set of devices.")] = None,
+        id: Annotated[Optional[List[Annotated[str, Field(min_length=24, strict=True, max_length=36)]]], Field(description="Device ID filter. Can be repeated to query a set of devices.")] = None,
         page: Annotated[Optional[StrictInt], Field(description="Results page number.")] = None,
         per_page: Annotated[Optional[Annotated[int, Field(le=500, strict=True)]], Field(description="Maximum number of results per page.")] = None,
         _request_timeout: Union[
@@ -2273,9 +2273,9 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_list_devices_with_http_info(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
         status: Annotated[Optional[StrictStr], Field(description="Device status filter. If not specified, all devices are listed.")] = None,
-        id: Annotated[Optional[List[StrictStr]], Field(description="Device ID filter. Can be repeated to query a set of devices.")] = None,
+        id: Annotated[Optional[List[Annotated[str, Field(min_length=24, strict=True, max_length=36)]]], Field(description="Device ID filter. Can be repeated to query a set of devices.")] = None,
         page: Annotated[Optional[StrictInt], Field(description="Results page number.")] = None,
         per_page: Annotated[Optional[Annotated[int, Field(le=500, strict=True)]], Field(description="Maximum number of results per page.")] = None,
         _request_timeout: Union[
@@ -2358,9 +2358,9 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_list_devices_without_preload_content(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
         status: Annotated[Optional[StrictStr], Field(description="Device status filter. If not specified, all devices are listed.")] = None,
-        id: Annotated[Optional[List[StrictStr]], Field(description="Device ID filter. Can be repeated to query a set of devices.")] = None,
+        id: Annotated[Optional[List[Annotated[str, Field(min_length=24, strict=True, max_length=36)]]], Field(description="Device ID filter. Can be repeated to query a set of devices.")] = None,
         page: Annotated[Optional[StrictInt], Field(description="Results page number.")] = None,
         per_page: Annotated[Optional[Annotated[int, Field(le=500, strict=True)]], Field(description="Maximum number of results per page.")] = None,
         _request_timeout: Union[
@@ -2523,8 +2523,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_revoke_device_tokens(
         self,
-        tenant_id: StrictStr,
-        device_id: Optional[StrictStr] = None,
+        tenant_id: Annotated[str, Field(strict=True, max_length=24)],
+        device_id: Optional[Annotated[str, Field(min_length=24, strict=True, max_length=36)]] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2597,8 +2597,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_revoke_device_tokens_with_http_info(
         self,
-        tenant_id: StrictStr,
-        device_id: Optional[StrictStr] = None,
+        tenant_id: Annotated[str, Field(strict=True, max_length=24)],
+        device_id: Optional[Annotated[str, Field(min_length=24, strict=True, max_length=36)]] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2671,8 +2671,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_revoke_device_tokens_without_preload_content(
         self,
-        tenant_id: StrictStr,
-        device_id: Optional[StrictStr] = None,
+        tenant_id: Annotated[str, Field(strict=True, max_length=24)],
+        device_id: Optional[Annotated[str, Field(min_length=24, strict=True, max_length=36)]] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2811,8 +2811,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_set_external_identity(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
-        did: Annotated[StrictStr, Field(description="Device identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
+        did: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         external_device: ExternalDevice,
         _request_timeout: Union[
             None,
@@ -2887,8 +2887,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_set_external_identity_with_http_info(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
-        did: Annotated[StrictStr, Field(description="Device identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
+        did: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         external_device: ExternalDevice,
         _request_timeout: Union[
             None,
@@ -2963,8 +2963,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_set_external_identity_without_preload_content(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
-        did: Annotated[StrictStr, Field(description="Device identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
+        did: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         external_device: ExternalDevice,
         _request_timeout: Union[
             None,
@@ -3117,7 +3117,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_update_device_limit(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         limit: Limit,
         _request_timeout: Union[
             None,
@@ -3189,7 +3189,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_update_device_limit_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         limit: Limit,
         _request_timeout: Union[
             None,
@@ -3261,7 +3261,7 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def device_auth_internal_update_device_limit_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         limit: Limit,
         _request_timeout: Union[
             None,
@@ -3683,8 +3683,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def update_device_auth(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
-        did: Annotated[StrictStr, Field(description="Device identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
+        did: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         udpate_device_auth: UdpateDeviceAuth,
         _request_timeout: Union[
             None,
@@ -3760,8 +3760,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def update_device_auth_with_http_info(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
-        did: Annotated[StrictStr, Field(description="Device identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
+        did: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         udpate_device_auth: UdpateDeviceAuth,
         _request_timeout: Union[
             None,
@@ -3837,8 +3837,8 @@ class DeviceAuthenticationInternalAPIApi:
     @validate_call
     def update_device_auth_without_preload_content(
         self,
-        tid: Annotated[StrictStr, Field(description="Tenant identifier.")],
-        did: Annotated[StrictStr, Field(description="Device identifier.")],
+        tid: Annotated[str, Field(strict=True, max_length=24, description="Tenant identifier.")],
+        did: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         udpate_device_auth: UdpateDeviceAuth,
         _request_timeout: Union[
             None,
