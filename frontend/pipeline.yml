@@ -160,11 +160,34 @@ build:frontend:docker:
       --provenance false
       .
     - docker context use ci
-    - docker run --rm --entrypoint "/bin/sh" -v $(pwd):/extract ${MENDER_IMAGE_GUI} -c "cp licenses.json /extract/"
+    # the served files (minus the prebuilt monaco-editor and the precompressed copies) are needed to verify what ships
+    - docker run --rm --entrypoint "/bin/sh" -v $(pwd):/extract ${MENDER_IMAGE_GUI} -c
+      "cp licenses.json /extract/ && mkdir -p /extract/dist && tar -c --exclude=./vs --exclude='*.gz' . | tar -x -C /extract/dist"
   artifacts:
     expire_in: 1w
     paths:
       - frontend/licenses.json
+      - frontend/dist
+
+test:frontend:reconstruct:
+  stage: test
+  image: ${MIRROR_REGISTRY}/library/node:26-slim
+  rules:
+    - changes:
+        paths: ['frontend/**/*']
+        compare_to: '${RULES_CHANGES_COMPARE_TO_REF}'
+  needs:
+    - job: build:frontend:docker
+      artifacts: true
+  script:
+    - cd frontend
+    - ./scripts/reconstruct-bundle.sh dist reconstructed
+  artifacts:
+    expire_in: 1w
+    when: always
+    paths:
+      - frontend/reconstructed
+      - frontend/reconstructed.log
 
 .pull-compat-clients:
   # The client compatibility tests start their clients from within the test runner container, which lacks the registry
