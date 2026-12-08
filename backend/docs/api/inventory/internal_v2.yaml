@@ -23,7 +23,7 @@ paths:
         description: Tenant ID.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       responses:
         "200":
           description: Successful response.
@@ -54,7 +54,7 @@ paths:
         description: Tenant ID.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       requestBody:
         description: The search and sort parameters of the filter
         content:

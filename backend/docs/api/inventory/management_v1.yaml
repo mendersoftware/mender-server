@@ -87,9 +87,7 @@ paths:
         in: query
         description: Limits result to devices in the given group.
         schema:
-          type: string
-          maxLength: 256
-          pattern: '^[A-Za-z0-9._-]+$'
+          $ref: '../common/schemas.yaml#/components/schemas/Identifier'
       responses:
         "200":
           description: Successful response.
@@ -403,9 +401,7 @@ paths:
         description: Group name.
         required: true
         schema:
-          type: string
-          maxLength: 256
-          pattern: '^[A-Za-z0-9._-]+$'
+          $ref: '../common/schemas.yaml#/components/schemas/Identifier'
       responses:
         "204":
           description: The device was successfully removed from the group.
@@ -466,9 +462,7 @@ paths:
         description: Group name.
         required: true
         schema:
-          type: string
-          maxLength: 256
-          pattern: '^[A-Za-z0-9._-]+$'
+          $ref: '../common/schemas.yaml#/components/schemas/Identifier'
       responses:
         "200":
           description: Successful response
@@ -519,7 +513,7 @@ paths:
         description: Group name.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/Identifier'
       responses:
         "200":
           description: Successful response
@@ -561,7 +555,7 @@ paths:
         description: Group name.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/Identifier'
       requestBody:
         description: JSON list of device IDs to remove from the group.
         content:
@@ -611,9 +605,7 @@ paths:
         description: Group name.
         required: true
         schema:
-          type: string
-          maxLength: 256
-          pattern: '^[A-Za-z0-9._-]+$'
+          $ref: '../common/schemas.yaml#/components/schemas/Identifier'
       requestBody:
         description: JSON list of device IDs to append to the group.
         content:
@@ -667,14 +659,16 @@ components:
       type: object
       properties:
         name:
-          type: string
           description: |
             Tag is an attribute with 'tags' scope.
 
             A human readable, unique tag ID, e.g. 'location', 'environment', etc.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Name'
         description:
-          type: string
           description: Tag description.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Name'
         value:
           type: string
           description: The current value of the tag.
@@ -695,9 +689,8 @@ components:
       type: object
       properties:
         group:
-          type: string
           description: Device group.
-          maxLength: 256
-          pattern: '^[A-Za-z0-9._-]+$'
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Identifier'
       example:
         group: staging

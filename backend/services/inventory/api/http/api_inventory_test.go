@@ -574,7 +574,7 @@ func TestApiInventoryAddDevice(t *testing.T) {
 		"empty body": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "POST",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/1/devices",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices",
 			}),
 			inventoryErr: nil,
 			JSONResponseParams: JSONResponseParams{
@@ -585,7 +585,7 @@ func TestApiInventoryAddDevice(t *testing.T) {
 		"garbled body": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "POST",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/1/devices",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices",
 				Body:   "foo bar",
 			}),
 			inventoryErr: nil,
@@ -597,7 +597,7 @@ func TestApiInventoryAddDevice(t *testing.T) {
 		"body formatted ok, all fields present": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "POST",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/1/devices",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices",
 				Body: map[string]interface{}{
 					"id": "id-0001",
 					"attributes": []map[string]interface{}{
@@ -622,7 +622,7 @@ func TestApiInventoryAddDevice(t *testing.T) {
 		"body formatted ok, all fields present, attributes with scope": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "POST",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/1/devices",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices",
 				Body: map[string]interface{}{
 					"id": "id-0001",
 					"attributes": []map[string]interface{}{
@@ -647,7 +647,7 @@ func TestApiInventoryAddDevice(t *testing.T) {
 		"body formatted ok, wrong attributes type": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "POST",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/1/devices",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices",
 				Body: map[string]interface{}{
 					"id":         "id-0001",
 					"attributes": 123,
@@ -662,7 +662,7 @@ func TestApiInventoryAddDevice(t *testing.T) {
 		"body formatted ok, 'id' missing": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "POST",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/1/devices",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices",
 				Body:   map[string]interface{}{},
 			}),
 			inventoryErr: nil,
@@ -674,7 +674,7 @@ func TestApiInventoryAddDevice(t *testing.T) {
 		"body formatted ok, incorrect attribute value": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "POST",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/1/devices",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices",
 				Body: map[string]interface{}{
 					"id": "id-0001",
 					"attributes": []map[string]interface{}{
@@ -692,7 +692,7 @@ func TestApiInventoryAddDevice(t *testing.T) {
 		"body formatted ok, attribute name missing": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "POST",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/1/devices",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices",
 				Body: map[string]interface{}{
 					"id": "id-0001",
 					"attributes": []map[string]interface{}{
@@ -709,7 +709,7 @@ func TestApiInventoryAddDevice(t *testing.T) {
 		"body formatted ok, inv error": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "POST",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/1/devices",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices",
 				Body: map[string]interface{}{
 					"id": "id-0001",
 					"attributes": []map[string]interface{}{
@@ -1560,7 +1560,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 		deviceAttributes model.DeviceAttributes
 	}{
 		"empty body": {
-			tenantId: "3456355",
+			tenantId: "6afb62f48cfaf505efbbe6b7",
 			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
 			scope:    "inventory",
 
@@ -1575,7 +1575,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 		},
 
 		"missing device id": {
-			tenantId: "3456355",
+			tenantId: "6afb62f48cfaf505efbbe6b7",
 			scope:    "inventory",
 			payload: []model.DeviceAttribute{
 				{
@@ -1601,7 +1601,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 		},
 
 		"garbled body": {
-			tenantId: "3456355",
+			tenantId: "6afb62f48cfaf505efbbe6b7",
 			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
 			scope:    "inventory",
 
@@ -1617,7 +1617,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 		},
 
 		"body formatted ok, attribute name missing": {
-			tenantId: "3456355",
+			tenantId: "6afb62f48cfaf505efbbe6b7",
 			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
 			scope:    "inventory",
 
@@ -1643,7 +1643,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 		},
 
 		"body formatted ok, attribute value missing": {
-			tenantId: "3456355",
+			tenantId: "6afb62f48cfaf505efbbe6b7",
 			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
 			scope:    "inventory",
 
@@ -1664,7 +1664,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 		},
 
 		"body formatted ok, attributes ok (all fields)": {
-			tenantId: "3456355",
+			tenantId: "6afb62f48cfaf505efbbe6b7",
 			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
 			scope:    "inventory",
 
@@ -1695,7 +1695,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 		},
 
 		"body formatted ok, attributes ok (all fields), with scope": {
-			tenantId: "3456355",
+			tenantId: "6afb62f48cfaf505efbbe6b7",
 			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
 			scope:    "inventory",
 
@@ -1728,7 +1728,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 		},
 
 		"body formatted ok, attributes ok (all fields, arrays)": {
-			tenantId: "3456355",
+			tenantId: "6afb62f48cfaf505efbbe6b7",
 			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
 			scope:    "inventory",
 
@@ -1755,7 +1755,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 		},
 
 		"body formatted ok, attributes ok (values only)": {
-			tenantId: "3456355",
+			tenantId: "6afb62f48cfaf505efbbe6b7",
 			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
 			scope:    "inventory",
 
@@ -1780,7 +1780,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 		},
 
 		"body formatted ok, attributes ok, but values are empty": {
-			tenantId: "3456355",
+			tenantId: "6afb62f48cfaf505efbbe6b7",
 			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
 			scope:    "inventory",
 
@@ -1805,7 +1805,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 		},
 
 		"body formatted ok, attributes ok (all fields), inventory err": {
-			tenantId: "3456355",
+			tenantId: "6afb62f48cfaf505efbbe6b7",
 			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
 			scope:    "inventory",
 
@@ -1988,7 +1988,7 @@ func TestApiInventoryAddDeviceToGroup(t *testing.T) {
 			}),
 			JSONResponseParams: JSONResponseParams{
 				OutputStatus:     http.StatusBadRequest,
-				OutputBodyObject: RestError("group: group name can only contain: upper/lowercase alphanum, -(dash), _(underscore), .(period)."),
+				OutputBodyObject: RestError("invalid path parameter name: identifier can only contain: upper/lowercase alphanum, -(dash), _(underscore), .(period)"),
 			},
 			inventoryErr: nil,
 		},
@@ -2453,7 +2453,7 @@ func TestApiGetDeviceGroupInternal(t *testing.T) {
 		"device with group": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/foo/devices/1/groups",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/1/groups",
 			}),
 			inventoryGroup: model.GroupName("dev"),
 			inventoryErr:   nil,
@@ -2466,7 +2466,7 @@ func TestApiGetDeviceGroupInternal(t *testing.T) {
 		"device without group": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/foo/devices/1/groups",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/1/groups",
 			}), inventoryGroup: model.GroupName(""),
 			inventoryErr: nil,
 
@@ -2478,7 +2478,7 @@ func TestApiGetDeviceGroupInternal(t *testing.T) {
 		"device not found": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/foo/devices/1/groups",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/1/groups",
 			}), inventoryGroup: model.GroupName(""),
 			inventoryErr: store.ErrDevNotFound,
 
@@ -2490,7 +2490,7 @@ func TestApiGetDeviceGroupInternal(t *testing.T) {
 		"generic inventory error": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/foo/devices/1/groups",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/1/groups",
 			}), inventoryGroup: model.GroupName(""),
 			inventoryErr: errors.New("inventory: internal error"),
 
@@ -2600,7 +2600,7 @@ func TestApiDeleteDevice(t *testing.T) {
 			inDevId: model.DeviceID("1"),
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/1/devices/1",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/1",
 			}),
 			inventoryErr: store.ErrDevNotFound,
 			JSONResponseParams: JSONResponseParams{
@@ -2611,7 +2611,7 @@ func TestApiDeleteDevice(t *testing.T) {
 			inDevId: model.DeviceID("2"),
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/1/devices/2",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/2",
 			}),
 			JSONResponseParams: JSONResponseParams{
 				OutputStatus: http.StatusNoContent,
@@ -2621,7 +2621,7 @@ func TestApiDeleteDevice(t *testing.T) {
 			inDevId: model.DeviceID("3"),
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/1/devices/3",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/3",
 			}),
 			JSONResponseParams: JSONResponseParams{
 				OutputStatus:     http.StatusInternalServerError,
@@ -2698,8 +2698,7 @@ func TestAPICDeleteGroup(t *testing.T) {
 		JSONResponseParams: JSONResponseParams{
 			OutputStatus: http.StatusBadRequest,
 			OutputBodyObject: map[string]interface{}{
-				"error": "group name can only contain: upper/lowercase " +
-					"alphanum, -(dash), _(underscore), .(period)",
+				"error":      "invalid path parameter name: identifier can only contain: upper/lowercase alphanum, -(dash), _(underscore), .(period)",
 				"request_id": "test",
 			},
 		},
@@ -2822,8 +2821,7 @@ func TestAPIClearDevicesGroup(t *testing.T) {
 		JSONResponseParams: JSONResponseParams{
 			OutputStatus: http.StatusBadRequest,
 			OutputBodyObject: map[string]interface{}{
-				"error": "group name can only contain: upper/lowercase " +
-					"alphanum, -(dash), _(underscore), .(period)",
+				"error":      "invalid path parameter name: identifier can only contain: upper/lowercase alphanum, -(dash), _(underscore), .(period)",
 				"request_id": "test",
 			},
 		},
@@ -2929,9 +2927,7 @@ func TestAPIPatchGroupDevices(t *testing.T) {
 		JSONResponseParams: JSONResponseParams{
 			OutputStatus: http.StatusBadRequest,
 			OutputBodyObject: map[string]interface{}{
-				"error": "group name can only contain: " +
-					"upper/lowercase alphanum, " +
-					"-(dash), _(underscore), .(period)",
+				"error":      "invalid path parameter name: identifier can only contain: upper/lowercase alphanum, -(dash), _(underscore), .(period)",
 				"request_id": "test",
 			},
 		},
@@ -3988,7 +3984,7 @@ func TestApiInventoryInternalSearchDevices(t *testing.T) {
 			listDeviceTotal: 21,
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "POST",
-				Path:   "http://localhost/api/internal/v2/inventory/tenants/foo/filters/search",
+				Path:   "http://localhost/api/internal/v2/inventory/tenants/6afb62f48cfaf505efbbe6b7/filters/search",
 				Body: model.SearchParams{
 					Page:    4,
 					PerPage: 5,
@@ -4360,8 +4356,8 @@ func TestApiInventoryInternalReindex(t *testing.T) {
 		resp JSONResponseParams
 	}{
 		"ok, alerts": {
-			tenantID:    "foo",
-			deviceID:    "bar",
+			tenantID:    "6afb62f48cfaf505efbbe6b7",
+			deviceID:    "2b8764ff-c878-482a-9607-ac677c99b686",
 			serviceName: "devicemonitor",
 			resp: JSONResponseParams{
 				OutputStatus: http.StatusOK,
@@ -4375,8 +4371,8 @@ func TestApiInventoryInternalReindex(t *testing.T) {
 			},
 		},
 		"ok, no alerts": {
-			tenantID:    "foo",
-			deviceID:    "bar",
+			tenantID:    "6afb62f48cfaf505efbbe6b7",
+			deviceID:    "2b8764ff-c878-482a-9607-ac677c99b686",
 			serviceName: "devicemonitor",
 			resp: JSONResponseParams{
 				OutputStatus: http.StatusOK,
@@ -4390,8 +4386,8 @@ func TestApiInventoryInternalReindex(t *testing.T) {
 			},
 		},
 		"wrong service": {
-			tenantID:    "foo",
-			deviceID:    "bar",
+			tenantID:    "6afb62f48cfaf505efbbe6b7",
+			deviceID:    "2b8764ff-c878-482a-9607-ac677c99b686",
 			serviceName: "baz",
 			resp: JSONResponseParams{
 				OutputStatus:     http.StatusBadRequest,
@@ -4399,16 +4395,16 @@ func TestApiInventoryInternalReindex(t *testing.T) {
 			},
 		},
 		"no device id": {
-			tenantID:    "foo",
-			serviceName: "baz",
+			tenantID:    "6afb62f48cfaf505efbbe6b7",
+			serviceName: "2b8764ff-c878-482a-9607-ac677c99b686",
 			resp: JSONResponseParams{
 				OutputStatus:     http.StatusBadRequest,
 				OutputBodyObject: RestError("device id cannot be empty"),
 			},
 		},
 		"ko, upsert attributes error": {
-			tenantID:              "foo",
-			deviceID:              "bar",
+			tenantID:              "6afb62f48cfaf505efbbe6b7",
+			deviceID:              "2b8764ff-c878-482a-9607-ac677c99b686",
 			serviceName:           "devicemonitor",
 			callsCheckAlerts:      true,
 			alertsCount:           0,
@@ -4420,8 +4416,8 @@ func TestApiInventoryInternalReindex(t *testing.T) {
 			},
 		},
 		"ko, check allerts error": {
-			tenantID:         "foo",
-			deviceID:         "bar",
+			tenantID:         "6afb62f48cfaf505efbbe6b7",
+			deviceID:         "2b8764ff-c878-482a-9607-ac677c99b686",
 			serviceName:      "devicemonitor",
 			callsCheckAlerts: true,
 			checkAlertsError: errors.New("check allerts error"),
