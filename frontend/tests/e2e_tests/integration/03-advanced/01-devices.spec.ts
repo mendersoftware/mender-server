@@ -171,8 +171,8 @@ test.describe('Devices', () => {
     await page.getByText(/equals/i).click();
     await page.waitForTimeout(timeouts.default);
     await page.getByRole('option', { name: `doesn't exist`, exact: true }).click();
-    await page.getByRole('button', { name: /Add rule/i }).waitFor();
-    await page.getByRole('button', { name: /Add rule/i }).click();
+    await page.getByRole('button', { name: /Add/i }).waitFor();
+    await page.getByRole('button', { name: /Add/i }).click();
     await expect(page.getByRole('button', { name: `${rootfs} doesn't exist` })).toBeVisible();
     await page.getByText('No devices found').waitFor({ timeout: timeouts.fiveSeconds });
     await expect(page.getByText('No devices found')).toBeVisible();
