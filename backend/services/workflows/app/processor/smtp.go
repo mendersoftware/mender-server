@@ -30,6 +30,12 @@ import (
 	"github.com/mendersoftware/mender-server/services/workflows/model"
 )
 
+var headerSanitizer = strings.NewReplacer("\r", "", "\n", "")
+
+func sanitizeHeader(value string) string {
+	return strings.TrimSpace(headerSanitizer.Replace(value))
+}
+
 var smtpClient SMTPClientInterface = new(SMTPClient)
 
 func (jp *JobProcessor) processSMTPTask(
@@ -37,6 +43,18 @@ func (jp *JobProcessor) processSMTPTask(
 	ps *JobStringProcessor,
 	l *log.Logger,
 ) (*model.TaskResult, error) {
+	sanitizeAddresses := func(list []string) []string {
+		cleaned := make([]string, 0, len(list))
+		for _, address := range list {
+			for addr := range strings.SplitSeq(ps.ProcessJobString(address), ",") {
+				if clean := sanitizeHeader(addr); clean != "" {
+					cleaned = append(cleaned, clean)
+				}
+			}
+		}
+		return cleaned
+	}
+
 	var result *model.TaskResult = &model.TaskResult{
 		SMTP: &model.TaskResultSMTP{},
 	}
@@ -44,29 +62,17 @@ func (jp *JobProcessor) processSMTPTask(
 	l.Debugf("processSMTPTask starting")
 	recipients := make([]string, 0, 10)
 
-	to := make([]string, 0, 10)
-	for _, address := range smtpTask.To {
-		addresses := strings.Split(ps.ProcessJobString(address), ",")
-		recipients = append(recipients, addresses...)
-		to = append(to, addresses...)
-	}
+	to := sanitizeAddresses(smtpTask.To)
+	recipients = append(recipients, to...)
 
-	cc := make([]string, 0, 10)
-	for _, address := range smtpTask.Cc {
-		addresses := strings.Split(ps.ProcessJobString(address), ",")
-		recipients = append(recipients, addresses...)
-		cc = append(cc, addresses...)
-	}
+	cc := sanitizeAddresses(smtpTask.Cc)
+	recipients = append(recipients, cc...)
 
-	bcc := make([]string, 0, 10)
-	for _, address := range smtpTask.Bcc {
-		addresses := strings.Split(ps.ProcessJobString(address), ",")
-		recipients = append(recipients, addresses...)
-		bcc = append(bcc, addresses...)
-	}
+	bcc := sanitizeAddresses(smtpTask.Bcc)
+	recipients = append(recipients, bcc...)
 
-	from := ps.ProcessJobString(smtpTask.From)
-	subject := ps.ProcessJobString(smtpTask.Subject)
+	from := sanitizeHeader(ps.ProcessJobString(smtpTask.From))
+	subject := sanitizeHeader(ps.ProcessJobString(smtpTask.Subject))
 
 	var err error
 	var body, HTML string
