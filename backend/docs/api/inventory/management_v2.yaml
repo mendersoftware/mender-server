@@ -144,8 +144,9 @@ components:
       type: object
       properties:
         name:
-          type: string
           description: Name of the attribute.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Name'
         scope:
           $ref: '../common/schemas.yaml#/components/schemas/Scope'
         count:

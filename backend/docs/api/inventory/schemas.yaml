@@ -19,12 +19,14 @@ components:
       type: object
       properties:
         name:
-          type: string
           description: |
             A human readable, unique attribute ID, e.g. 'device_type', 'ip_addr', 'cpu_load', etc.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Name'
         description:
-          type: string
           description: Attribute description.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Text'
         value:
           $ref: "#/components/schemas/FilterValue"
     AttributeRequest:
@@ -85,8 +87,9 @@ components:
       type: object
       properties:
         attribute:
-          type: string
           description: Attribute name.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Name'
         scope:
           $ref: '../common/schemas.yaml#/components/schemas/Scope'
         order:
@@ -106,9 +109,10 @@ components:
         scope:
           $ref: '../common/schemas.yaml#/components/schemas/Scope'
         attribute:
-          type: string
           description: |
             Name of the attribute to be queried for filtering.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Name'
         type:
           type: string
           description: Type or operator of the filter predicate.
@@ -199,32 +203,6 @@ components:
           type: integer
         system:
           type: integer
-    DeviceInventoryRequest:
-      type: object
-      properties:
-        id:
-          type: string
-          description: Mender-assigned unique ID.
-        updated_ts:
-          type: string
-          description: Timestamp of the most recent attribute update.
-        attributes:
-          type: array
-          description: A list of attribute descriptors.
-          items:
-            $ref: "./schemas.yaml#/components/schemas/AttributeRequest"
-      example:
-        id: 291ae0e5956c69c2267489213df4459d19ed48a806603def19d417d004a4b67e
-        attributes:
-          - name: ip_addr
-            scope: inventory
-            value: 1.2.3.4
-            description: IP address
-          - name: mac_addr
-            scope: inventory
-            value: 00.01:02:03:04:05
-            description: MAC address
-        updated_ts: 2016-10-03T16:58:51.639Z
     SearchParams:
       type: object
       properties:
@@ -241,8 +219,9 @@ components:
             type: string
             description: Attribute filter predicate
         text:
-          type: string
           description: Free-text search query
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Text'
         filters:
           type: array
           description: "List of filter predicates, chained with boolean AND\
@@ -266,8 +245,9 @@ components:
       type: object
       properties:
         attribute:
-          type: string
           description: Attribute name.
+          allOf:
+            - $ref: "../common/schemas.yaml#/components/schemas/Name"
         scope:
           $ref: "../common/schemas.yaml#/components/schemas/Scope"
       description: Inventory attribute
@@ -318,12 +298,14 @@ components:
         - scope
       properties:
         name:
-          type: string
           description: |
             A human readable, unique attribute ID, e.g. 'device_type', 'ip_addr', 'cpu_load', etc.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Name'
         description:
-          type: string
           description: Attribute description.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Text'
         value:
           $ref: "#/components/schemas/AttributeValueResponse"
         scope:
