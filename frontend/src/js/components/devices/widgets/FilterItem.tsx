@@ -231,6 +231,7 @@ const useStyles = makeStyles()(theme => ({
   },
   valueFilter: {
     flexGrow: 1,
+    minWidth: 240,
     [theme.breakpoints.up('xl')]: {
       flexGrow: 0
     }
