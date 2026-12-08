@@ -331,7 +331,7 @@ export const FilterItem = ({ attributes, enabledTiers, onSave, onSelect }) => {
         <Select
           className={classes.operator}
           // the helptext goes under the value input, so give way to the value error there
-          helperText={!valueError && operatorHelpMessage && <span className="no-wrap">{operatorHelpMessage}</span>}
+          helperText={!valueError && operatorHelpMessage && <span className="nowrap">{operatorHelpMessage}</span>}
           onChange={({ target: { value: changedOperator } }) => onOperatorChange(changedOperator)}
           options={Object.values(filterOptions)}
           selectionAttribute="key"
