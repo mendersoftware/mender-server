@@ -288,10 +288,6 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 		return err
 	}
 	registry := newRegistry()
-	type migrationStatus struct {
-		Started  *time.Time `bson:"started_at,omitempty"`
-		Finished *time.Time `bson:"finished_at,omitempty"`
-	}
 	for _, dbName := range dbNames {
 		tenantID, found := strings.CutPrefix(dbName, legacyDbNamePrefix)
 		if !found {
@@ -304,187 +300,261 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 			options.Database().
 				SetReadPreference(readpref.Nearest()).
 				SetRegistry(registry))
-		statusColl := db.Collection("migration_status")
-		var status migrationStatus
-		err := statusColl.
-			FindOneAndUpdate(ctx, bson.D{
-				{Key: StorageKeyId, Value: legacyDB.Name()},
-			}, bson.D{
-				{Key: "$setOnInsert", Value: migrationStatus{
-					Started: new(time.Now()),
-				}},
-			}, options.FindOneAndUpdate().
-				SetUpsert(true).
-				SetReturnDocument(options.After)).
-			Decode(&status)
+		err := m.MigrateDatabase(ctx, db, legacyDB, tenantID)
 		if err != nil {
-			if !errors.Is(err, mongo.ErrNoDocuments) {
-				return fmt.Errorf("failed to check migration status: %w", err)
-			}
-		} else if status.Finished != nil {
-			logger.Infof("migration already finished at %s", status.Finished)
-			continue
-		}
-		logger.Infof("migrating database documents from %q", dbName)
-
-		_, err = utils.CopyCollection(ctx,
-			db.Collection(CollectionReleases),
-			legacyDB.Collection(CollectionReleases),
-			func(release legacyReleaseExt) legacyReleaseExt {
-				release.Name = release.LegacyName
-				release.LegacyName = ""
-				release.TenantID = tenantID
-				if release.Kind == "" {
-					release.Kind = model.ReleaseKindRelease
-				}
-				// Initialize with best possible value from data.
-				if len(release.Artifacts) > 0 {
-					release.Created = slices.MinFunc(release.Artifacts, func(a, b model.Image) int {
-						if b.Modified == nil {
-							return -1
-						} else if a.Modified == nil {
-							return 1
-						}
-						return a.Modified.Compare(*b.Modified)
-					}).Modified
-				} else {
-					release.Created = new(time.Now())
-				}
-				return release
-			},
-		)
-		if err != nil {
-			return fmt.Errorf("[%s] failed to migrate Releases: %w", dbName, err)
-		}
-
-		_, err = utils.CopyCollection(ctx,
-			db.Collection(CollectionDeployments),
-			legacyDB.Collection(CollectionDeployments),
-			func(doc legacyDeployment) Deployment {
-				doc.TenantID = tenantID
-				if doc.Stats != nil {
-					doc.Statistics.Status = *doc.Stats
-				}
-				if doc.ConstructorChecksum == "" && doc.Finished == nil {
-					doc.ConstructorChecksum = uuid.NewString()
-				}
-				return doc.Deployment
-			})
-		if err != nil {
-			return fmt.Errorf("[%s] failed to migrate Deployments: %w", dbName, err)
-		}
-
-		_, err = utils.CopyCollection(ctx,
-			db.Collection(CollectionDevices),
-			legacyDB.Collection(CollectionDevices),
-			func(doc DeviceDeployment) DeviceDeployment {
-				doc.TenantID = tenantID
-				doc.Active = doc.Active &&
-					doc.Deleted == nil &&
-					doc.Finished == nil
-				return doc
-			},
-			utils.WithFindOptions(options.Find().
-				SetProjection(bson.M{
-					"log": 0, // Changed from bool to object with logs
-				}),
-			),
-		)
-		if err != nil {
-			return fmt.Errorf("[%s] failed to migrate DeviceDeployments: %w", dbName, err)
-		}
-		type DeploymentLogExt struct {
-			model.DeploymentLog `bson:",inline"`
-			DeviceID            string `bson:"deviceid"`
-			DeploymentID        string `bson:"deploymentid"`
-		}
-		_, err = utils.CopyBulkWriteColleciton(ctx,
-			db.Collection(CollectionDevices),
-			legacyDB.Collection(legacyCollectionDeviceDeploymentLogs),
-			func(doc DeploymentLogExt) mongo.WriteModel {
-				return mongo.NewUpdateOneModel().
-					SetFilter(bson.D{{
-						Key:   StorageKeyDeviceDeploymentDeploymentID,
-						Value: doc.DeploymentID,
-					}, {
-						Key:   StorageKeyDeviceDeploymentDeviceId,
-						Value: doc.DeviceID,
-					}, {
-						Key:   StorageKeyTenantId,
-						Value: tenantID,
-					}, {
-						Key:   StorageKeyDeviceDeploymentDeleted,
-						Value: nil,
-					}}).
-					SetUpdate(bson.D{
-						{Key: "$set", Value: bson.D{
-							{Key: "log", Value: doc.DeploymentLog},
-						}},
-					})
-			},
-		)
-		if err != nil {
-			return fmt.Errorf("[%s] failed to migrate DeviceDeployments: %w", dbName, err)
-		}
-		_, err = utils.CopyBulkWriteColleciton(ctx,
-			db.Collection(CollectionSettings),
-			legacyDB.Collection(CollectionSettings),
-			func(doc model.StorageSettings) mongo.WriteModel {
-				return mongo.NewReplaceOneModel().
-					SetFilter(bson.D{
-						{Key: StorageKeyId, Value: tenantID},
-					}).
-					SetReplacement(Settings{
-						Storage:  &doc,
-						TenantID: tenantID,
-					}).
-					SetUpsert(true)
-			})
-		if err != nil {
-			return fmt.Errorf("[%s] failed to migrate storage settings: %w", dbName, err)
-		}
-		_, err = utils.CopyBulkWriteColleciton(ctx,
-			db.Collection(CollectionSettings),
-			legacyDB.Collection(legacyCollectionLimits),
-			func(doc model.Limit) mongo.WriteModel {
-				return mongo.NewUpdateOneModel().
-					SetFilter(bson.D{
-						{Key: StorageKeyId, Value: tenantID},
-					}).
-					SetUpdate(bson.D{
-						{Key: "$push", Value: bson.D{
-							{Key: "limits", Value: doc},
-						}},
-					}).
-					SetUpsert(true)
-			},
-			utils.WithFindOptions(options.Find().
-				SetProjection(bson.M{
-					"name":  "$_id",
-					"value": 1,
-				}),
-			),
-		)
-		if err != nil {
-			return fmt.Errorf("[%s] failed to migrate limits: %w", dbName, err)
-		}
-		// NOTE: (enterprise) delta configuration merges here
-
-		// UploadIntents does not require document migration.
-		// Only caches state for ad-hoc uploads.
-		_, err = statusColl.
-			UpdateOne(ctx, bson.D{
-				{Key: StorageKeyId, Value: legacyDB.Name()},
-			}, bson.D{
-				{Key: "$set", Value: migrationStatus{
-					Finished: new(time.Now()),
-				}},
-			})
-		if err != nil {
-			return fmt.Errorf("failed to record finished migration: %w", err)
+			return err
 		}
 	}
 	return nil
+}
+
+func (m migration_2_0_0) MigrateDatabase(
+	ctx context.Context,
+	db, legacyDB *mongo.Database,
+	tenantID string,
+) error {
+	logger := log.FromContext(ctx)
+	type migrationStatus struct {
+		Started  *time.Time `bson:"started_at,omitempty"`
+		Finished *time.Time `bson:"finished_at,omitempty"`
+	}
+	statusColl := db.Collection("migration_status")
+	status := migrationStatus{
+		Started: new(time.Now()),
+	}
+	err := statusColl.
+		FindOneAndUpdate(ctx, bson.D{
+			{Key: StorageKeyId, Value: legacyDB.Name()},
+		}, bson.D{
+			{Key: "$setOnInsert", Value: status},
+		}, options.FindOneAndUpdate().
+			SetUpsert(true).
+			SetReturnDocument(options.After)).
+		Decode(&status)
+	if err != nil {
+		if !errors.Is(err, mongo.ErrNoDocuments) {
+			return fmt.Errorf("failed to check migration status: %w", err)
+		}
+	} else if status.Finished != nil {
+		logger.Infof("migration already finished at %s", status.Finished)
+		return nil
+	}
+	logger.Infof("migrating database documents from %q", legacyDB.Name())
+	for _, coll := range []struct {
+		Dst, Src string
+		copy     func(context.Context, *mongo.Database, *mongo.Database, string) (int64, error)
+	}{
+		{
+			Dst:  CollectionReleases,
+			Src:  CollectionReleases,
+			copy: m.migrateReleases,
+		},
+		{
+			Dst:  CollectionDeployments,
+			Src:  CollectionDeployments,
+			copy: m.migrateDeployments,
+		},
+		{
+			Dst:  CollectionDevices,
+			Src:  CollectionDevices,
+			copy: m.migrateDevices,
+		},
+		{
+			Dst:  CollectionDevices,
+			Src:  legacyCollectionDeviceDeploymentLogs,
+			copy: m.migrateDevicesLogs,
+		},
+		{
+			Dst:  CollectionSettings,
+			Src:  CollectionSettings,
+			copy: m.migrateSettings,
+		},
+		{
+			Dst:  CollectionSettings,
+			Src:  legacyCollectionLimits,
+			copy: m.migrateLimits,
+		},
+	} {
+		_, err := coll.copy(ctx, db, legacyDB, tenantID)
+		if err != nil {
+			return fmt.Errorf("failed to migrate %s.%s: %w", legacyDB.Name(), coll.Src, err)
+		}
+	}
+	// UploadIntents does not require document migration.
+	// Only caches state for ad-hoc uploads.
+	_, err = statusColl.
+		UpdateOne(ctx, bson.D{
+			{Key: StorageKeyId, Value: legacyDB.Name()},
+		}, bson.D{
+			{Key: "$set", Value: migrationStatus{
+				Finished: new(time.Now()),
+			}},
+		})
+	if err != nil {
+		return fmt.Errorf("failed to record finished migration: %w", err)
+	}
+	return nil
+}
+
+func (m migration_2_0_0) migrateReleases(
+	ctx context.Context,
+	db, legacyDB *mongo.Database,
+	tenantID string) (int64, error) {
+	return utils.CopyCollection(ctx,
+		db.Collection(CollectionReleases),
+		legacyDB.Collection(CollectionReleases),
+		func(release legacyReleaseExt) legacyReleaseExt {
+			release.Name = release.LegacyName
+			release.LegacyName = ""
+			release.TenantID = tenantID
+			if release.Kind == "" {
+				release.Kind = model.ReleaseKindRelease
+			}
+			// Initialize with best possible value from data.
+			if len(release.Artifacts) > 0 {
+				release.Created = slices.MinFunc(release.Artifacts, func(a, b model.Image) int {
+					if b.Modified == nil {
+						return -1
+					} else if a.Modified == nil {
+						return 1
+					}
+					return a.Modified.Compare(*b.Modified)
+				}).Modified
+			} else {
+				release.Created = new(time.Now())
+			}
+			return release
+		},
+	)
+}
+
+func (m migration_2_0_0) migrateDeployments(
+	ctx context.Context,
+	db, legacyDB *mongo.Database,
+	tenantID string,
+) (int64, error) {
+	return utils.CopyCollection(ctx,
+		db.Collection(CollectionDeployments),
+		legacyDB.Collection(CollectionDeployments),
+		func(doc legacyDeployment) Deployment {
+			doc.TenantID = tenantID
+			if doc.Stats != nil {
+				doc.Statistics.Status = *doc.Stats
+			}
+			if doc.ConstructorChecksum == "" && doc.Finished == nil {
+				doc.ConstructorChecksum = uuid.NewString()
+			}
+			return doc.Deployment
+		})
+}
+
+func (m migration_2_0_0) migrateDevices(
+	ctx context.Context,
+	db, legacyDB *mongo.Database,
+	tenantID string,
+) (int64, error) {
+	return utils.CopyCollection(ctx,
+		db.Collection(CollectionDevices),
+		legacyDB.Collection(CollectionDevices),
+		func(doc DeviceDeployment) DeviceDeployment {
+			doc.TenantID = tenantID
+			doc.Active = doc.Active &&
+				doc.Deleted == nil &&
+				doc.Finished == nil
+			return doc
+		},
+		utils.WithFindOptions(options.Find().
+			SetProjection(bson.M{
+				"log": 0, // Changed from bool to object with logs
+			}),
+		),
+	)
+}
+
+func (m migration_2_0_0) migrateDevicesLogs(
+	ctx context.Context,
+	db, legacyDB *mongo.Database,
+	tenantID string,
+) (int64, error) {
+	type DeploymentLogExt struct {
+		model.DeploymentLog `bson:",inline"`
+		DeviceID            string `bson:"deviceid"`
+		DeploymentID        string `bson:"deploymentid"`
+	}
+	return utils.CopyBulkWriteColleciton(ctx,
+		db.Collection(CollectionDevices),
+		legacyDB.Collection(legacyCollectionDeviceDeploymentLogs),
+		func(doc DeploymentLogExt) mongo.WriteModel {
+			return mongo.NewUpdateOneModel().
+				SetFilter(bson.D{{
+					Key:   StorageKeyDeviceDeploymentDeploymentID,
+					Value: doc.DeploymentID,
+				}, {
+					Key:   StorageKeyDeviceDeploymentDeviceId,
+					Value: doc.DeviceID,
+				}, {
+					Key:   StorageKeyTenantId,
+					Value: tenantID,
+				}, {
+					Key:   StorageKeyDeviceDeploymentDeleted,
+					Value: nil,
+				}}).
+				SetUpdate(bson.D{
+					{Key: "$set", Value: bson.D{
+						{Key: "log", Value: doc.DeploymentLog},
+					}},
+				})
+		},
+	)
+}
+func (m migration_2_0_0) migrateSettings(
+	ctx context.Context,
+	db, legacyDB *mongo.Database,
+	tenantID string,
+) (int64, error) {
+	return utils.CopyBulkWriteColleciton(ctx,
+		db.Collection(CollectionSettings),
+		legacyDB.Collection(CollectionSettings),
+		func(doc model.StorageSettings) mongo.WriteModel {
+			return mongo.NewReplaceOneModel().
+				SetFilter(bson.D{
+					{Key: StorageKeyId, Value: tenantID},
+				}).
+				SetReplacement(Settings{
+					Storage:  &doc,
+					TenantID: tenantID,
+				}).
+				SetUpsert(true)
+		})
+}
+
+func (m migration_2_0_0) migrateLimits(
+	ctx context.Context,
+	db, legacyDB *mongo.Database,
+	tenantID string,
+) (int64, error) {
+	return utils.CopyBulkWriteColleciton(ctx,
+		db.Collection(CollectionSettings),
+		legacyDB.Collection(legacyCollectionLimits),
+		func(doc model.Limit) mongo.WriteModel {
+			return mongo.NewUpdateOneModel().
+				SetFilter(bson.D{
+					{Key: StorageKeyId, Value: tenantID},
+				}).
+				SetUpdate(bson.D{
+					{Key: "$push", Value: bson.D{
+						{Key: "limits", Value: doc},
+					}},
+				}).
+				SetUpsert(true)
+		},
+		utils.WithFindOptions(options.Find().
+			SetProjection(bson.M{
+				"name":  "$_id",
+				"value": 1,
+			}),
+		),
+	)
 }
 
 func (migration_2_0_0) MinimumVersion() migrate.Version {
