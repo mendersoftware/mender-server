@@ -103,21 +103,6 @@ paths:
           $ref: '../common/responses.yaml#/components/responses/InternalServerError'
 components:
   schemas:
-    SelectAttribute:
-      required:
-      - attribute
-      - scope
-      type: object
-      properties:
-        attribute:
-          type: string
-          description: Attribute name.
-        scope:
-          $ref: '#/components/schemas/Scope'
-      description: Inventory attribute
-      example:
-        attribute: serial_no
-        scope: inventory
     Scope:
       type: string
       description: |
