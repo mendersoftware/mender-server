@@ -16,7 +16,7 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictStr
+from pydantic import Field, StrictStr, field_validator
 from typing import List, Optional
 from typing_extensions import Annotated
 from mender_client.models.attribute_request import AttributeRequest
@@ -46,7 +46,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def delete_device(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_id: Annotated[StrictStr, Field(description="ID of given device.")],
         _request_timeout: Union[
             None,
@@ -118,7 +118,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def delete_device_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_id: Annotated[StrictStr, Field(description="ID of given device.")],
         _request_timeout: Union[
             None,
@@ -190,7 +190,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def delete_device_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_id: Annotated[StrictStr, Field(description="ID of given device.")],
         _request_timeout: Union[
             None,
@@ -324,7 +324,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def get_device_groups(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_id: Annotated[StrictStr, Field(description="Device identifier.")],
         _request_timeout: Union[
             None,
@@ -397,7 +397,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def get_device_groups_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_id: Annotated[StrictStr, Field(description="Device identifier.")],
         _request_timeout: Union[
             None,
@@ -470,7 +470,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def get_device_groups_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_id: Annotated[StrictStr, Field(description="Device identifier.")],
         _request_timeout: Union[
             None,
@@ -605,7 +605,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def initialize_device(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_new: DeviceNew,
         _request_timeout: Union[
             None,
@@ -677,7 +677,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def initialize_device_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_new: DeviceNew,
         _request_timeout: Union[
             None,
@@ -749,7 +749,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def initialize_device_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_new: DeviceNew,
         _request_timeout: Union[
             None,
@@ -1669,7 +1669,7 @@ class DeviceInventoryInternalAPIApi:
     def start_re_indexing(
         self,
         device_id: Annotated[StrictStr, Field(description="ID of the device that needs reindexing.")],
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant owning the device.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant owning the device.")],
         service: Annotated[Optional[StrictStr], Field(description="The name of the calling service.")] = None,
         _request_timeout: Union[
             None,
@@ -1745,7 +1745,7 @@ class DeviceInventoryInternalAPIApi:
     def start_re_indexing_with_http_info(
         self,
         device_id: Annotated[StrictStr, Field(description="ID of the device that needs reindexing.")],
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant owning the device.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant owning the device.")],
         service: Annotated[Optional[StrictStr], Field(description="The name of the calling service.")] = None,
         _request_timeout: Union[
             None,
@@ -1821,7 +1821,7 @@ class DeviceInventoryInternalAPIApi:
     def start_re_indexing_without_preload_content(
         self,
         device_id: Annotated[StrictStr, Field(description="ID of the device that needs reindexing.")],
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant owning the device.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant owning the device.")],
         service: Annotated[Optional[StrictStr], Field(description="The name of the calling service.")] = None,
         _request_timeout: Union[
             None,
@@ -1963,7 +1963,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def update_inventory_for_a_device(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_id: Annotated[StrictStr, Field(description="ID of given device.")],
         scope: Annotated[StrictStr, Field(description="Scope of the inventory attributes.")],
         attribute_request: Annotated[List[AttributeRequest], Field(description="List of inventory attributes to set.")],
@@ -2049,7 +2049,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def update_inventory_for_a_device_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_id: Annotated[StrictStr, Field(description="ID of given device.")],
         scope: Annotated[StrictStr, Field(description="Scope of the inventory attributes.")],
         attribute_request: Annotated[List[AttributeRequest], Field(description="List of inventory attributes to set.")],
@@ -2135,7 +2135,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def update_inventory_for_a_device_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_id: Annotated[StrictStr, Field(description="ID of given device.")],
         scope: Annotated[StrictStr, Field(description="Scope of the inventory attributes.")],
         attribute_request: Annotated[List[AttributeRequest], Field(description="List of inventory attributes to set.")],
@@ -2306,7 +2306,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def update_inventory_for_a_device_scope_wise(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_id: Annotated[StrictStr, Field(description="ID of given device.")],
         attribute_request: Annotated[List[AttributeRequest], Field(description="List of inventory attributes to set.")],
         if_unmodified_since: Annotated[Optional[StrictStr], Field(description="Skips updating the device if modified after the given RFC1123 timestamp.")] = None,
@@ -2388,7 +2388,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def update_inventory_for_a_device_scope_wise_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_id: Annotated[StrictStr, Field(description="ID of given device.")],
         attribute_request: Annotated[List[AttributeRequest], Field(description="List of inventory attributes to set.")],
         if_unmodified_since: Annotated[Optional[StrictStr], Field(description="Skips updating the device if modified after the given RFC1123 timestamp.")] = None,
@@ -2470,7 +2470,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def update_inventory_for_a_device_scope_wise_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         device_id: Annotated[StrictStr, Field(description="ID of given device.")],
         attribute_request: Annotated[List[AttributeRequest], Field(description="List of inventory attributes to set.")],
         if_unmodified_since: Annotated[Optional[StrictStr], Field(description="Skips updating the device if modified after the given RFC1123 timestamp.")] = None,
@@ -2634,7 +2634,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def update_status_of_devices(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         status: Annotated[StrictStr, Field(description="New status to set for the specified devices.")],
         device_update: Annotated[List[DeviceUpdate], Field(description="List of devices.")],
         _request_timeout: Union[
@@ -2712,7 +2712,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def update_status_of_devices_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         status: Annotated[StrictStr, Field(description="New status to set for the specified devices.")],
         device_update: Annotated[List[DeviceUpdate], Field(description="List of devices.")],
         _request_timeout: Union[
@@ -2790,7 +2790,7 @@ class DeviceInventoryInternalAPIApi:
     @validate_call
     def update_status_of_devices_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of given tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of given tenant.")],
         status: Annotated[StrictStr, Field(description="New status to set for the specified devices.")],
         device_update: Annotated[List[DeviceUpdate], Field(description="List of devices.")],
         _request_timeout: Union[

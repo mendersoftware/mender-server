@@ -28,14 +28,14 @@ class Group(BaseModel):
     """
     Group
     """ # noqa: E501
-    group: Annotated[str, Field(strict=True, max_length=256)] = Field(description="Device group.")
+    group: Annotated[str, Field(min_length=0, strict=True, max_length=256)] = Field(description="Device group.")
     __properties: ClassVar[List[str]] = ["group"]
 
     @field_validator('group')
     def group_validate_regular_expression(cls, value):
         """Validates the regular expression"""
-        if not re.match(r"^[A-Za-z0-9._-]+$", value):
-            raise ValueError(r"must validate the regular expression /^[A-Za-z0-9._-]+$/")
+        if not re.match(r"^[A-Za-z0-9._-]*$", value):
+            raise ValueError(r"must validate the regular expression /^[A-Za-z0-9._-]*$/")
         return value
 
     model_config = ConfigDict(
