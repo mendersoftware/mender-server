@@ -20,6 +20,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/mendersoftware/mender-server/pkg/log"
+
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
@@ -33,6 +35,7 @@ type copyOptions struct {
 	findOpts  []options.Lister[options.FindOptions]
 	batchSize int
 
+	logger         *log.Logger
 	recordErrorsTo *mongo.Collection
 }
 
@@ -51,6 +54,12 @@ func WithBatchSize(batchSize int) CopyOption {
 func WithRecordErrorsTo(coll *mongo.Collection) CopyOption {
 	return func(opt *copyOptions) {
 		opt.recordErrorsTo = coll
+	}
+}
+
+func WithLogger(logger *log.Logger) CopyOption {
+	return func(opt *copyOptions) {
+		opt.logger = logger
 	}
 }
 
@@ -115,6 +124,8 @@ func handleDecodeError(
 	if err != nil && !mongo.IsDuplicateKeyError(err) {
 		err = fmt.Errorf("error recording decode error: %w", err)
 		return false, err
+	} else if opt.logger != nil {
+		opt.logger.Warnf("recorded decode error: %s", decodeErr.Error())
 	}
 	return true, nil
 }
@@ -150,6 +161,9 @@ func handleBulkWriteException[S any](
 					})
 					if err != nil && !mongo.IsDuplicateKeyError(err) {
 						return fmt.Errorf("failed to record write error: %w", err)
+					}
+					if opt.logger != nil {
+						opt.logger.Warnf("recorded write error: %s", writeErr.Error())
 					}
 				} else {
 					shouldErr = true
