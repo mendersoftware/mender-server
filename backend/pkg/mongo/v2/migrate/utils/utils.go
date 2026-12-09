@@ -32,8 +32,9 @@ const defaultBatchSize = 100
 type CopyOption func(opt *copyOptions)
 
 type copyOptions struct {
-	findOpts  []options.Lister[options.FindOptions]
-	batchSize int
+	findOpts   []options.Lister[options.FindOptions]
+	findFilter any
+	batchSize  int
 
 	logger         *log.Logger
 	recordErrorsTo *mongo.Collection
@@ -42,6 +43,12 @@ type copyOptions struct {
 func WithFindOptions(findOpts ...options.Lister[options.FindOptions]) CopyOption {
 	return func(opt *copyOptions) {
 		opt.findOpts = append(opt.findOpts, findOpts...)
+	}
+}
+
+func WithFindFilter(filter any) CopyOption {
+	return func(opt *copyOptions) {
+		opt.findFilter = filter
 	}
 }
 
@@ -187,7 +194,8 @@ func CopyCollection[S, T any](
 	opts ...CopyOption,
 ) (int64, error) {
 	opt := copyOptions{
-		batchSize: defaultBatchSize,
+		batchSize:  defaultBatchSize,
+		findFilter: bson.D{},
 	}
 	for _, f := range opts {
 		f(&opt)
@@ -197,7 +205,7 @@ func CopyCollection[S, T any](
 	}
 	writeDocs := make([]S, 0, opt.batchSize)
 	srcDocIDs := make([]any, 0, opt.batchSize)
-	cur, err := src.Find(ctx, bson.D{}, opt.findOpts...)
+	cur, err := src.Find(ctx, opt.findFilter, opt.findOpts...)
 	if err != nil {
 		return 0, fmt.Errorf("failed to copy documents: %w", err)
 	}
@@ -243,6 +251,7 @@ func CopyCollection[S, T any](
 		if err != nil {
 			return N, err
 		}
+		N += int64(len(writeDocs))
 	}
 	return N, nil
 }
@@ -255,7 +264,8 @@ func CopyBulkWriteColleciton[T any](
 ) (int64, error) {
 	var N int64
 	opt := copyOptions{
-		batchSize: defaultBatchSize,
+		batchSize:  defaultBatchSize,
+		findFilter: bson.D{},
 	}
 	for _, f := range opts {
 		f(&opt)
@@ -265,7 +275,7 @@ func CopyBulkWriteColleciton[T any](
 	}
 	writeModels := make([]mongo.WriteModel, 0, opt.batchSize)
 	srcDocIDs := make([]any, 0, opt.batchSize)
-	cur, err := src.Find(ctx, bson.D{}, opt.findOpts...)
+	cur, err := src.Find(ctx, opt.findFilter, opt.findOpts...)
 	if err != nil {
 		return N, fmt.Errorf("failed to copy documents: %w", err)
 	}
