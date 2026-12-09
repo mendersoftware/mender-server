@@ -73,7 +73,6 @@ model_device_configuration.go
 model_device_count_by_tier.go
 model_device_deployment.go
 model_device_deployment_v1.go
-model_device_inventory_request.go
 model_device_inventory_response.go
 model_device_new.go
 model_device_state.go

@@ -23,9 +23,9 @@ var _ MappedNullable = &Tag{}
 // Tag Tag descriptor.
 type Tag struct {
 	// Tag is an attribute with 'tags' scope.  A human readable, unique tag ID, e.g. 'location', 'environment', etc. 
-	Name string `json:"name"`
+	Name string `json:"name" validate:"regexp=^[^\\\\x00-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	// Tag description.
-	Description *string `json:"description,omitempty"`
+	Description *string `json:"description,omitempty" validate:"regexp=^[^\\\\x00-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	// The current value of the tag.
 	Value string `json:"value"`
 	// The date and time of last tag update in RFC3339 format. 

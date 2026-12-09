@@ -20,6 +20,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List
+from typing_extensions import Annotated
 from mender_client.models.scope import Scope
 from typing import Optional, Set
 from typing_extensions import Self
@@ -28,10 +29,17 @@ class SortCriteria(BaseModel):
     """
     Sort criteria definition
     """ # noqa: E501
-    attribute: StrictStr = Field(description="Attribute name.")
+    attribute: Annotated[str, Field(min_length=0, strict=True, max_length=256)] = Field(description="Attribute name.")
     scope: Scope
     order: StrictStr = Field(description="Sort order.")
     __properties: ClassVar[List[str]] = ["attribute", "scope", "order"]
+
+    @field_validator('attribute')
+    def attribute_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^[^\x00-\x1F\x7F-\x9F]*$", value):
+            raise ValueError(r"must validate the regular expression /^[^\x00-\x1F\x7F-\x9F]*$/")
+        return value
 
     @field_validator('order')
     def order_validate_enum(cls, value):
