@@ -16,7 +16,9 @@ package utils
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"time"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
@@ -30,6 +32,8 @@ type CopyOption func(opt *copyOptions)
 type copyOptions struct {
 	findOpts  []options.Lister[options.FindOptions]
 	batchSize int
+
+	recordErrorsTo *mongo.Collection
 }
 
 func WithFindOptions(findOpts ...options.Lister[options.FindOptions]) CopyOption {
@@ -42,6 +46,124 @@ func WithBatchSize(batchSize int) CopyOption {
 	return func(opt *copyOptions) {
 		opt.batchSize = batchSize
 	}
+}
+
+func WithRecordErrorsTo(coll *mongo.Collection) CopyOption {
+	return func(opt *copyOptions) {
+		opt.recordErrorsTo = coll
+	}
+}
+
+type writeErrorID struct {
+	Namespace  string `bson:"ns"`
+	DocumentID any    `bson:"_id"`
+}
+
+type writeError struct {
+	ID        writeErrorID `bson:"_id"`
+	Document  any          `bson:"doc"`
+	Error     string       `bson:"error"`
+	ErrorCode int          `bson:"errCode,omitempty"`
+	Raw       bson.Raw     `bson:"raw,omitempty"`
+	Kind      string       `bson:"kind"`
+	Timestamp time.Time    `bson:"ts"`
+}
+
+func errType(err error) string {
+	for {
+		unwrapped := errors.Unwrap(err)
+		if unwrapped == nil || unwrapped == err {
+			break
+		}
+		err = unwrapped
+	}
+	return fmt.Sprintf("%T", err)
+}
+
+func handleDecodeError(
+	ctx context.Context,
+	opt copyOptions,
+	decodeErr error,
+	doc bson.Raw,
+	docID bson.RawValue,
+	ns string,
+) (skip bool, err error) {
+	if decodeErr == nil {
+		return false, nil
+	}
+	err = fmt.Errorf("failed to decode document: %w", decodeErr)
+	if opt.recordErrorsTo == nil {
+		return false, err
+	}
+	_, isDecode := errors.AsType[*bson.DecodeError](decodeErr)
+	if !isDecode {
+		_, isDecode = errors.AsType[bson.ValueDecoderError](decodeErr)
+	}
+	if !isDecode {
+		return false, err
+	}
+	_, err = opt.recordErrorsTo.InsertOne(ctx, writeError{
+		ID: writeErrorID{
+			DocumentID: docID,
+			Namespace:  ns,
+		},
+		Document:  doc,
+		Error:     decodeErr.Error(),
+		Kind:      errType(err),
+		Timestamp: time.Now(),
+	})
+	if err != nil && !mongo.IsDuplicateKeyError(err) {
+		err = fmt.Errorf("error recording decode error: %w", err)
+		return false, err
+	}
+	return true, nil
+}
+
+func handleBulkWriteException[S any](
+	ctx context.Context,
+	opt copyOptions,
+	err error,
+	writeDocs []S,
+	srcDocIDs []any,
+	ns string,
+) error {
+	if err == nil {
+		return nil
+	}
+	if opt.recordErrorsTo != nil {
+		bulkErr, ok := errors.AsType[mongo.BulkWriteException](err)
+		if ok && bulkErr.WriteConcernError == nil {
+			var shouldErr bool
+			for _, writeErr := range bulkErr.WriteErrors {
+				if writeErr.Index >= 0 && writeErr.Index < len(writeDocs) {
+					_, err := opt.recordErrorsTo.InsertOne(ctx, writeError{
+						ID: writeErrorID{
+							DocumentID: srcDocIDs[writeErr.Index],
+							Namespace:  ns,
+						},
+						Document:  writeDocs[writeErr.Index],
+						Error:     writeErr.Error(),
+						ErrorCode: writeErr.Code,
+						Raw:       writeErr.Raw,
+						Kind:      errType(writeErr.WriteError),
+						Timestamp: time.Now(),
+					})
+					if err != nil && !mongo.IsDuplicateKeyError(err) {
+						return fmt.Errorf("failed to record write error: %w", err)
+					}
+				} else {
+					shouldErr = true
+				}
+			}
+			if !shouldErr {
+				err = nil
+			}
+		}
+	}
+	if err != nil {
+		return fmt.Errorf("failed to copy documents: %w", err)
+	}
+	return nil
 }
 
 func CopyCollection[S, T any](
@@ -60,29 +182,38 @@ func CopyCollection[S, T any](
 		return fmt.Errorf("invalid batch size parameter %d", opt.batchSize)
 	}
 	writeDocs := make([]S, 0, opt.batchSize)
+	srcDocIDs := make([]any, 0, opt.batchSize)
 	cur, err := src.Find(ctx, bson.D{}, opt.findOpts...)
 	if err != nil {
 		return fmt.Errorf("failed to copy documents: %w", err)
 	}
 	defer cur.Close(ctx)
 
+	srcNamespace := src.Database().Name() + "." + src.Name()
 	for cur.Next(ctx) {
 		var doc T
+		srcDocID := cur.Current.Lookup("_id")
 		err := cur.Decode(&doc)
+		skip, err := handleDecodeError(ctx, opt, err, cur.Current, srcDocID, srcNamespace)
 		if err != nil {
-			return fmt.Errorf("failed to decode document: %w", err)
+			return err
+		} else if skip {
+			continue
 		}
 		writeDocs = append(writeDocs, transform(doc))
+		srcDocIDs = append(srcDocIDs, srcDocID)
 		if len(writeDocs) < cap(writeDocs) {
 			continue
 		}
 		_, err = dst.InsertMany(ctx, writeDocs, options.
 			InsertMany().
 			SetOrdered(false))
+		err = handleBulkWriteException(ctx, opt, err, writeDocs, srcDocIDs, srcNamespace)
 		if err != nil {
-			return fmt.Errorf("failed to copy documents: %w", err)
+			return err
 		}
 		writeDocs = writeDocs[:0]
+		srcDocIDs = srcDocIDs[:0]
 	}
 	if err := cur.Err(); err != nil {
 		return fmt.Errorf("failed to read source documents: %w", err)
@@ -91,8 +222,9 @@ func CopyCollection[S, T any](
 		_, err = dst.InsertMany(ctx, writeDocs, options.
 			InsertMany().
 			SetOrdered(false))
+		err = handleBulkWriteException(ctx, opt, err, writeDocs, srcDocIDs, srcNamespace)
 		if err != nil {
-			return fmt.Errorf("failed to copy documents: %w", err)
+			return err
 		}
 	}
 	return nil
@@ -114,27 +246,36 @@ func CopyBulkWriteColleciton[T any](
 		return fmt.Errorf("invalid batch size parameter %d", opt.batchSize)
 	}
 	writeModels := make([]mongo.WriteModel, 0, opt.batchSize)
+	srcDocIDs := make([]any, 0, opt.batchSize)
 	cur, err := src.Find(ctx, bson.D{}, opt.findOpts...)
 	if err != nil {
 		return fmt.Errorf("failed to copy documents: %w", err)
 	}
 	defer cur.Close(ctx)
+	srcNamespace := src.Database().Name() + "." + src.Name()
 	for cur.Next(ctx) {
+		srcDocID := cur.Current.Lookup("_id")
 		var doc T
 		err := cur.Decode(&doc)
+		skip, err := handleDecodeError(ctx, opt, err, cur.Current, srcDocID, srcNamespace)
 		if err != nil {
-			return fmt.Errorf("failed to decode document: %w", err)
+			return err
+		} else if skip {
+			continue
 		}
 		writeModels = append(writeModels, writeModel(doc))
+		srcDocIDs = append(srcDocIDs, srcDocID)
 		if len(writeModels) < cap(writeModels) {
 			continue
 		}
 		_, err = dst.BulkWrite(ctx, writeModels, options.BulkWrite().
 			SetOrdered(false))
+		err = handleBulkWriteException(ctx, opt, err, writeModels, srcDocIDs, srcNamespace)
 		if err != nil {
-			return fmt.Errorf("failed to copy documents: %w", err)
+			return err
 		}
 		writeModels = writeModels[:0]
+		srcDocIDs = srcDocIDs[:0]
 	}
 	if err := cur.Err(); err != nil {
 		return fmt.Errorf("failed to read source documents: %w", err)
@@ -142,8 +283,9 @@ func CopyBulkWriteColleciton[T any](
 	if len(writeModels) > 0 {
 		_, err = dst.BulkWrite(ctx, writeModels, options.BulkWrite().
 			SetOrdered(false))
+		err = handleBulkWriteException(ctx, opt, err, writeModels, srcDocIDs, srcNamespace)
 		if err != nil {
-			return fmt.Errorf("failed to copy documents: %w", err)
+			return err
 		}
 	}
 	return nil
