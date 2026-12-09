@@ -1028,7 +1028,7 @@ func TestApiInventoryUpdateDeviceTags(t *testing.T) {
 				mock.MatchedBy(
 					func(attrs model.DeviceAttributes) bool {
 						if tc.attrsToUpsert != nil {
-							for k, _ := range tc.attrsToUpsert {
+							for k := range tc.attrsToUpsert {
 								assert.Equal(t, tc.attrsToUpsert[k].Name, attrs[k].Name)
 								assert.Equal(t, tc.attrsToUpsert[k].Value, attrs[k].Value)
 								assert.Equal(t, tc.attrsToUpsert[k].Description, attrs[k].Description)
@@ -1048,7 +1048,7 @@ func TestApiInventoryUpdateDeviceTags(t *testing.T) {
 				mock.MatchedBy(
 					func(attrs model.DeviceAttributes) bool {
 						if tc.attrsToUpsert != nil {
-							for k, _ := range tc.attrsToUpsert {
+							for k := range tc.attrsToUpsert {
 								assert.Equal(t, tc.attrsToUpsert[k].Name, attrs[k].Name)
 								assert.Equal(t, tc.attrsToUpsert[k].Value, attrs[k].Value)
 								assert.Equal(t, tc.attrsToUpsert[k].Description, attrs[k].Description)
@@ -1988,7 +1988,7 @@ func TestApiInventoryAddDeviceToGroup(t *testing.T) {
 			}),
 			JSONResponseParams: JSONResponseParams{
 				OutputStatus:     http.StatusBadRequest,
-				OutputBodyObject: RestError("invalid path parameter name: identifier can only contain: upper/lowercase alphanum, -(dash), _(underscore), .(period)"),
+				OutputBodyObject: RestError("group: group name can only contain: upper/lowercase alphanum, -(dash), _(underscore), .(period), and space."),
 			},
 			inventoryErr: nil,
 		},
