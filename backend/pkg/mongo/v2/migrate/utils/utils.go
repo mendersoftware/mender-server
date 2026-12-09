@@ -38,6 +38,8 @@ type copyOptions struct {
 
 	logger         *log.Logger
 	recordErrorsTo *mongo.Collection
+
+	batchProcessedHook func(context.Context, []any) error
 }
 
 func WithFindOptions(findOpts ...options.Lister[options.FindOptions]) CopyOption {
@@ -67,6 +69,12 @@ func WithRecordErrorsTo(coll *mongo.Collection) CopyOption {
 func WithLogger(logger *log.Logger) CopyOption {
 	return func(opt *copyOptions) {
 		opt.logger = logger
+	}
+}
+
+func WithBatchProcessedHook(hook func(context.Context, []any) error) CopyOption {
+	return func(opt *copyOptions) {
+		opt.batchProcessedHook = hook
 	}
 }
 
@@ -237,6 +245,12 @@ func CopyCollection[S, T any](
 			return N, err
 		}
 		N += int64(len(writeDocs))
+		if opt.batchProcessedHook != nil {
+			err = opt.batchProcessedHook(ctx, srcDocIDs)
+			if err != nil {
+				return N, fmt.Errorf("error processing hook: %w", err)
+			}
+		}
 		writeDocs = writeDocs[:0]
 		srcDocIDs = srcDocIDs[:0]
 	}
@@ -252,6 +266,12 @@ func CopyCollection[S, T any](
 			return N, err
 		}
 		N += int64(len(writeDocs))
+		if opt.batchProcessedHook != nil {
+			err = opt.batchProcessedHook(ctx, srcDocIDs)
+			if err != nil {
+				return N, fmt.Errorf("error processing hook: %w", err)
+			}
+		}
 	}
 	return N, nil
 }
@@ -303,6 +323,12 @@ func CopyBulkWriteColleciton[T any](
 			return N, err
 		}
 		N += int64(len(writeModels))
+		if opt.batchProcessedHook != nil {
+			err = opt.batchProcessedHook(ctx, srcDocIDs)
+			if err != nil {
+				return N, fmt.Errorf("error processing hook: %w", err)
+			}
+		}
 		writeModels = writeModels[:0]
 		srcDocIDs = srcDocIDs[:0]
 	}
@@ -317,6 +343,12 @@ func CopyBulkWriteColleciton[T any](
 			return N, err
 		}
 		N += int64(len(writeModels))
+		if opt.batchProcessedHook != nil {
+			err = opt.batchProcessedHook(ctx, srcDocIDs)
+			if err != nil {
+				return N, fmt.Errorf("error processing hook: %w", err)
+			}
+		}
 	}
 	return N, nil
 }
