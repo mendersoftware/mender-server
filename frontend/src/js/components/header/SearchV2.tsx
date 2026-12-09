@@ -45,13 +45,14 @@ import { makeStyles } from 'tss-react/mui';
 import { defaultTextRender, getDeviceIdentityText } from '@northern.tech/common-ui/DeviceIdentity';
 import { ApproximateRelativeDate } from '@northern.tech/common-ui/Time';
 import Select from '@northern.tech/common-ui/forms/Select';
-import { ALL_DEVICE_STATES, DEVICE_FILTERING_OPTIONS, DEVICE_STATES, TIMEOUTS } from '@northern.tech/store/constants';
+import { ALL_DEVICE_STATES, ATTRIBUTE_SCOPES, DEVICE_FILTERING_OPTIONS, DEVICE_STATES, TIMEOUTS, manifestVersion } from '@northern.tech/store/constants';
 import type { Device } from '@northern.tech/store/devicesSlice';
 import { formatDeviceSearch } from '@northern.tech/store/locationutils';
-import { getDeviceIdentityAttributes, getIdAttribute, getUserSettings } from '@northern.tech/store/selectors';
+import { getDeviceIdentityAttributes, getGlobalSettings, getIdAttribute, getUserSettings } from '@northern.tech/store/selectors';
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
-import { saveUserSettings, searchIdentities, setDeviceListState } from '@northern.tech/store/thunks';
+import { saveUserSettings, searchDevices, searchIdentities, setDeviceListState } from '@northern.tech/store/thunks';
 import { isDarkMode } from '@northern.tech/store/utils';
+import type { SelectAttribute } from '@northern.tech/types/MenderTypes';
 import { useDebounce } from '@northern.tech/utils/debouncehook';
 
 import { getDeviceSoftwareText } from '../devices/BaseDevices';
@@ -84,8 +85,11 @@ const findOption = (options, target) => options.find(option => isSameAttribute(o
 
 const getAttributeValue = (device: Device, { attribute, scope }) => String(defaultTextRender({ column: { attribute: { name: attribute, scope } }, device }));
 
-const toResult = (device: Device, idAttribute, searchedAttributes, term: string): SearchResultItem => {
-  const matched = searchedAttributes.filter(searched => getAttributeValue(device, searched).startsWith(term));
+const startsWithTerm = (value: string, term: string) => value.startsWith(term);
+const containsTerm = (value: string, term: string) => value.toLowerCase().includes(term.toLowerCase());
+
+const toResult = (device: Device, idAttribute, searchedAttributes, term: string, isMatch = startsWithTerm): SearchResultItem => {
+  const matched = searchedAttributes.filter(searched => isMatch(getAttributeValue(device, searched), term));
   return {
     checkIn: device.check_in_time_exact ?? device.check_in_time_rounded,
     device,
@@ -159,8 +163,8 @@ const isEditableTarget = (target: EventTarget | null) => {
   return !!element && (element.isContentEditable || !!element.editContext || (editableTags.includes(element.tagName) && !element.readOnly));
 };
 
-const HighlightedMatch = ({ className, term, text }) => {
-  const index = term ? text.indexOf(term) : -1;
+const HighlightedMatch = ({ className, ignoreCase = false, term, text }) => {
+  const index = !term ? -1 : ignoreCase ? text.toLowerCase().indexOf(term.toLowerCase()) : text.indexOf(term);
   if (index < 0) {
     return text;
   }
@@ -226,7 +230,9 @@ const SearchDialog = ({ onClose, open, setTerm, term }) => {
 
   const idAttribute = useAppSelector(getIdAttribute);
   const { searchHintDismissed, searchAttribute } = useAppSelector(getUserSettings);
+  const { useLegacySearch } = useAppSelector(getGlobalSettings);
   const identityAttributes = useAppSelector(getDeviceIdentityAttributes);
+  const isLegacySearch = !!useLegacySearch;
   const [pickedAttribute, setPickedAttribute] = useState<{ attribute: string; scope: string } | null>(null);
 
   const attributeOptions = useMemo(
@@ -251,8 +257,10 @@ const SearchDialog = ({ onClose, open, setTerm, term }) => {
   const { classes } = useStyles();
   const debouncedTerm = useDebounce(term, TIMEOUTS.debounceDefault);
 
-  const isAnySelected = !attribute;
-  const placeholder = `Find devices by ${isAnySelected ? 'any identity attribute' : selectedOption.label} starting with...`;
+  const isAnySelected = isLegacySearch || !attribute;
+  const placeholder = isLegacySearch
+    ? 'Find devices by any attribute containing...'
+    : `Find devices by ${isAnySelected ? 'any identity attribute' : selectedOption.label} starting with...`;
   const hasSearched = !!searchedTerm;
   const showResults = !!results.length;
   const showPlaceholder = !showResults && !!term;
@@ -261,6 +269,7 @@ const SearchDialog = ({ onClose, open, setTerm, term }) => {
   const hasMoreResults = total > results.length;
   const showViewAll = !isAnySelected && hasMoreResults;
   const showRefineHint = isAnySelected && hasMoreResults;
+  const refineHint = `Showing ${results.length} of ${total.toLocaleString()} results. Try typing more${isLegacySearch ? '.' : ' or select an identity attribute.'}`;
   const optionCount = results.length + (showViewAll ? 1 : 0);
 
   useEffect(() => {
@@ -268,27 +277,43 @@ const SearchDialog = ({ onClose, open, setTerm, term }) => {
       setSearch({ results: [], term: '', total: 0 });
       return;
     }
+    const legacySearchedAttributes = [...attributeOptions.slice(1)];
     let isCurrent = true;
-    dispatch(
-      searchIdentities({
-        attributes: [idAttribute, ...searchedAttributes.map(searched => ({ attribute: searched.attribute, scope: searched.scope }))],
-        per_page: resultsPerPage,
-        value_prefix: debouncedTerm,
-        ...(!!attribute && { attribute: { name: attribute, scope } })
-      })
-    )
-      .unwrap()
+    const request = isLegacySearch
+      ? dispatch(
+          searchDevices({
+            attributes: [idAttribute, { attribute: manifestVersion, scope: ATTRIBUTE_SCOPES.inventory }, ...legacySearchedAttributes].map(
+              ({ attribute, scope }) => ({ attribute, scope }) as SelectAttribute
+            ),
+            perPage: resultsPerPage,
+            searchTerm: debouncedTerm
+          })
+        ).unwrap()
+      : dispatch(
+          searchIdentities({
+            attributes: [idAttribute, ...searchedAttributes.map(searched => ({ attribute: searched.attribute, scope: searched.scope }))],
+            per_page: resultsPerPage,
+            value_prefix: debouncedTerm,
+            ...(!!attribute && { attribute: { name: attribute, scope } })
+          })
+        ).unwrap();
+    const [matchedAttributes, isMatch] = isLegacySearch ? [legacySearchedAttributes, containsTerm] : [searchedAttributes, startsWithTerm];
+    request
       .then(({ devices, total }) => {
         if (!isCurrent) {
           return;
         }
-        setSearch({ results: devices.map(device => toResult(device, idAttribute, searchedAttributes, debouncedTerm)), term: debouncedTerm, total });
+        setSearch({
+          results: (devices as Device[]).map(device => toResult(device, idAttribute, matchedAttributes, debouncedTerm, isMatch)),
+          term: debouncedTerm,
+          total
+        });
       })
       .catch(() => isCurrent && setSearch({ results: [], term: debouncedTerm, total: 0 }));
     return () => {
       isCurrent = false;
     };
-  }, [attribute, debouncedTerm, dispatch, idAttribute, scope, searchedAttributes]);
+  }, [attribute, attributeOptions, debouncedTerm, dispatch, idAttribute, isLegacySearch, scope, searchedAttributes]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -379,26 +404,32 @@ const SearchDialog = ({ onClose, open, setTerm, term }) => {
         startAdornment={
           <div className="flexbox align-items-center margin-right-x-small">
             <SearchAdornment />
-            <Select
-              className={classes.chipSelect}
-              labelAttribute="label"
-              onChange={onChangeAttribute}
-              options={attributeOptions}
-              renderOption={option => (option.key === anyAttributeOption.key ? anyAttributeMenuLabel : option.label)}
-              renderValue={() => selectedOption.label}
-              selectionAttribute="key"
-              value={selectedOption.key}
-              width="auto"
-            />
+            {!isLegacySearch && (
+              <Select
+                className={classes.chipSelect}
+                labelAttribute="label"
+                onChange={onChangeAttribute}
+                options={attributeOptions}
+                renderOption={option => (option.key === anyAttributeOption.key ? anyAttributeMenuLabel : option.label)}
+                renderValue={() => selectedOption.label}
+                selectionAttribute="key"
+                value={selectedOption.key}
+                width="auto"
+              />
+            )}
           </div>
         }
         value={term}
       />
       <Divider />
-      {!searchHintDismissed && (
-        <Alert onClose={onDismissHint} severity="info">
-          Search is case-sensitive and matches the start of the value (e.g., ABC-1 matches ABC-123, abc-1 does not).
-        </Alert>
+      {isLegacySearch ? (
+        <Alert severity="warning">You are using the legacy search, as configured in the global settings. It will be removed in a future release.</Alert>
+      ) : (
+        !searchHintDismissed && (
+          <Alert onClose={onDismissHint} severity="info">
+            Search is case-sensitive and matches the start of the value (e.g., ABC-1 matches ABC-123, abc-1 does not).
+          </Alert>
+        )
       )}
       {(showResults || showSkeleton) && (
         <ListSubheader className={classes.subheader} component="div">
@@ -416,11 +447,11 @@ const SearchDialog = ({ onClose, open, setTerm, term }) => {
                 primary={
                   <>
                     <Typography variant="subtitle2" component="span">
-                      {isIdMatch ? <HighlightedMatch className={classes.highlight} term={debouncedTerm} text={label} /> : label}
+                      {isIdMatch ? <HighlightedMatch className={classes.highlight} ignoreCase={isLegacySearch} term={debouncedTerm} text={label} /> : label}
                     </Typography>
                     {matches.map(({ attribute: matchedAttribute, label: matchedLabel, value }) => (
                       <i className="margin-left-x-small" key={matchedAttribute}>
-                        ({matchedLabel}: <HighlightedMatch className={classes.highlight} term={debouncedTerm} text={value} />)
+                        ({matchedLabel}: <HighlightedMatch className={classes.highlight} ignoreCase={isLegacySearch} term={debouncedTerm} text={value} />)
                       </i>
                     ))}
                   </>
@@ -460,10 +491,7 @@ const SearchDialog = ({ onClose, open, setTerm, term }) => {
             <>
               <Divider />
               <ListItem className={classes.viewAll}>
-                <ListItemText
-                  primary={`Showing ${results.length} of ${total.toLocaleString()} results. Try typing more or select an identity attribute.`}
-                  slotProps={{ primary: { color: 'textSecondary', variant: 'body2' } }}
-                />
+                <ListItemText primary={refineHint} slotProps={{ primary: { color: 'textSecondary', variant: 'body2' } }} />
               </ListItem>
             </>
           )}

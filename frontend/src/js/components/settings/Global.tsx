@@ -118,7 +118,7 @@ export const GlobalSettings = () => {
   const debouncedAttempts = useDebounce(currentAttempts, TIMEOUTS.threeSeconds);
   const timer = useRef(false);
   const { classes } = useStyles();
-  const { aiFeatures = {}, needsDeploymentConfirmation = false } = settings;
+  const { aiFeatures = {}, needsDeploymentConfirmation = false, useLegacySearch = false } = settings;
   const { enabled: isAiEnabled, trainingEnabled: isAiTrainingEnabled } = aiFeatures;
   const { hasMonitor, isEnterprise } = tenantCapabilities;
   const { canManageReleases, canManageUsers } = userCapabilities;
@@ -187,6 +187,8 @@ export const GlobalSettings = () => {
   const onChangeOfflineInterval = (value: number | null) => setCurrentInterval(value);
 
   const toggleDeploymentConfirmation = () => dispatchedSaveGlobalSettings({ needsDeploymentConfirmation: !needsDeploymentConfirmation });
+
+  const toggleLegacySearch = () => dispatchedSaveGlobalSettings({ useLegacySearch: !useLegacySearch });
 
   const onEditDeltaClick = () => setShowDeltaConfig(true);
 
@@ -293,6 +295,12 @@ export const GlobalSettings = () => {
               helperText={intervalErrorText}
             />
           }
+        />
+        <ToggleSettingsItem
+          title="Use legacy device search"
+          description="Keep using the previous full text device search instead of the identity attribute based search for now. The legacy search will be removed in a future release."
+          onClick={toggleLegacySearch}
+          checked={useLegacySearch}
         />
         {(isPreview || hasAiEnabled) && (
           <ToggleSettingsItem

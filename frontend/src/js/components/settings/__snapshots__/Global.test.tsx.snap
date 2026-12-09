@@ -1611,6 +1611,51 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-40:focus::-ms-input-
           </div>
         </div>
       </div>
+      <div
+        class="flexbox column settings-item-base emotion-5 "
+      >
+        <div
+          class="flexbox column settings-item-content emotion-6 "
+        >
+          <label
+            class="MuiFormControlLabel-root MuiFormControlLabel-labelPlacementStart align-self-start margin-left-none margin-top-none emotion-22"
+          >
+            <span
+              class="MuiSwitch-root MuiSwitch-sizeMedium margin-left-small emotion-23"
+            >
+              <span
+                class="MuiButtonBase-root MuiSwitch-switchBase MuiSwitch-colorPrimary PrivateSwitchBase-root MuiSwitch-switchBase MuiSwitch-colorPrimary emotion-24"
+              >
+                <input
+                  class="PrivateSwitchBase-input MuiSwitch-input emotion-25"
+                  role="switch"
+                  type="checkbox"
+                />
+                <span
+                  class="MuiSwitch-thumb emotion-26"
+                />
+              </span>
+              <span
+                class="MuiSwitch-track emotion-27"
+              />
+            </span>
+            <span
+              class="MuiTypography-root MuiTypography-body1 MuiFormControlLabel-label emotion-28"
+            >
+              <h6
+                class="MuiTypography-root MuiTypography-subtitle1 capitalized-start emotion-7"
+              >
+                Use legacy device search
+              </h6>
+            </span>
+          </label>
+          <p
+            class="MuiTypography-root MuiTypography-body2 capitalized-start emotion-3"
+          >
+            Keep using the previous full text device search instead of the identity attribute based search for now. The legacy search will be removed in a future release.
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
