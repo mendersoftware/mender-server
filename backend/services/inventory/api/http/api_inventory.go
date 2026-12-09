@@ -250,11 +250,6 @@ func (i *ManagementAPI) GetDevicesHandler(c *gin.Context) {
 		return
 	}
 
-	if err := rules.Identifier(groupName); err != nil {
-		rest.RenderError(c, http.StatusBadRequest, err)
-		return
-	}
-
 	hasGroup, err := utils.ParseQueryParmBool(c.Request, queryParamHasGroup, false, nil)
 	if err != nil {
 		rest.RenderError(c, http.StatusBadRequest, err)
@@ -263,6 +258,11 @@ func (i *ManagementAPI) GetDevicesHandler(c *gin.Context) {
 
 	groupName, err := utils.ParseQueryParmStr(c.Request, "group", false, nil)
 	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
+	if err := rules.Identifier(groupName); err != nil {
 		rest.RenderError(c, http.StatusBadRequest, err)
 		return
 	}

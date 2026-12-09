@@ -88,7 +88,7 @@ func (selectAttr SelectAttribute) Validate() error {
 	return validation.ValidateStruct(&selectAttr,
 		validation.Field(&selectAttr.Scope, validation.Required),
 		validation.Field(&selectAttr.Attribute, validation.Required),
-		validation.Field(&sc.Attribute, validation.By(rules.Name)),
+		validation.Field(&selectAttr.Attribute, validation.By(rules.Name)),
 	)
 }
 
