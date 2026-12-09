@@ -327,7 +327,7 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 		}
 		logger.Infof("migrating database documents from %q", dbName)
 
-		err = utils.CopyCollection(ctx,
+		_, err = utils.CopyCollection(ctx,
 			db.Collection(CollectionReleases),
 			legacyDB.Collection(CollectionReleases),
 			func(release legacyReleaseExt) legacyReleaseExt {
@@ -357,7 +357,7 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 			return fmt.Errorf("[%s] failed to migrate Releases: %w", dbName, err)
 		}
 
-		err = utils.CopyCollection(ctx,
+		_, err = utils.CopyCollection(ctx,
 			db.Collection(CollectionDeployments),
 			legacyDB.Collection(CollectionDeployments),
 			func(doc legacyDeployment) Deployment {
@@ -374,7 +374,7 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 			return fmt.Errorf("[%s] failed to migrate Deployments: %w", dbName, err)
 		}
 
-		err = utils.CopyCollection(ctx,
+		_, err = utils.CopyCollection(ctx,
 			db.Collection(CollectionDevices),
 			legacyDB.Collection(CollectionDevices),
 			func(doc DeviceDeployment) DeviceDeployment {
@@ -398,7 +398,7 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 			DeviceID            string `bson:"deviceid"`
 			DeploymentID        string `bson:"deploymentid"`
 		}
-		err = utils.CopyBulkWriteColleciton(ctx,
+		_, err = utils.CopyBulkWriteColleciton(ctx,
 			db.Collection(CollectionDevices),
 			legacyDB.Collection(legacyCollectionDeviceDeploymentLogs),
 			func(doc DeploymentLogExt) mongo.WriteModel {
@@ -426,7 +426,7 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 		if err != nil {
 			return fmt.Errorf("[%s] failed to migrate DeviceDeployments: %w", dbName, err)
 		}
-		err = utils.CopyBulkWriteColleciton(ctx,
+		_, err = utils.CopyBulkWriteColleciton(ctx,
 			db.Collection(CollectionSettings),
 			legacyDB.Collection(CollectionSettings),
 			func(doc model.StorageSettings) mongo.WriteModel {
@@ -443,7 +443,7 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 		if err != nil {
 			return fmt.Errorf("[%s] failed to migrate storage settings: %w", dbName, err)
 		}
-		err = utils.CopyBulkWriteColleciton(ctx,
+		_, err = utils.CopyBulkWriteColleciton(ctx,
 			db.Collection(CollectionSettings),
 			legacyDB.Collection(legacyCollectionLimits),
 			func(doc model.Limit) mongo.WriteModel {

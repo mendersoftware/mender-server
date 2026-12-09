@@ -309,7 +309,7 @@ func TestCopyCollection(t *testing.T) {
 				ctx = db.CTX()
 			}
 
-			err := CopyCollection(ctx, dst, src, transformDoc, tc.Opts...)
+			_, err := CopyCollection(ctx, dst, src, transformDoc, tc.Opts...)
 			if tc.Error != "" {
 				assert.ErrorContains(t, err, tc.Error)
 			} else {
@@ -578,7 +578,7 @@ func TestCopyBulkWriteColleciton(t *testing.T) {
 				writeModel = tc.WriteModel
 			}
 
-			err := CopyBulkWriteColleciton(ctx, dst, src, writeModel, tc.Opts...)
+			_, err := CopyBulkWriteColleciton(ctx, dst, src, writeModel, tc.Opts...)
 			if tc.Error != "" {
 				assert.ErrorContains(t, err, tc.Error)
 			} else {
