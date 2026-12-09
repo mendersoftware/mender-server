@@ -1988,7 +1988,7 @@ func TestApiInventoryAddDeviceToGroup(t *testing.T) {
 			}),
 			JSONResponseParams: JSONResponseParams{
 				OutputStatus:     http.StatusBadRequest,
-				OutputBodyObject: RestError("group: group name can only contain: upper/lowercase alphanum, -(dash), _(underscore), .(period), and space."),
+				OutputBodyObject: RestError("group: group name can only contain: upper/lowercase alphanum, -(dash), _(underscore), .(period)."),
 			},
 			inventoryErr: nil,
 		},
