@@ -9811,11 +9811,11 @@ components:
           description: |
             A human readable, unique attribute ID, e.g. 'device_type', 'ip_addr', 'cpu_load', etc.
           allOf:
-            - $ref: '../common/schemas.yaml#/components/schemas/Name'
+            - $ref: '#/components/schemas/Name'
         description:
           description: Attribute description.
           allOf:
-            - $ref: '../common/schemas.yaml#/components/schemas/Text'
+            - $ref: '#/components/schemas/Text'
         value:
           $ref: '#/components/schemas/FilterValue'
     DeviceNew:
@@ -9895,22 +9895,6 @@ components:
 
                 Only applicable when scope is `tags`.
               format: date-time
-    SelectAttribute:
-      required:
-        - attribute
-        - scope
-      type: object
-      properties:
-        attribute:
-          description: Attribute name.
-          allOf:
-            - $ref: '../common/schemas.yaml#/components/schemas/Name'
-        scope:
-          $ref: '#/components/schemas/Scope'
-      description: Inventory attribute
-      example:
-        attribute: serial_no
-        scope: inventory
     DeviceCountByTier:
       description: Number of devices per tier
       type: object
@@ -10030,7 +10014,7 @@ components:
         attribute:
           description: Attribute name.
           allOf:
-            - $ref: '../common/schemas.yaml#/components/schemas/Name'
+            - $ref: '#/components/schemas/Name'
         scope:
           $ref: '#/components/schemas/Scope'
         order:
@@ -10039,6 +10023,22 @@ components:
           enum:
             - asc
             - desc
+    SelectAttribute:
+      required:
+        - attribute
+        - scope
+      type: object
+      properties:
+        attribute:
+          description: Attribute name.
+          allOf:
+            - $ref: '#/components/schemas/Name'
+        scope:
+          $ref: '#/components/schemas/Scope'
+      description: Inventory attribute
+      example:
+        attribute: serial_no
+        scope: inventory
     SearchParams:
       type: object
       properties:
@@ -10057,7 +10057,7 @@ components:
         text:
           description: Free-text search query
           allOf:
-            - $ref: '../common/schemas.yaml#/components/schemas/Text'
+            - $ref: '#/components/schemas/Text'
         filters:
           type: array
           description: List of filter predicates, chained with boolean AND operators to build the search condition definition.
@@ -10109,7 +10109,7 @@ components:
           description: |
             A human readable, unique attribute ID, e.g. 'device_type', 'ip_addr', 'cpu_load', etc.
           allOf:
-            - $ref: '../common/schemas.yaml#/components/schemas/Name'
+            - $ref: '#/components/schemas/Name'
         description:
           type: string
           description: Attribute description.
@@ -10228,8 +10228,9 @@ components:
       properties:
         value_prefix:
           description: The prefix used to match against device identity attribute values (all or specific)
-          type: string
           example: '00:01:'
+          allOf:
+            - $ref: '#/components/schemas/Text'
         attribute:
           $ref: '#/components/schemas/SearchIdentitySpecificAttribute'
         attributes:
@@ -10265,8 +10266,9 @@ components:
           example: identity
         name:
           description: The name of the attribute to match against
-          type: string
           example: mac
+          allOf:
+            - $ref: '#/components/schemas/Name'
     NewDeviceInternalProvision:
       type: object
       properties:

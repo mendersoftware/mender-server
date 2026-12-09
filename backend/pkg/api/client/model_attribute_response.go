@@ -23,7 +23,7 @@ var _ MappedNullable = &AttributeResponse{}
 // AttributeResponse Attribute descriptor.
 type AttributeResponse struct {
 	// A human readable, unique attribute ID, e.g. 'device_type', 'ip_addr', 'cpu_load', etc. 
-	Name string `json:"name"`
+	Name string `json:"name" validate:"regexp=^[^\\\\x00-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	// Attribute description.
 	Description *string `json:"description,omitempty"`
 	Value AttributeValueResponse `json:"value"`

@@ -321,7 +321,6 @@ Class | Method | HTTP request | Description
  - [DeviceCountByTier](docs/DeviceCountByTier.md)
  - [DeviceDeployment](docs/DeviceDeployment.md)
  - [DeviceDeploymentV1](docs/DeviceDeploymentV1.md)
- - [DeviceInventoryRequest](docs/DeviceInventoryRequest.md)
  - [DeviceInventoryResponse](docs/DeviceInventoryResponse.md)
  - [DeviceNew](docs/DeviceNew.md)
  - [DeviceState](docs/DeviceState.md)

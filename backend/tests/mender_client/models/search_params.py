@@ -18,8 +18,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from mender_client.models.filter_predicate import FilterPredicate
 from mender_client.models.select_attribute import SelectAttribute
 from mender_client.models.sort_criteria import SortCriteria
@@ -33,11 +34,21 @@ class SearchParams(BaseModel):
     page: Optional[StrictInt] = Field(default=None, description="Starting page.")
     per_page: Optional[StrictInt] = Field(default=None, description="Number of results per page.")
     device_ids: Optional[List[StrictStr]] = Field(default=None, description="List of device IDs")
-    text: Optional[StrictStr] = Field(default=None, description="Free-text search query")
+    text: Optional[Annotated[str, Field(min_length=0, strict=True, max_length=4096)]] = Field(default=None, description="Free-text search query")
     filters: Optional[List[FilterPredicate]] = Field(default=None, description="List of filter predicates, chained with boolean AND operators to build the search condition definition.")
     sort: Optional[List[SortCriteria]] = Field(default=None, description="List of ordered sort criterias")
     attributes: Optional[List[SelectAttribute]] = Field(default=None, description="List of attributes to select and return")
     __properties: ClassVar[List[str]] = ["page", "per_page", "device_ids", "text", "filters", "sort", "attributes"]
+
+    @field_validator('text')
+    def text_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if value is None:
+            return value
+
+        if not re.match(r"^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]*$", value):
+            raise ValueError(r"must validate the regular expression /^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]*$/")
+        return value
 
     model_config = ConfigDict(
         populate_by_name=True,
