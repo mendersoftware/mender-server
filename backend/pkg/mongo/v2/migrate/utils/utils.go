@@ -195,6 +195,12 @@ func handleBulkWriteException[S any](
 	return nil
 }
 
+// ingestBytesCap sets the high watermark for processing bytes from source
+// before flushing data to avoid exploding memory consumption.
+// The cap is only for source document bytes and actual consumption should
+// be somewhere between 2-3x that (depending on transform).
+const ingestBytesCap = 64 * 1024 * 1024
+
 func CopyCollection[S, T any](
 	ctx context.Context,
 	dst, src *mongo.Collection,
@@ -222,6 +228,7 @@ func CopyCollection[S, T any](
 	N := int64(0)
 
 	srcNamespace := src.Database().Name() + "." + src.Name()
+	ingestBytes := 0
 	for cur.Next(ctx) {
 		var doc T
 		srcDocID := cur.Current.Lookup("_id")
@@ -232,11 +239,13 @@ func CopyCollection[S, T any](
 		} else if skip {
 			continue
 		}
+		ingestBytes += len(cur.Current)
 		writeDocs = append(writeDocs, transform(doc))
 		srcDocIDs = append(srcDocIDs, srcDocID)
-		if len(writeDocs) < cap(writeDocs) {
+		if len(writeDocs) < cap(writeDocs) && ingestBytes < ingestBytesCap {
 			continue
 		}
+		ingestBytes = 0
 		_, err = dst.InsertMany(ctx, writeDocs, options.
 			InsertMany().
 			SetOrdered(false))
@@ -301,6 +310,7 @@ func CopyBulkWriteColleciton[T any](
 	}
 	defer cur.Close(ctx)
 	srcNamespace := src.Database().Name() + "." + src.Name()
+	ingestBytes := 0
 	for cur.Next(ctx) {
 		srcDocID := cur.Current.Lookup("_id")
 		var doc T
@@ -311,11 +321,13 @@ func CopyBulkWriteColleciton[T any](
 		} else if skip {
 			continue
 		}
+		ingestBytes += len(cur.Current)
 		writeModels = append(writeModels, writeModel(doc))
 		srcDocIDs = append(srcDocIDs, srcDocID)
-		if len(writeModels) < cap(writeModels) {
+		if len(writeModels) < cap(writeModels) && ingestBytes < ingestBytesCap {
 			continue
 		}
+		ingestBytes = 0
 		_, err = dst.BulkWrite(ctx, writeModels, options.BulkWrite().
 			SetOrdered(false))
 		err = handleBulkWriteException(ctx, opt, err, writeModels, srcDocIDs, srcNamespace)
