@@ -22,6 +22,7 @@ import (
 	"strings"
 	"time"
 
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/urfave/cli/v3"
 
 	"github.com/mendersoftware/mender-server/pkg/config"
@@ -74,8 +75,18 @@ func doMain(args []string) {
 			Usage: "Run migrations and exit",
 			Flags: []cli.Flag{
 				&cli.StringFlag{
-					Name:  "tenant",
-					Usage: "Tenant ID (optional).",
+					// Exists for backward compatibility
+					// Flag has no effect
+					Name:   "tenant",
+					Hidden: true,
+				},
+				&cli.IntFlag{
+					Name:  "batch-size",
+					Value: 100,
+					Validator: func(i int) error {
+						return validation.Validate(i, validation.Min(10))
+					},
+					Usage: "Batch size used for data migration",
 				},
 			},
 
@@ -145,7 +156,7 @@ func cmdServer(ctx context.Context, cmd *cli.Command) error {
 	l := log.New(log.Ctx{})
 
 	l.Print("Deployments Service starting up")
-	err := migrate("", cmd.Bool("automigrate"))
+	err := migrate(ctx, cmd.Bool("automigrate"))
 	if err != nil {
 		return err
 	}
@@ -164,12 +175,12 @@ func cmdServer(ctx context.Context, cmd *cli.Command) error {
 }
 
 func cmdMigrate(ctx context.Context, cmd *cli.Command) error {
-	tenant := cmd.String("tenant")
-	return migrate(tenant, true)
+	return migrate(ctx, true,
+		mongo.MigrateWithBatchSize(cmd.Int("batch-size")),
+	)
 }
 
-func migrate(tenant string, automigrate bool) error {
-	ctx := context.Background()
+func migrate(ctx context.Context, automigrate bool, opts ...mongo.MigrationOption) error {
 
 	dbClient, err := mongo.NewMongoClient(ctx, config.Config)
 	if err != nil {
@@ -187,7 +198,7 @@ func migrate(tenant string, automigrate bool) error {
 	}
 
 	ds := mongo.NewDataStoreMongoWithClient(dbClient)
-	err = ds.Migrate(ctx, dbVersion, automigrate)
+	err = ds.Migrate(ctx, dbVersion, automigrate, opts...)
 	if err != nil {
 		return cli.Exit(
 			fmt.Sprintf("failed to run migrations: %v", err),
