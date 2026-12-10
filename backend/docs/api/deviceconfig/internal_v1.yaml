@@ -50,36 +50,36 @@ paths:
         500:
           $ref: ../common/responses.yaml#/components/responses/InternalServerError
   /api/internal/v1/deviceconfig/tenants/{tenantId}:
+    parameters:
+    - in: path
+      name: tenantId
+      schema:
+        $ref: '../common/schemas.yaml#/components/schemas/TenantID'
+      required: true
+      description: ID of tenant.
     delete:
       operationId: DeviceConfig Internal Delete Tenant
       tags:
       - Internal API
       summary: Delete all the data for given tenant.
-      parameters:
-      - in: path
-        name: tenantId
-        schema:
-          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
-        required: true
-        description: ID of tenant.
       responses:
         204:
           description: All the tenant data have been successfully deleted.
         500:
           $ref: ../common/responses.yaml#/components/responses/InternalServerError
   /api/internal/v1/deviceconfig/tenants/{tenantId}/devices:
+    parameters:
+    - in: path
+      name: tenantId
+      schema:
+        $ref: '../common/schemas.yaml#/components/schemas/TenantID'
+      required: true
+      description: ID of tenant the device belongs to.
     post:
       tags:
       - Internal API
       operationId: DeviceConfig Internal Provision device
       summary: Register a new device with the deviceconfig service.
-      parameters:
-      - in: path
-        name: tenantId
-        schema:
-          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
-        required: true
-        description: ID of tenant the device belongs to.
       requestBody:
         content:
           application/json:
@@ -93,30 +93,43 @@ paths:
         500:
           $ref: ../common/responses.yaml#/components/responses/InternalServerError
   /api/internal/v1/deviceconfig/tenants/{tenantId}/devices/{deviceId}:
+    parameters:
+    - in: path
+      name: tenantId
+      schema:
+        $ref: '../common/schemas.yaml#/components/schemas/TenantID'
+      required: true
+      description: ID of tenant the device belongs to.
+    - in: path
+      name: deviceId
+      schema:
+        $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
+      required: true
+      description: ID of the target device.
     delete:
       tags:
       - Internal API
       operationId: DeviceConfig Internal Decommission device
       summary: Remove a device from the deviceconfig service.
-      parameters:
-      - in: path
-        name: tenantId
-        schema:
-          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
-        required: true
-        description: ID of tenant the device belongs to.
-      - in: path
-        name: deviceId
-        schema:
-          $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
-        required: true
-        description: ID of the target device.
       responses:
         204:
           description: Device was deleted successfully
         500:
           $ref: ../common/responses.yaml#/components/responses/InternalServerError
   /api/internal/v1/deviceconfig/tenants/{tenantId}/configurations/device/{deviceId}/deploy:
+    parameters:
+    - in: path
+      name: deviceId
+      schema:
+        $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
+      required: true
+      description: ID of the device.
+    - in: path
+      name: tenantId
+      schema:
+        $ref: '../common/schemas.yaml#/components/schemas/TenantID'
+      required: true
+      description: ID of the tenant.
     post:
       operationId: DeviceConfig Internal Deploy Device Configuration
       tags:
@@ -127,19 +140,6 @@ paths:
           application/json:
             schema:
               $ref: './management_v1.yaml#/components/schemas/NewConfigurationDeployment'
-      parameters:
-      - in: path
-        name: deviceId
-        schema:
-          $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
-        required: true
-        description: ID of the device.
-      - in: path
-        name: tenantId
-        schema:
-          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
-        required: true
-        description: ID of the tenant.
       responses:
         200:
           description: Success

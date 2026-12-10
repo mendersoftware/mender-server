@@ -62,7 +62,13 @@ def get_api_endpoints(repo):
         for path, path_value in data["paths"].items():
             for method, definition in path_value.items():
                 # ignore the shutdown endpoint
-                if path.rstrip("/").endswith("/shutdown"):
+                if path.rstrip("/").endswith("/shutdown") or method not in (
+                    "delete",
+                    "get",
+                    "patch",
+                    "post",
+                    "put",
+                ):
                     continue
                 returns_401 = (
                     (
