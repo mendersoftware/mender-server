@@ -19,7 +19,6 @@ import (
 	"errors"
 	"os"
 	"strings"
-	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -285,36 +284,6 @@ func TestApplyMigrations(t *testing.T) {
 			}
 		})
 	}
-
-	t.Run("concurrent migrators migrate once", func(t *testing.T) {
-		ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
-		defer cancel()
-		db := c.Database(dbName(t))
-		defer db.Drop(ctx)
-
-		var ups atomic.Int32
-		var wg sync.WaitGroup
-		errs := make(chan error, 5)
-		for range 5 {
-			wg.Add(1)
-			go func() {
-				defer wg.Done()
-				errs <- ApplyMigrations(ctx, db, []Migration{
-					countingMigration{v(1, 0, 0), &ups},
-				})
-			}()
-		}
-		wg.Wait()
-		close(errs)
-		for err := range errs {
-			if err != nil {
-				t.Errorf("unexpected error: %s", err)
-			}
-		}
-		if n := ups.Load(); n != 1 {
-			t.Errorf("expected migration to run once, ran %d times", n)
-		}
-	})
 }
 
 type countingMigration struct {

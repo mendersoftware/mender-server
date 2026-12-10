@@ -19,13 +19,11 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"time"
 
 	"go.mongodb.org/mongo-driver/v2/mongo"
 
 	"github.com/mendersoftware/mender-server/pkg/log"
 	"github.com/mendersoftware/mender-server/pkg/mongo/v2/migrate"
-	"github.com/mendersoftware/mender-server/pkg/sync"
 )
 
 // MigrationKind classifies a migration by the semantic version it produces.
@@ -123,13 +121,6 @@ type MigrationMinor interface {
 // inconsistency it fixed.
 type MigrationPatch = Migration
 
-const migrationLockID = "migrate"
-
-// MigrationLockTTL is the maximum duration ApplyMigrations holds the
-// migration lock. Migrations still running when it expires are canceled so
-// that they never run unprotected by the lock.
-var MigrationLockTTL = time.Hour
-
 var (
 	ErrInvalidMigration     = errors.New("invalid migration")
 	ErrDatabaseIncompatible = errors.New("database version is incompatible")
@@ -216,20 +207,6 @@ func ApplyMigrations(
 	}
 	target := migrations[len(migrations)-1].Version()
 
-	ctx, cancel := context.WithTimeout(ctx, MigrationLockTTL)
-	defer cancel()
-	lock := NewLock(db, migrate.DbMigrationsColl, migrationLockID)
-	if err := waitForLock(ctx, lock); err != nil {
-		return err
-	}
-	defer func() {
-		unlockCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
-		defer cancel()
-		if err := lock.Unlock(unlockCtx); err != nil {
-			l.Warnf("failed to release migration lock: %s", err)
-		}
-	}()
-
 	// Read the history only after acquiring the lock: another instance may
 	// have migrated the database while we were waiting.
 	history, err := migrate.GetDatabaseMigrationInfo(ctx, db)
@@ -308,25 +285,6 @@ func validateMigrations(migrations []Migration) error {
 		}
 	}
 	return nil
-}
-
-// waitForLock polls lock until it is acquired or ctx is done. The lock expires
-// at the deadline of ctx.
-func waitForLock(ctx context.Context, lock sync.DistributedLock) error {
-	const retryInterval = time.Second
-	for {
-		ok, err := lock.TryLock(ctx)
-		if err != nil {
-			return fmt.Errorf("failed to acquire migration lock: %w", err)
-		} else if ok {
-			return nil
-		}
-		select {
-		case <-ctx.Done():
-			return fmt.Errorf("timed out waiting for migration lock: %w", context.Cause(ctx))
-		case <-time.After(retryInterval):
-		}
-	}
 }
 
 // latestVersion returns the latest version in history as returned by
