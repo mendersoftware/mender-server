@@ -15,44 +15,48 @@ const publicPath = '/ui/';
 const pkg = require('./package.json');
 
 export default (env, argv) => {
-  const isDev = argv.mode !== 'production';
+  const isProduction = argv.mode === 'production';
+  const isDev = !isProduction;
   const isServe = Boolean(env.RSPACK_SERVE);
-  const plugins =
-    argv.mode === 'production'
-      ? [
-          new LicensePlugin({
-            outputFilename: 'licenses.json',
-            excludedPackageTest: packageName => packageName.startsWith('@northern.tech'),
-            replenishDefaultLicenseTexts: true
-          })
-        ]
-      : [
-          new ESLintPlugin({
-            extensions: ['js', 'ts', 'tsx'],
-            severity: {
-              error: 'warning',
-              warning: 'warning'
-            }
-          }),
-          ...(isServe ? [new ReactRefreshRspackPlugin()] : [])
-        ];
+  const plugins = isProduction
+    ? [
+        new LicensePlugin({
+          outputFilename: 'licenses.json',
+          excludedPackageTest: packageName => packageName.startsWith('@northern.tech'),
+          replenishDefaultLicenseTexts: true
+        })
+      ]
+    : [
+        new ESLintPlugin({
+          extensions: ['js', 'ts', 'tsx'],
+          severity: {
+            error: 'warning',
+            warning: 'warning'
+          }
+        }),
+        ...(isServe ? [new ReactRefreshRspackPlugin()] : [])
+      ];
   const { GIT_COMMIT_SHA, SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_URL, MOCKS } = process.env;
   const mocksEnabled = MOCKS === 'true';
-  if (SENTRY_URL && SENTRY_AUTH_TOKEN && argv.mode === 'production') {
+  const uploadsSourcemaps = Boolean(SENTRY_URL && SENTRY_AUTH_TOKEN && isProduction);
+  if (uploadsSourcemaps) {
     plugins.push(
       sentryWebpackPlugin({
         authToken: SENTRY_AUTH_TOKEN,
         org: SENTRY_ORG,
         project: 'mender-gui',
         release: { name: `mender-gui@${GIT_COMMIT_SHA}` },
-        sourcemaps: { ignore: ['./dist/vs'], assets: './dist' },
+        // the maps only exist for symbolication in Sentry and must not be shipped with the image
+        sourcemaps: { ignore: ['./dist/vs'], assets: './dist', filesToDeleteAfterUpload: ['./dist/*.map'] },
         telemetry: false,
         url: SENTRY_URL
       })
     );
   }
   return {
-    devtool: 'source-map',
+    // production builds don't ship source maps; when uploading to Sentry they are generated without a
+    // sourceMappingURL reference and removed again after the upload
+    devtool: isDev ? 'source-map' : uploadsSourcemaps ? 'hidden-source-map' : false,
     devServer: {
       host: '0.0.0.0',
       port: 8080,
@@ -102,7 +106,7 @@ export default (env, argv) => {
             {
               loader: 'css-loader',
               options: {
-                sourceMap: true,
+                sourceMap: isDev,
                 url: true
               }
             },
@@ -123,6 +127,22 @@ export default (env, argv) => {
           issuer: /\.[jt]sx?$/,
           use: ['@svgr/webpack']
         }
+      ]
+    },
+    optimization: {
+      // the default 'deterministic' keeps export names stable across builds, 'size' shortens them further
+      mangleExports: isProduction ? 'size' : false,
+      minimizer: [
+        new rspack.SwcJsMinimizerRspackPlugin({
+          // license notices go to [name].min.js.LICENSE.txt, everything else is dropped
+          extractComments: true,
+          minimizerOptions: {
+            compress: { passes: 3, toplevel: true },
+            mangle: { toplevel: true },
+            format: { comments: false }
+          }
+        }),
+        new rspack.LightningCssMinimizerRspackPlugin()
       ]
     },
     output: {
