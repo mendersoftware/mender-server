@@ -310,6 +310,9 @@ func (a *DeviceInventoryManagementAPIAPIService) AddDevicesToGroupExecute(r ApiA
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.name) < 0 {
+		return localVarReturnValue, nil, reportError("name must have at least 0 elements")
+	}
 	if strlen(r.name) > 256 {
 		return localVarReturnValue, nil, reportError("name must have less than 256 elements")
 	}
@@ -928,6 +931,9 @@ func (a *DeviceInventoryManagementAPIAPIService) ClearGroupExecute(r ApiClearGro
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.name) < 0 {
+		return nil, reportError("name must have at least 0 elements")
+	}
 	if strlen(r.name) > 256 {
 		return nil, reportError("name must have less than 256 elements")
 	}
@@ -1441,6 +1447,12 @@ func (a *DeviceInventoryManagementAPIAPIService) GetDevicesInGroupExecute(r ApiG
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.name) < 0 {
+		return localVarReturnValue, nil, reportError("name must have at least 0 elements")
+	}
+	if strlen(r.name) > 256 {
+		return localVarReturnValue, nil, reportError("name must have less than 256 elements")
+	}
 
 	if r.page != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
@@ -1933,6 +1945,9 @@ func (a *DeviceInventoryManagementAPIAPIService) RemoveAGroupExecute(r ApiRemove
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.name) < 0 {
+		return localVarReturnValue, nil, reportError("name must have at least 0 elements")
+	}
 	if strlen(r.name) > 256 {
 		return localVarReturnValue, nil, reportError("name must have less than 256 elements")
 	}
@@ -2086,6 +2101,12 @@ func (a *DeviceInventoryManagementAPIAPIService) RemoveDevicesFromGroupExecute(r
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.name) < 0 {
+		return localVarReturnValue, nil, reportError("name must have at least 0 elements")
+	}
+	if strlen(r.name) > 256 {
+		return localVarReturnValue, nil, reportError("name must have less than 256 elements")
+	}
 	if r.requestBody == nil {
 		return localVarReturnValue, nil, reportError("requestBody is required and must be specified")
 	}

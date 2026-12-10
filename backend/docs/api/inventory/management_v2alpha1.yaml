@@ -86,8 +86,9 @@ components:
       properties:
         value_prefix:
           description: The prefix used to match against device identity attribute values (all or specific)
-          type: string
           example: '00:01:'
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Text'
         attribute:
           $ref: "#/components/schemas/SearchIdentitySpecificAttribute"
         attributes:
@@ -123,5 +124,6 @@ components:
           example: identity
         name:
           description: The name of the attribute to match against
-          type: string
           example: mac
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Name'

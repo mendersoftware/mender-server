@@ -27,7 +27,7 @@ type SearchParams struct {
 	// List of device IDs
 	DeviceIds []string `json:"device_ids,omitempty"`
 	// Free-text search query
-	Text *string `json:"text,omitempty"`
+	Text *string `json:"text,omitempty" validate:"regexp=^[^\\\\x00-\\\\x08\\\\x0B\\\\x0C\\\\x0E-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	// List of filter predicates, chained with boolean AND operators to build the search condition definition.
 	Filters []FilterPredicate `json:"filters,omitempty"`
 	// List of ordered sort criterias

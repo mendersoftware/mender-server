@@ -4726,7 +4726,7 @@ paths:
           description: ID of given tenant.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
       requestBody:
         content:
           application/json:
@@ -4758,7 +4758,7 @@ paths:
           description: ID of given tenant.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
         - name: device_id
           in: path
           description: ID of given device.
@@ -4788,7 +4788,7 @@ paths:
           description: ID of given tenant.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
         - name: status
           in: path
           description: New status to set for the specified devices.
@@ -4841,7 +4841,7 @@ paths:
           description: ID of given tenant.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
         - name: device_id
           in: path
           description: ID of given device.
@@ -4900,7 +4900,7 @@ paths:
           description: ID of given tenant.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
         - name: device_id
           in: path
           description: ID of given device.
@@ -4943,7 +4943,7 @@ paths:
           description: ID of given tenant.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
         - name: device_id
           in: path
           description: Device identifier.
@@ -4987,7 +4987,7 @@ paths:
           description: ID of tenant owning the device.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
       responses:
         '200':
           description: Attributes have been re-indexed.
@@ -5011,7 +5011,7 @@ paths:
           description: Tenant ID.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
       responses:
         '200':
           description: Successful response.
@@ -5042,7 +5042,7 @@ paths:
           description: Tenant ID.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/TenantID'
       requestBody:
         description: The search and sort parameters of the filter
         content:
@@ -5159,9 +5159,7 @@ paths:
           in: query
           description: Limits result to devices in the given group.
           schema:
-            type: string
-            maxLength: 256
-            pattern: ^[A-Za-z0-9._-]+$
+            $ref: '#/components/schemas/Identifier'
       responses:
         '200':
           description: Successful response.
@@ -5473,9 +5471,7 @@ paths:
           description: Group name.
           required: true
           schema:
-            type: string
-            maxLength: 256
-            pattern: ^[A-Za-z0-9._-]+$
+            $ref: '#/components/schemas/Identifier'
       responses:
         '204':
           description: The device was successfully removed from the group.
@@ -5536,9 +5532,7 @@ paths:
           description: Group name.
           required: true
           schema:
-            type: string
-            maxLength: 256
-            pattern: ^[A-Za-z0-9._-]+$
+            $ref: '#/components/schemas/Identifier'
       responses:
         '200':
           description: Successful response
@@ -5589,7 +5583,7 @@ paths:
           description: Group name.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/Identifier'
       responses:
         '200':
           description: Successful response
@@ -5630,7 +5624,7 @@ paths:
           description: Group name.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/Identifier'
       requestBody:
         description: JSON list of device IDs to remove from the group.
         content:
@@ -5680,9 +5674,7 @@ paths:
           description: Group name.
           required: true
           schema:
-            type: string
-            maxLength: 256
-            pattern: ^[A-Za-z0-9._-]+$
+            $ref: '#/components/schemas/Identifier'
       requestBody:
         description: JSON list of device IDs to append to the group.
         content:
@@ -9809,12 +9801,14 @@ components:
       type: object
       properties:
         name:
-          type: string
           description: |
             A human readable, unique attribute ID, e.g. 'device_type', 'ip_addr', 'cpu_load', etc.
+          allOf:
+            - $ref: '#/components/schemas/Name'
         description:
-          type: string
           description: Attribute description.
+          allOf:
+            - $ref: '#/components/schemas/Text'
         value:
           $ref: '#/components/schemas/FilterValue'
     DeviceNew:
@@ -9866,9 +9860,7 @@ components:
           type: array
           description: List of device's groups.
           items:
-            type: string
-          maxLength: 256
-          pattern: ^[A-Za-z0-9._-]+$
+            $ref: '#/components/schemas/Identifier'
       example:
         groups:
           - test
@@ -9896,21 +9888,6 @@ components:
 
                 Only applicable when scope is `tags`.
               format: date-time
-    SelectAttribute:
-      required:
-        - attribute
-        - scope
-      type: object
-      properties:
-        attribute:
-          type: string
-          description: Attribute name.
-        scope:
-          $ref: '#/components/schemas/Scope'
-      description: Inventory attribute
-      example:
-        attribute: serial_no
-        scope: inventory
     DeviceCountByTier:
       description: Number of devices per tier
       type: object
@@ -9956,9 +9933,10 @@ components:
         scope:
           $ref: '#/components/schemas/Scope'
         attribute:
-          type: string
           description: |
             Name of the attribute to be queried for filtering.
+          allOf:
+            - $ref: '#/components/schemas/Name'
         type:
           type: string
           description: Type or operator of the filter predicate.
@@ -10028,8 +10006,9 @@ components:
       type: object
       properties:
         attribute:
-          type: string
           description: Attribute name.
+          allOf:
+            - $ref: '#/components/schemas/Name'
         scope:
           $ref: '#/components/schemas/Scope'
         order:
@@ -10038,6 +10017,22 @@ components:
           enum:
             - asc
             - desc
+    SelectAttribute:
+      required:
+        - attribute
+        - scope
+      type: object
+      properties:
+        attribute:
+          description: Attribute name.
+          allOf:
+            - $ref: '#/components/schemas/Name'
+        scope:
+          $ref: '#/components/schemas/Scope'
+      description: Inventory attribute
+      example:
+        attribute: serial_no
+        scope: inventory
     SearchParams:
       type: object
       properties:
@@ -10054,8 +10049,9 @@ components:
             type: string
             description: Attribute filter predicate
         text:
-          type: string
           description: Free-text search query
+          allOf:
+            - $ref: '#/components/schemas/Text'
         filters:
           type: array
           description: List of filter predicates, chained with boolean AND operators to build the search condition definition.
@@ -10104,12 +10100,14 @@ components:
         - scope
       properties:
         name:
-          type: string
           description: |
             A human readable, unique attribute ID, e.g. 'device_type', 'ip_addr', 'cpu_load', etc.
+          allOf:
+            - $ref: '#/components/schemas/Name'
         description:
-          type: string
           description: Attribute description.
+          allOf:
+            - $ref: '#/components/schemas/Text'
         value:
           $ref: '#/components/schemas/AttributeValueResponse'
         scope:
@@ -10159,14 +10157,16 @@ components:
       type: object
       properties:
         name:
-          type: string
           description: |
             Tag is an attribute with 'tags' scope.
 
             A human readable, unique tag ID, e.g. 'location', 'environment', etc.
+          allOf:
+            - $ref: '#/components/schemas/Name'
         description:
-          type: string
           description: Tag description.
+          allOf:
+            - $ref: '#/components/schemas/Text'
         value:
           type: string
           description: The current value of the tag.
@@ -10187,10 +10187,9 @@ components:
       type: object
       properties:
         group:
-          type: string
           description: Device group.
-          maxLength: 256
-          pattern: ^[A-Za-z0-9._-]+$
+          allOf:
+            - $ref: '#/components/schemas/Identifier'
       example:
         group: staging
     FilterAttribute:
@@ -10201,8 +10200,9 @@ components:
       type: object
       properties:
         name:
-          type: string
           description: Name of the attribute.
+          allOf:
+            - $ref: '#/components/schemas/Name'
         scope:
           $ref: '#/components/schemas/Scope'
         count:
@@ -10223,8 +10223,9 @@ components:
       properties:
         value_prefix:
           description: The prefix used to match against device identity attribute values (all or specific)
-          type: string
           example: '00:01:'
+          allOf:
+            - $ref: '#/components/schemas/Text'
         attribute:
           $ref: '#/components/schemas/SearchIdentitySpecificAttribute'
         attributes:
@@ -10260,34 +10261,9 @@ components:
           example: identity
         name:
           description: The name of the attribute to match against
-          type: string
           example: mac
-    DeviceInventoryRequest:
-      type: object
-      properties:
-        id:
-          type: string
-          description: Mender-assigned unique ID.
-        updated_ts:
-          type: string
-          description: Timestamp of the most recent attribute update.
-        attributes:
-          type: array
-          description: A list of attribute descriptors.
-          items:
-            $ref: '#/components/schemas/AttributeRequest'
-      example:
-        id: 291ae0e5956c69c2267489213df4459d19ed48a806603def19d417d004a4b67e
-        attributes:
-          - name: ip_addr
-            scope: inventory
-            value: 1.2.3.4
-            description: IP address
-          - name: mac_addr
-            scope: inventory
-            value: 00.01:02:03:04:05
-            description: MAC address
-        updated_ts: '2016-10-03T16:58:51.639Z'
+          allOf:
+            - $ref: '#/components/schemas/Name'
     NewDeviceInternalProvision:
       type: object
       properties:
