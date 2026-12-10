@@ -22,7 +22,7 @@ var _ MappedNullable = &FilterAttribute{}
 // FilterAttribute Filterable attribute
 type FilterAttribute struct {
 	// Name of the attribute.
-	Name string `json:"name"`
+	Name string `json:"name" validate:"regexp=^[^\\\\x00-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	Scope Scope `json:"scope"`
 	// Number of occurrences of the attribute in the database.
 	Count int32 `json:"count"`

@@ -20,6 +20,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List
+from typing_extensions import Annotated
 from mender_client.models.filter_value import FilterValue
 from mender_client.models.scope import Scope
 from typing import Optional, Set
@@ -30,10 +31,17 @@ class FilterPredicate(BaseModel):
     Attribute filter predicate
     """ # noqa: E501
     scope: Scope
-    attribute: StrictStr = Field(description="Name of the attribute to be queried for filtering. ")
+    attribute: Annotated[str, Field(min_length=0, strict=True, max_length=256)] = Field(description="Name of the attribute to be queried for filtering. ")
     type: StrictStr = Field(description="Type or operator of the filter predicate.")
     value: FilterValue = Field(description="The value of the attribute to be used in filtering.  Attribute type is implicit, inferred from the JSON type.  Supported types: number, string, array of numbers, array of strings. Mixed arrays are not allowed.  The $exists operator expects a boolean value: true means the specified attribute exists, false means the specified attribute doesn't exist.  The $regex operator expects a string as a Perl compatible regular expression (PCRE), automatically anchored by ^. If the regular expression is not valid, the filter will produce no results. If you need to specify options and flags, you can provide the full regex in the format of /regex/flags, for example `/[a-z]+/i`.  The datetime attributes `created_ts`, `updated_ts` and `check_in_time` in the `system` scope expect a month, a date or an RFC 3339 timestamp that may be truncated after the minutes as a string, or an array of them for $in and $nin: `2025-01`, `2025-01-15`, `2025-01-15T10:30`, `2025-01-15T10:30:15` or `2025-01-15T10:30:15.250`, with fractions of a second in 3, 6 or 9 digits. Each may be followed by a UTC offset (`Z`, `+02:00`), and is interpreted in UTC if none is given.  A value covers the period its precision implies, so $eq `2025-01-15` matches any time on that day, $gt `2025-01-15` matches from 2025-01-16 onwards, $lte `2025-01` matches up to the end of January and $eq `2025-01-15T10:30+02:00` matches any time within that minute. Dates are stored to the millisecond, so finer fractions of a second are truncated.  Other values are rejected with 400 Bad Request. ")
     __properties: ClassVar[List[str]] = ["scope", "attribute", "type", "value"]
+
+    @field_validator('attribute')
+    def attribute_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^[^\x00-\x1F\x7F-\x9F]*$", value):
+            raise ValueError(r"must validate the regular expression /^[^\x00-\x1F\x7F-\x9F]*$/")
+        return value
 
     @field_validator('type')
     def type_validate_enum(cls, value):
