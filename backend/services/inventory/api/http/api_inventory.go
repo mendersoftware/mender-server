@@ -1325,7 +1325,7 @@ func (api *ManagementAPI) GetDeviceStatistics(c *gin.Context) {
 func (api *InternalAPI) GetDeviceStatistics(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	tenantID, err := rest.PathParam("tenant_id", validation.By(rules.TenantID))
+	tenantID, err := rest.PathParam(c, "tenant_id", validation.By(rules.TenantID))
 	if err != nil {
 		rest.RenderError(c, http.StatusBadRequest, err)
 		return
