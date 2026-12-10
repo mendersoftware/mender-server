@@ -32,12 +32,14 @@ const (
 type MigrationOption func(*migrationOptions)
 
 type migrationOptions struct {
-	BatchSize int
+	BatchSize   int
+	Concurrency int
 }
 
 func initMigrationOptions(opts ...MigrationOption) migrationOptions {
 	opt := migrationOptions{
-		BatchSize: 100,
+		BatchSize:   100,
+		Concurrency: 1,
 	}
 	for _, f := range opts {
 		f(&opt)
@@ -48,6 +50,12 @@ func initMigrationOptions(opts ...MigrationOption) migrationOptions {
 func MigrateWithBatchSize(batchSize int) MigrationOption {
 	return func(opt *migrationOptions) {
 		opt.BatchSize = batchSize
+	}
+}
+
+func MigrateWithConcurrency(concurrent int) MigrationOption {
+	return func(opt *migrationOptions) {
+		opt.Concurrency = concurrent
 	}
 }
 

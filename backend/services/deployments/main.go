@@ -88,6 +88,14 @@ func doMain(args []string) {
 					},
 					Usage: "Batch size used for data migration",
 				},
+				&cli.IntFlag{
+					Name:  "concurrency",
+					Value: 1,
+					Validator: func(i int) error {
+						return validation.Validate(i, validation.Min(1))
+					},
+					Usage: "Maximum number of concurrent migration workers",
+				},
 			},
 
 			Action: cmdMigrate,
@@ -177,6 +185,7 @@ func cmdServer(ctx context.Context, cmd *cli.Command) error {
 func cmdMigrate(ctx context.Context, cmd *cli.Command) error {
 	return migrate(ctx, true,
 		mongo.MigrateWithBatchSize(cmd.Int("batch-size")),
+		mongo.MigrateWithConcurrency(cmd.Int("concurrency")),
 	)
 }
 

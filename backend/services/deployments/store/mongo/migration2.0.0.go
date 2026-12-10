@@ -23,6 +23,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/pkg/errors"
+	"golang.org/x/sync/errgroup"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
@@ -282,6 +283,8 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 	}
 
 	// Migrate existing documents
+	g, ctx := errgroup.WithContext(ctx)
+	g.SetLimit(m.Concurrency)
 	dbClient := db.Client()
 	dbNames, err := m.listAndCheckLegacyDatabases(ctx, dbClient)
 	if err != nil {
@@ -293,19 +296,26 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 		if !found {
 			continue
 		}
-		logger := rootLogger.F(log.Ctx{"database": dbName})
-		ctx = log.WithContext(ctx, logger)
+		dbCtx := log.WithContext(ctx, rootLogger.F(log.Ctx{"database": dbName}))
 		tenantID = strings.TrimPrefix(tenantID, "-")
 		legacyDB := dbClient.Database(dbName,
 			options.Database().
 				SetReadPreference(readpref.Nearest()).
 				SetRegistry(registry))
-		err := m.MigrateDatabase(ctx, db, legacyDB, tenantID)
-		if err != nil {
-			return err
+		if ctx.Err() != nil {
+			break
 		}
+		g.Go(func() error {
+			err := m.MigrateDatabase(dbCtx, db, legacyDB, tenantID)
+			if err != nil {
+				log.FromContext(ctx).Errorf(
+					"error migrating data: %s", err.Error(),
+				)
+			}
+			return err
+		})
 	}
-	return nil
+	return g.Wait()
 }
 
 func (m migration_2_0_0) MigrateDatabase(
