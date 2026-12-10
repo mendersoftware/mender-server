@@ -108,6 +108,11 @@ func validateDeviceID(value string) error {
 }
 
 func Identifier(value interface{}) error {
+	value, isNil := validation.Indirect(value)
+	if isNil {
+		return nil
+	}
+
 	if !HasUnderlyingType(value, reflect.String) {
 		return fmt.Errorf("invalid type %T for identifier", value)
 	}
@@ -131,6 +136,11 @@ func Name(value interface{}) error {
 }
 
 func Text(value interface{}) error {
+	value, isNil := validation.Indirect(value)
+	if isNil {
+		return nil
+	}
+
 	if !HasUnderlyingType(value, reflect.String) {
 		return fmt.Errorf("invalid type %T for text", value)
 	}

@@ -23,6 +23,8 @@ import (
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/pkg/errors"
 	"go.mongodb.org/mongo-driver/v2/bson"
+
+	"github.com/mendersoftware/mender-server/pkg/rules"
 )
 
 const (
@@ -77,7 +79,8 @@ type DeviceAttribute struct {
 
 func (da DeviceAttribute) Validate() error {
 	return validation.ValidateStruct(&da,
-		validation.Field(&da.Name, validation.Required, validation.Length(1, 1024)),
+		validation.Field(&da.Name, validation.Required, validation.By(rules.Name)),
+		validation.Field(&da.Description, validation.By(rules.Text)),
 		validation.Field(&da.Scope, validation.Required, validation.Length(1, 1024)),
 		validation.Field(&da.Value, validation.By(validateDeviceAttrVal)),
 		validation.Field(&da.Timestamp, validation.Date(time.RFC3339)),
