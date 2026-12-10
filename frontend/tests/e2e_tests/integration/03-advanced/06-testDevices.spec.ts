@@ -67,6 +67,8 @@ test.describe('Test devices', () => {
     await deviceActions.click();
     await page.getByRole('menuitem', { name: /Create deployment for this/i }).click();
 
+    // best effort to increase chances of running into the rate limit
+    await triggerDockerClientUpdateCheck({ browserName, page });
     await selectReleaseByName(page, 'mender-demo-artifact');
     deploymentId = await triggerDeploymentCreation(
       page,
@@ -76,7 +78,7 @@ test.describe('Test devices', () => {
     // a rate limited client honours the Retry-After header of the server and won't poll for deployments again on its own for a long time
     const { skipReason } = await triggerDockerClientUpdateCheck({ browserName, page });
     test.skip(!!skipReason, skipReason);
-    await page.waitForTimeout(2 * timeouts.fifteenSeconds);
+    await page.waitForTimeout(timeouts.fifteenSeconds);
     await page.goto(`${baseUrl}ui/deployments?open=true&id=${deploymentId}`);
     const deploymentDetails = page.getByRole('dialog');
     await expect(deploymentDetails.getByText('awaiting devices')).toBeVisible();
