@@ -263,7 +263,11 @@ func (i *ManagementAPI) GetDevicesHandler(c *gin.Context) {
 	}
 
 	if err := rules.Identifier(groupName); err != nil {
-		rest.RenderError(c, http.StatusBadRequest, err)
+		rest.RenderError(
+			c,
+			http.StatusBadRequest,
+			fmt.Errorf("invalid query parameter 'group': %w", err),
+		)
 		return
 	}
 
@@ -855,21 +859,6 @@ func parseAttributes(c *gin.Context, scope string) (model.DeviceAttributes, erro
 		return nil, err
 	}
 
-	if scope == model.AttrScopeTags {
-		for i := range attrs {
-			err = validation.ValidateStruct(&attrs[i],
-				validation.Field(
-					&attrs[i].Description,
-					validation.By(rules.Text),
-				),
-				validation.Field(&attrs[i].Name, validation.By(rules.Name)),
-			)
-			if err != nil {
-				return nil, err
-			}
-		}
-	}
-
 	return attrs, nil
 }
 
@@ -1336,7 +1325,11 @@ func (api *ManagementAPI) GetDeviceStatistics(c *gin.Context) {
 func (api *InternalAPI) GetDeviceStatistics(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	tenantID := c.Param("tenant_id")
+	tenantID, err := rest.PathParam("tenant_id", validation.By(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 	ctx = identity.WithContext(ctx, &identity.Identity{
 		Tenant: tenantID,
 	})

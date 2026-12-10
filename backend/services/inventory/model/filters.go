@@ -74,8 +74,7 @@ type SortCriteria struct {
 func (sc SortCriteria) Validate() error {
 	return validation.ValidateStruct(&sc,
 		validation.Field(&sc.Scope, validation.Required),
-		validation.Field(&sc.Attribute, validation.Required),
-		validation.Field(&sc.Attribute, validation.By(rules.Name)),
+		validation.Field(&sc.Attribute, validation.Required, validation.By(rules.Name)),
 		validation.Field(&sc.Order, validation.Required, validation.In(validSortOrders...)))
 }
 
@@ -87,8 +86,7 @@ type SelectAttribute struct {
 func (selectAttr SelectAttribute) Validate() error {
 	return validation.ValidateStruct(&selectAttr,
 		validation.Field(&selectAttr.Scope, validation.Required),
-		validation.Field(&selectAttr.Attribute, validation.Required),
-		validation.Field(&selectAttr.Attribute, validation.By(rules.Name)),
+		validation.Field(&selectAttr.Attribute, validation.Required, validation.By(rules.Name)),
 	)
 }
 
@@ -113,8 +111,7 @@ func (sp SearchParams) Validate() error {
 
 func (f Filter) Validate() error {
 	return validation.ValidateStruct(&f,
-		validation.Field(&f.Name, validation.Required),
-		validation.Field(&f.Name, validation.By(rules.Name)),
+		validation.Field(&f.Name, validation.Required, validation.By(rules.Name)),
 		validation.Field(&f.Terms,
 			validation.Required.Error("at least one filter term must be provided"),
 			validation.Each()),
@@ -124,8 +121,7 @@ func (f Filter) Validate() error {
 func (f FilterPredicate) Validate() error {
 	return validation.ValidateStruct(&f,
 		validation.Field(&f.Scope, validation.Required),
-		validation.Field(&f.Attribute, validation.Required),
-		validation.Field(&f.Attribute, validation.By(rules.Name)),
+		validation.Field(&f.Attribute, validation.Required, validation.By(rules.Name)),
 		validation.Field(&f.Type, validation.Required, validation.In(validSelectors...)),
 		validation.Field(&f.Value, validation.NotNil, validation.By(func(interface{}) error {
 			_, err := f.TimeRanges()
@@ -162,8 +158,7 @@ type SearchIdentityParams struct {
 
 func (s SearchIdentityParams) Validate() error {
 	return validation.ValidateStruct(&s,
-		validation.Field(&s.ValuePrefix, validation.Required),
-		validation.Field(&s.ValuePrefix, validation.By(rules.Text)),
+		validation.Field(&s.ValuePrefix, validation.Required, validation.By(rules.Text)),
 		validation.Field(&s.Attribute),
 		validation.Field(&s.Attributes, validation.Each()),
 		validation.Field(&s.PerPage, validation.Max(rest.PerPageMax)),
@@ -183,10 +178,9 @@ func (s SearchIdentityAttribute) Validate() error {
 			validation.When(s.Name == AttrNameID, validation.In(AttrScopeIdentity).
 				Error(fmt.Sprintf("must be '%s' when scope is '%s'",
 					AttrScopeIdentity, AttrNameID)))),
-		validation.Field(&s.Name, validation.Required,
+		validation.Field(&s.Name, validation.Required, validation.By(rules.Name),
 			validation.When(s.Scope == AttrScopeTags, validation.In("name").
 				Error(fmt.Sprintf("must be 'name' when scope is '%s'",
 					AttrScopeTags)))),
-		validation.Field(&s.Name, validation.By(rules.Name)),
 	)
 }

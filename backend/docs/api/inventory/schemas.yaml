@@ -109,9 +109,10 @@ components:
         scope:
           $ref: '../common/schemas.yaml#/components/schemas/Scope'
         attribute:
-          type: string
           description: |
             Name of the attribute to be queried for filtering.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Name'
         type:
           type: string
           description: Type or operator of the filter predicate.
@@ -302,8 +303,9 @@ components:
           allOf:
             - $ref: '../common/schemas.yaml#/components/schemas/Name'
         description:
-          type: string
           description: Attribute description.
+          allOf:
+            - $ref: '../common/schemas.yaml#/components/schemas/Text'
         value:
           $ref: "#/components/schemas/AttributeValueResponse"
         scope:

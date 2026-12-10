@@ -668,7 +668,7 @@ components:
         description:
           description: Tag description.
           allOf:
-            - $ref: '../common/schemas.yaml#/components/schemas/Name'
+            - $ref: '../common/schemas.yaml#/components/schemas/Text'
         value:
           type: string
           description: The current value of the tag.
