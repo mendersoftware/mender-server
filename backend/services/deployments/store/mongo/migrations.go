@@ -29,11 +29,35 @@ const (
 	DefaultDbName    = "deployments"
 )
 
+type MigrationOption func(*migrationOptions)
+
+type migrationOptions struct {
+	BatchSize int
+}
+
+func initMigrationOptions(opts ...MigrationOption) migrationOptions {
+	opt := migrationOptions{
+		BatchSize: 100,
+	}
+	for _, f := range opts {
+		f(&opt)
+	}
+	return opt
+}
+
+func MigrateWithBatchSize(batchSize int) MigrationOption {
+	return func(opt *migrationOptions) {
+		opt.BatchSize = batchSize
+	}
+}
+
 func (mgo *DataStoreMongo) Migrate(
 	ctx context.Context,
 	version string,
 	automigrate bool,
+	opts ...MigrationOption,
 ) error {
+	migrationOptions := initMigrationOptions(opts...)
 
 	l := log.FromContext(ctx)
 
@@ -51,7 +75,7 @@ func (mgo *DataStoreMongo) Migrate(
 	}
 
 	err = pkgmongo.ApplyMigrations(ctx, mgo.database, []pkgmongo.Migration{
-		migration_2_0_0{},
+		migration_2_0_0(migrationOptions),
 	},
 		pkgmongo.WithTargetVersion(*ver))
 	if err != nil {

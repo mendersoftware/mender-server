@@ -39,7 +39,7 @@ import (
 
 var _ pkgmongo.MigrationMajor = migration_2_0_0{}
 
-type migration_2_0_0 struct{}
+type migration_2_0_0 migrationOptions
 
 const legacyDbNamePrefix = "deployment_service"
 
@@ -390,6 +390,7 @@ func (m migration_2_0_0) MigrateDatabase(
 		doCheckpoint := m.checkpointFunc(legacyDB.Name(), coll.Src, statusColl)
 		lastObservedID = status.Checkpoint[coll.Src]
 		extraOpts := []utils.CopyOption{
+			utils.WithBatchSize(m.BatchSize),
 			utils.WithLogger(logger),
 			utils.WithRecordErrorsTo(db.Collection(coll.Dst + "_errors")),
 			utils.WithFindOptions(options.Find().
