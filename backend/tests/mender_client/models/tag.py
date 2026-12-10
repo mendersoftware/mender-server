@@ -30,7 +30,7 @@ class Tag(BaseModel):
     Tag descriptor.
     """ # noqa: E501
     name: Annotated[str, Field(min_length=0, strict=True, max_length=256)] = Field(description="Tag is an attribute with 'tags' scope.  A human readable, unique tag ID, e.g. 'location', 'environment', etc. ")
-    description: Optional[Annotated[str, Field(min_length=0, strict=True, max_length=256)]] = Field(default=None, description="Tag description.")
+    description: Optional[Annotated[str, Field(min_length=0, strict=True, max_length=4096)]] = Field(default=None, description="Tag description.")
     value: StrictStr = Field(description="The current value of the tag.")
     timestamp: Optional[datetime] = Field(default=None, description="The date and time of last tag update in RFC3339 format. ")
     __properties: ClassVar[List[str]] = ["name", "description", "value", "timestamp"]
@@ -48,8 +48,8 @@ class Tag(BaseModel):
         if value is None:
             return value
 
-        if not re.match(r"^[^\x00-\x1F\x7F-\x9F]*$", value):
-            raise ValueError(r"must validate the regular expression /^[^\x00-\x1F\x7F-\x9F]*$/")
+        if not re.match(r"^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]*$", value):
+            raise ValueError(r"must validate the regular expression /^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]*$/")
         return value
 
     model_config = ConfigDict(

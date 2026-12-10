@@ -9940,9 +9940,10 @@ components:
         scope:
           $ref: '#/components/schemas/Scope'
         attribute:
-          type: string
           description: |
             Name of the attribute to be queried for filtering.
+          allOf:
+            - $ref: '#/components/schemas/Name'
         type:
           type: string
           description: Type or operator of the filter predicate.
@@ -10111,8 +10112,9 @@ components:
           allOf:
             - $ref: '#/components/schemas/Name'
         description:
-          type: string
           description: Attribute description.
+          allOf:
+            - $ref: '#/components/schemas/Text'
         value:
           $ref: '#/components/schemas/AttributeValueResponse'
         scope:
@@ -10171,7 +10173,7 @@ components:
         description:
           description: Tag description.
           allOf:
-            - $ref: '#/components/schemas/Name'
+            - $ref: '#/components/schemas/Text'
         value:
           type: string
           description: The current value of the tag.

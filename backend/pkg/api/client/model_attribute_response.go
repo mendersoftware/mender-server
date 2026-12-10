@@ -25,7 +25,7 @@ type AttributeResponse struct {
 	// A human readable, unique attribute ID, e.g. 'device_type', 'ip_addr', 'cpu_load', etc. 
 	Name string `json:"name" validate:"regexp=^[^\\\\x00-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	// Attribute description.
-	Description *string `json:"description,omitempty"`
+	Description *string `json:"description,omitempty" validate:"regexp=^[^\\\\x00-\\\\x08\\\\x0B\\\\x0C\\\\x0E-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	Value AttributeValueResponse `json:"value"`
 	Scope Scope `json:"scope"`
 	// The date and time of last tag update in RFC3339 format.  Only applicable when scope is `tags`. 
