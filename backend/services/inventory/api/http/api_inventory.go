@@ -262,6 +262,15 @@ func (i *ManagementAPI) GetDevicesHandler(c *gin.Context) {
 		return
 	}
 
+	if err := rules.Identifier(groupName); err != nil {
+		rest.RenderError(
+			c,
+			http.StatusBadRequest,
+			fmt.Errorf("invalid query parameter 'group': %w", err),
+		)
+		return
+	}
+
 	sort, err := parseSortParam(c)
 	if err != nil {
 		rest.RenderError(c, http.StatusBadRequest, err)
@@ -349,7 +358,14 @@ func (i *ManagementAPI) DeleteDeviceInventoryHandler(c *gin.Context) {
 
 func (i *InternalAPI) DeleteDeviceHandler(c *gin.Context) {
 	ctx := c.Request.Context()
-	tenantId := c.Param("tenant_id")
+	tenantId, err := rest.PathParam(c, "tenant_id", rules.Func(rules.TenantID))
+	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			err,
+		)
+		return
+	}
 	if tenantId != "" {
 		id := &identity.Identity{
 			Tenant: tenantId,
@@ -359,7 +375,7 @@ func (i *InternalAPI) DeleteDeviceHandler(c *gin.Context) {
 
 	deviceID := c.Param("device_id")
 
-	err := i.App.DeleteDevice(ctx, model.DeviceID(deviceID))
+	err = i.App.DeleteDevice(ctx, model.DeviceID(deviceID))
 	if err != nil && err != store.ErrDevNotFound {
 		rest.RenderInternalError(c, err)
 		return
@@ -370,7 +386,14 @@ func (i *InternalAPI) DeleteDeviceHandler(c *gin.Context) {
 
 func (i *InternalAPI) AddDeviceHandler(c *gin.Context) {
 	ctx := c.Request.Context()
-	tenantId := c.Param("tenant_id")
+	tenantId, err := rest.PathParam(c, "tenant_id", rules.Func(rules.TenantID))
+	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			err,
+		)
+		return
+	}
 	if tenantId != "" {
 		id := &identity.Identity{
 			Tenant: tenantId,
@@ -512,7 +535,14 @@ func (i *InternalAPI) PatchDeviceAttributesInternalHandler(
 ) {
 	var notModifiedAfter *time.Time
 	ctx := c.Request.Context()
-	tenantId := c.Param("tenant_id")
+	tenantId, err := rest.PathParam(c, "tenant_id", rules.Func(rules.TenantID))
+	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			err,
+		)
+		return
+	}
 	ctx = getTenantContext(ctx, tenantId)
 
 	deviceId := c.Param("device_id")
@@ -574,9 +604,16 @@ func (i *ManagementAPI) DeleteDeviceGroupHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
 	deviceID := c.Param("id")
-	groupName := c.Param("name")
+	groupName, err := rest.PathParam(c, "name", rules.Func(rules.Identifier))
+	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			err,
+		)
+		return
+	}
 
-	err := i.App.UnsetDeviceGroup(ctx, model.DeviceID(deviceID), model.GroupName(groupName))
+	err = i.App.UnsetDeviceGroup(ctx, model.DeviceID(deviceID), model.GroupName(groupName))
 	if err != nil {
 		cause := errors.Cause(err)
 		if cause != nil {
@@ -626,7 +663,14 @@ func (i *ManagementAPI) AddDeviceToGroupHandler(c *gin.Context) {
 func (i *ManagementAPI) GetDevicesByGroupHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	group := c.Param("name")
+	group, err := rest.PathParam(c, "name", rules.Func(rules.Identifier))
+	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			err,
+		)
+		return
+	}
 
 	page, perPage, err := rest.ParsePagingParameters(c.Request)
 	if err != nil {
@@ -678,7 +722,15 @@ func (i *ManagementAPI) GetDevicesByGroupHandler(c *gin.Context) {
 func (i *ManagementAPI) AppendDevicesToGroup(c *gin.Context) {
 	var deviceIDs []model.DeviceID
 	ctx := c.Request.Context()
-	groupName := model.GroupName(c.Param("name"))
+	groupNameString, err := rest.PathParam(c, "name", rules.Func(rules.Identifier))
+	groupName := model.GroupName(groupNameString)
+	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			err,
+		)
+		return
+	}
 	if err := rules.DeviceGroupName(groupName); err != nil {
 		rest.RenderError(c, http.StatusBadRequest, err)
 		return
@@ -710,7 +762,15 @@ func (i *ManagementAPI) AppendDevicesToGroup(c *gin.Context) {
 func (i *ManagementAPI) DeleteGroupHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	groupName := model.GroupName(c.Param("name"))
+	groupNameString, err := rest.PathParam(c, "name", rules.Func(rules.Identifier))
+	groupName := model.GroupName(groupNameString)
+	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			err,
+		)
+		return
+	}
 	if err := rules.LegacyDeviceGroupName(groupName); err != nil {
 		rest.RenderError(c, http.StatusBadRequest, err)
 		return
@@ -728,7 +788,15 @@ func (i *ManagementAPI) ClearDevicesGroupHandler(c *gin.Context) {
 	var deviceIDs []model.DeviceID
 	ctx := c.Request.Context()
 
-	groupName := model.GroupName(c.Param("name"))
+	groupNameString, err := rest.PathParam(c, "name", rules.Func(rules.Identifier))
+	groupName := model.GroupName(groupNameString)
+	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			err,
+		)
+		return
+	}
 	if err := rules.LegacyDeviceGroupName(groupName); err != nil {
 		rest.RenderError(c, http.StatusBadRequest, err)
 		return
@@ -956,7 +1024,11 @@ func (i *ManagementAPI) IdentitiesSearchHandler(c *gin.Context) {
 func (i *InternalAPI) InternalFiltersSearchHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	tenantId := c.Param("tenant_id")
+	tenantId, err := rest.PathParam(c, "tenant_id", rules.Func(rules.TenantID))
+	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 	if tenantId != "" {
 		ctx = getTenantContext(ctx, tenantId)
 	}
@@ -1019,12 +1091,19 @@ func (i *InternalAPI) InternalDevicesStatusHandler(c *gin.Context) {
 
 	ctx := c.Request.Context()
 
-	tenantID := c.Param("tenant_id")
+	tenantID, err := rest.PathParam(c, "tenant_id", rules.Func(rules.TenantID))
+	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			err,
+		)
+		return
+	}
 	ctx = getTenantContext(ctx, tenantID)
 
 	status := c.Param("status")
 
-	err := c.ShouldBindJSON(&devices)
+	err = c.ShouldBindJSON(&devices)
 	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
@@ -1072,7 +1151,14 @@ func (i *InternalAPI) InternalDevicesStatusHandler(c *gin.Context) {
 func (i *InternalAPI) GetDeviceGroupsInternalHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	tenantId := c.Param("tenant_id")
+	tenantId, err := rest.PathParam(c, "tenant_id")
+	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			err,
+		)
+		return
+	}
 	ctx = getTenantContext(ctx, tenantId)
 
 	deviceID := c.Param("device_id")
@@ -1102,7 +1188,14 @@ func (i *InternalAPI) GetDeviceGroupsInternalHandler(c *gin.Context) {
 
 func (i *InternalAPI) ReindexDeviceDataHandler(c *gin.Context) {
 	ctx := c.Request.Context()
-	tenantId := c.Param("tenant_id")
+	tenantId, err := rest.PathParam(c, "tenant_id", rules.Func(rules.TenantID))
+	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+		rest.RenderError(c,
+			http.StatusBadRequest,
+			err,
+		)
+		return
+	}
 	ctx = getTenantContext(ctx, tenantId)
 
 	deviceId := c.Param("device_id")
@@ -1232,7 +1325,11 @@ func (api *ManagementAPI) GetDeviceStatistics(c *gin.Context) {
 func (api *InternalAPI) GetDeviceStatistics(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	tenantID := c.Param("tenant_id")
+	tenantID, err := rest.PathParam(c, "tenant_id", validation.By(rules.TenantID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 	ctx = identity.WithContext(ctx, &identity.Identity{
 		Tenant: tenantID,
 	})
