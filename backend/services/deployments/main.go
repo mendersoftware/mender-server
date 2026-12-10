@@ -19,11 +19,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"os/signal"
 	"strings"
 	"time"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/urfave/cli/v3"
+	"golang.org/x/sys/unix"
 
 	"github.com/mendersoftware/mender-server/pkg/config"
 	"github.com/mendersoftware/mender-server/pkg/log"
@@ -97,7 +99,6 @@ func doMain(args []string) {
 					Usage: "Maximum number of concurrent migration workers",
 				},
 			},
-
 			Action: cmdMigrate,
 		},
 		{
@@ -183,6 +184,21 @@ func cmdServer(ctx context.Context, cmd *cli.Command) error {
 }
 
 func cmdMigrate(ctx context.Context, cmd *cli.Command) error {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	sigChan := make(chan os.Signal, 1)
+	signal.Notify(sigChan, os.Interrupt, unix.SIGTERM)
+	defer signal.Stop(sigChan)
+	go func() {
+		select {
+		case <-sigChan:
+			// Cancel gracefully on first signal; restore default
+			// handling so a second signal kills the process.
+			signal.Stop(sigChan)
+			cancel()
+		case <-ctx.Done():
+		}
+	}()
 	return migrate(ctx, true,
 		mongo.MigrateWithBatchSize(cmd.Int("batch-size")),
 		mongo.MigrateWithConcurrency(cmd.Int("concurrency")),
@@ -198,6 +214,8 @@ func migrate(ctx context.Context, automigrate bool, opts ...mongo.MigrationOptio
 			3)
 	}
 	defer func() {
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Second*5)
+		defer cancel()
 		_ = dbClient.Disconnect(ctx)
 	}()
 
