@@ -60,11 +60,25 @@ func (m migration_2_0_0) listAndCheckLegacyDatabases(
 	ctx context.Context,
 	dbClient *mongo.Client,
 ) ([]string, error) {
-	dbNames, err := dbClient.ListDatabaseNames(ctx,
+	dbs, err := dbClient.ListDatabases(ctx,
 		bson.M{"name": bson.M{"$regex": "^" + legacyDbNamePrefix}},
-		options.ListDatabases().SetNameOnly(true))
+	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to list existing databases: %w", err)
+	}
+	// Sort descending by size - processing from biggest to smallest to
+	// increase load efficiency when using concurrent workers.
+	slices.SortFunc(dbs.Databases, func(a, b mongo.DatabaseSpecification) int {
+		if a.SizeOnDisk < b.SizeOnDisk {
+			return 1
+		} else if a.SizeOnDisk == b.SizeOnDisk {
+			return 0
+		}
+		return -1
+	})
+	dbNames := make([]string, 0, len(dbs.Databases))
+	for _, db := range dbs.Databases {
+		dbNames = append(dbNames, db.Name)
 	}
 	for _, dbName := range dbNames {
 		entries, err := migrate.GetDatabaseMigrationInfo(ctx, dbClient.Database(dbName))
