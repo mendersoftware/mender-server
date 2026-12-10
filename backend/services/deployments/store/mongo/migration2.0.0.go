@@ -60,19 +60,31 @@ func (m migration_2_0_0) listAndCheckLegacyDatabases(
 	ctx context.Context,
 	dbClient *mongo.Client,
 ) ([]string, error) {
-	dbNames, err := dbClient.ListDatabaseNames(ctx,
+	dbs, err := dbClient.ListDatabases(ctx,
 		bson.M{"name": bson.M{"$regex": "^" + legacyDbNamePrefix}},
-		options.ListDatabases().SetNameOnly(true))
+	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to list existing databases: %w", err)
 	}
-	for _, dbName := range dbNames {
-		entries, err := migrate.GetDatabaseMigrationInfo(ctx, dbClient.Database(dbName))
+	// Sort descending by size - processing from biggest to smallest to
+	// increase load efficiency when using concurrent workers.
+	slices.SortFunc(dbs.Databases, func(a, b mongo.DatabaseSpecification) int {
+		if a.SizeOnDisk < b.SizeOnDisk {
+			return 1
+		} else if a.SizeOnDisk == b.SizeOnDisk {
+			return 0
+		}
+		return -1
+	})
+	dbNames := make([]string, 0, len(dbs.Databases))
+	for _, db := range dbs.Databases {
+		legacyDB := dbClient.Database(db.Name)
+		entries, err := migrate.GetDatabaseMigrationInfo(ctx, legacyDB)
 		if err != nil {
-			return nil, fmt.Errorf("[%s] failed to retrieve migration info: %w", dbName, err)
+			return nil, fmt.Errorf("[%s] failed to retrieve migration info: %w", db.Name, err)
 		}
 		if len(entries) == 0 {
-			return nil, fmt.Errorf("[%s] database is missing migraiton info", dbName)
+			return nil, fmt.Errorf("[%s] database is missing migration info", db.Name)
 		}
 		last := slices.MaxFunc(entries, func(a, b migrate.MigrationEntry) int {
 			if migrate.VersionIsLess(a.Version, b.Version) {
@@ -84,8 +96,10 @@ func (m migration_2_0_0) listAndCheckLegacyDatabases(
 			return nil, fmt.Errorf(
 				"[%s] database version %s is lower than minimum required "+
 					"version %s. Please upgrade to mender-server v4.1 first",
-				dbName, last.Version, m.MinimumVersion(),
+				db.Name, last.Version, m.MinimumVersion(),
 			)
+		} else {
+			dbNames = append(dbNames, db.Name)
 		}
 	}
 	return dbNames, nil
