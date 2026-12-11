@@ -15,7 +15,9 @@ package mongo
 
 import (
 	"context"
+	"fmt"
 
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/pkg/errors"
 
 	"github.com/mendersoftware/mender-server/pkg/log"
@@ -34,6 +36,13 @@ type MigrationOption func(*migrationOptions)
 type migrationOptions struct {
 	BatchSize   int
 	Concurrency int
+}
+
+func (opts migrationOptions) Validate() error {
+	return validation.ValidateStruct(&opts,
+		validation.Field(&opts.BatchSize, validation.Min(1)),
+		validation.Field(&opts.Concurrency, validation.Min(1)),
+	)
 }
 
 func initMigrationOptions(opts ...MigrationOption) migrationOptions {
@@ -66,6 +75,9 @@ func (mgo *DataStoreMongo) Migrate(
 	opts ...MigrationOption,
 ) error {
 	migrationOptions := initMigrationOptions(opts...)
+	if err := migrationOptions.Validate(); err != nil {
+		return fmt.Errorf("invalid migration options: %w", err)
+	}
 
 	l := log.FromContext(ctx)
 

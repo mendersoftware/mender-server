@@ -15,6 +15,7 @@
 package mongo
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"slices"
@@ -24,6 +25,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/pkg/errors"
 	"golang.org/x/sync/errgroup"
+	"golang.org/x/sync/semaphore"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
@@ -298,7 +300,8 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 
 	// Migrate existing documents
 	g, ctx := errgroup.WithContext(ctx)
-	g.SetLimit(m.Concurrency)
+	g.SetLimit(m.Concurrency)                          // Database coordinator concurrency
+	sem := semaphore.NewWeighted(int64(m.Concurrency)) // Collection worker concurrency
 	dbClient := db.Client()
 	dbNames, err := m.listAndCheckLegacyDatabases(ctx, dbClient)
 	if err != nil {
@@ -320,13 +323,11 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 			break
 		}
 		g.Go(func() error {
-			err := m.MigrateDatabase(dbCtx, db, legacyDB, tenantID)
+			err := m.MigrateDatabase(dbCtx, db, legacyDB, tenantID, sem)
 			if err != nil {
-				log.FromContext(ctx).Errorf(
-					"error migrating data: %s", err.Error(),
-				)
+				return fmt.Errorf("error migrating database '%s': %w", dbName, err)
 			}
-			return err
+			return nil
 		})
 	}
 	return g.Wait()
@@ -336,23 +337,32 @@ func (m migration_2_0_0) MigrateDatabase(
 	ctx context.Context,
 	db, legacyDB *mongo.Database,
 	tenantID string,
+	sem *semaphore.Weighted,
 ) error {
 	logger := log.FromContext(ctx)
-	type migrationStatus struct {
-		Started  *time.Time `bson:"started_at,omitempty"`
-		Finished *time.Time `bson:"finished_at,omitempty"`
-
-		Checkpoint map[string]any `bson:"checkpoint,omitempty"`
-	}
 	statusColl := db.Collection("migration_status")
-	status := migrationStatus{
-		Started: new(time.Now()),
+
+	type checkpoint struct {
+		ID         string `bson:"id"`
+		Collection string `bson:"coll"`
+		Stage      int    `bson:"stage"`
+		Min        any    `bson:"min"`
+		Max        any    `bson:"max"`
 	}
+	type migrationStatus struct {
+		Started *time.Time `bson:"started_at,omitempty"`
+		Updated *time.Time `bson:"updated_at,omitempty"`
+
+		Checkpoint []checkpoint `bson:"checkpoint,omitempty"`
+	}
+	var status migrationStatus
 	err := statusColl.
 		FindOneAndUpdate(ctx, bson.D{
 			{Key: StorageKeyId, Value: legacyDB.Name()},
 		}, bson.D{
-			{Key: "$setOnInsert", Value: status},
+			{Key: "$setOnInsert", Value: migrationStatus{
+				Started: new(time.Now()),
+			}},
 		}, options.FindOneAndUpdate().
 			SetUpsert(true).
 			SetReturnDocument(options.After)).
@@ -361,110 +371,126 @@ func (m migration_2_0_0) MigrateDatabase(
 		if !errors.Is(err, mongo.ErrNoDocuments) {
 			return fmt.Errorf("failed to check migration status: %w", err)
 		}
-	} else if status.Finished != nil {
-		logger.Infof("migration already finished at %s", status.Finished)
-		return nil
 	}
-	if status.Checkpoint == nil {
-		status.Checkpoint = map[string]any{}
+	if len(status.Checkpoint) == 0 {
+		if status.Updated != nil {
+			logger.Infof("migration already finished at %s", status.Updated)
+			return nil
+		} else {
+			// Create checkpoints
+			var (
+				minKey bson.MinKey
+				maxKey bson.MaxKey
+			)
+			for _, src := range []struct {
+				Coll  string
+				Stage int
+			}{
+				{CollectionDeployments, 0},
+				{CollectionDevices, 0},
+				{CollectionReleases, 0},
+				{CollectionSettings, 0},
+				{legacyCollectionDeviceDeploymentLogs, 1},
+				{legacyCollectionLimits, 1},
+			} {
+				checkpoints, err := splitByID(ctx, legacyDB.Collection(src.Coll))
+				if err != nil {
+					return fmt.Errorf("failed to split collection into chunks: %w", err)
+				}
+				var start any = minKey
+				for i, fin := range append(checkpoints, maxKey) {
+					finish := fin
+					status.Checkpoint = append(status.Checkpoint, checkpoint{
+						ID:         fmt.Sprintf("%s.%d", src.Coll, i),
+						Collection: src.Coll,
+						Stage:      src.Stage,
+						Min:        start,
+						Max:        finish,
+					})
+					start = finish
+				}
+			}
+			_, err = statusColl.UpdateByID(ctx, legacyDB.Name(), bson.D{
+				{Key: "$set", Value: bson.D{
+					{Key: "checkpoint", Value: status.Checkpoint},
+				}},
+			})
+			if err != nil {
+				return fmt.Errorf("failed to save checkpoints: %w", err)
+			}
+		}
 	}
 	logger.Infof("migrating database documents from %q", legacyDB.Name())
-	for _, coll := range []struct {
-		Dst, Src string
-		copy     func(
-			context.Context,
-			*mongo.Database,
-			*mongo.Database,
-			string,
-			...utils.CopyOption,
-		) (int64, error)
-	}{
-		{
-			Dst:  CollectionReleases,
-			Src:  CollectionReleases,
-			copy: m.migrateReleases,
-		},
-		{
-			Dst:  CollectionDeployments,
-			Src:  CollectionDeployments,
-			copy: m.migrateDeployments,
-		},
-		{
-			Dst:  CollectionDevices,
-			Src:  CollectionDevices,
-			copy: m.migrateDevices,
-		},
-		{
-			Dst:  CollectionDevices,
-			Src:  legacyCollectionDeviceDeploymentLogs,
-			copy: m.migrateDevicesLogs,
-		},
-		{
-			Dst:  CollectionSettings,
-			Src:  CollectionSettings,
-			copy: m.migrateSettings,
-		},
-		{
-			Dst:  CollectionSettings,
-			Src:  legacyCollectionLimits,
-			copy: m.migrateLimits,
-		},
-	} {
-		var lastObservedID any
-		doCheckpoint := m.checkpointFunc(legacyDB.Name(), coll.Src, statusColl)
-		lastObservedID = status.Checkpoint[coll.Src]
+	slices.SortFunc(status.Checkpoint, func(a, b checkpoint) int {
+		return cmp.Compare(a.Stage, b.Stage)
+	})
+	var stage int
+	sg, sCtx := errgroup.WithContext(ctx)
+	for _, checkpoint := range status.Checkpoint {
+		if checkpoint.Stage != stage {
+			if err := sg.Wait(); err != nil {
+				return err
+			}
+			sg, sCtx = errgroup.WithContext(ctx)
+			stage = checkpoint.Stage
+		}
+		lastObservedID := checkpoint.Min
+		doCheckpoint := m.checkpointFunc(legacyDB.Name(), checkpoint.ID, statusColl)
 		extraOpts := []utils.CopyOption{
 			utils.WithBatchSize(m.BatchSize),
 			utils.WithLogger(logger),
-			utils.WithRecordErrorsTo(db.Collection(coll.Dst + "_errors")),
+			utils.WithRecordErrorsTo(db.Collection(checkpoint.Collection + "_errors")),
 			utils.WithFindOptions(options.Find().
 				SetSort(bson.D{{Key: StorageKeyId, Value: 1}}),
 			),
+			utils.WithFindFilter(m.filterFromCheckpoint(checkpoint.Min, checkpoint.Max)),
 			utils.WithBatchProcessedHook(
 				m.batchProcessedHook(&lastObservedID, doCheckpoint),
 			),
 		}
-		if lastObservedID != nil {
-			if _, ok := lastObservedID.(bson.MaxKey); ok {
-				continue
+		if err := sem.Acquire(sCtx, 1); err != nil {
+			if werr := sg.Wait(); werr != nil {
+				return werr
 			}
-			extraOpts = append(extraOpts, utils.WithFindFilter(bson.D{
-				// Need to use $expr to compare accross types
-				{Key: "$expr", Value: bson.D{
-					{Key: "$gt", Value: bson.A{
-						"$" + StorageKeyId, lastObservedID,
-					}},
-				}},
-			}))
+			return err
 		}
-		_, err := coll.copy(ctx, db, legacyDB, tenantID, extraOpts...)
-		if err != nil {
-			// Make sure we checkpoint before leaving
-			// even if caller context is cancelled.
-			ctx, cancel := context.WithTimeout(
-				context.WithoutCancel(ctx),
-				time.Second*10,
+		sg.Go(func() error {
+			defer sem.Release(1)
+			_, err := m.migrationFunc(checkpoint.Collection)(
+				sCtx, db, legacyDB, tenantID, extraOpts...,
 			)
-			defer cancel()
-			doCheckpoint(ctx, lastObservedID) // Try checkpoint before returning
-			return fmt.Errorf("failed to migrate %s.%s: %w", legacyDB.Name(), coll.Src, err)
-		}
-		doCheckpoint(ctx, bson.MaxKey{})
-	}
-	// UploadIntents does not require document migration.
-	// Only caches state for ad-hoc uploads.
-	_, err = statusColl.
-		UpdateOne(ctx, bson.D{
-			{Key: StorageKeyId, Value: legacyDB.Name()},
-		}, bson.D{
-			{Key: "$set", Value: migrationStatus{
-				Finished: new(time.Now()),
-			}},
+			if err != nil {
+				ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Second*5)
+				defer cancel()
+				_ = doCheckpoint(ctx, lastObservedID)
+				return err
+			}
+			err = doCheckpoint(sCtx, bson.MaxKey{})
+			return err
 		})
-	if err != nil {
-		return fmt.Errorf("failed to record finished migration: %w", err)
 	}
-	return nil
+	return sg.Wait()
+}
+
+func (m migration_2_0_0) migrationFunc(srcColl string) func(
+	ctx context.Context, dst, src *mongo.Database, tenantID string, extraOpts ...utils.CopyOption,
+) (int64, error) {
+	switch srcColl {
+	case CollectionReleases:
+		return m.migrateReleases
+	case CollectionDeployments:
+		return m.migrateDeployments
+	case CollectionDevices:
+		return m.migrateDevices
+	case legacyCollectionDeviceDeploymentLogs:
+		return m.migrateDevicesLogs
+	case CollectionSettings:
+		return m.migrateSettings
+	case legacyCollectionLimits:
+		return m.migrateLimits
+	default:
+		panic(fmt.Sprintf("no migration function for %s", srcColl))
+	}
 }
 
 func (m migration_2_0_0) migrateReleases(
@@ -646,30 +672,99 @@ func (m migration_2_0_0) migrateLimits(
 	)
 }
 
+func (migration_2_0_0) filterFromCheckpoint(start, finish any) bson.D {
+	expr := make([]bson.D, 0, 2)
+	if _, ok := start.(bson.MinKey); !ok {
+		expr = append(expr, bson.D{
+			{Key: "$expr", Value: bson.D{
+				{Key: "$gt", Value: bson.A{"$_id", start}},
+			}},
+		})
+	}
+	if _, ok := finish.(bson.MaxKey); !ok {
+		expr = append(expr, bson.D{
+			{Key: "$expr", Value: bson.D{
+				{Key: "$lte", Value: bson.A{"$_id", finish}},
+			}},
+		})
+	}
+	if len(expr) > 0 {
+		return bson.D{
+			{Key: "$and", Value: expr},
+		}
+	}
+	return bson.D{}
+}
+
+func splitByID(ctx context.Context, coll *mongo.Collection) ([]any, error) {
+	collSize, err := coll.EstimatedDocumentCount(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get collection size: %w", err)
+	}
+	if collSize < 1e6 {
+		return nil, nil
+	}
+	cur, err := coll.Aggregate(ctx, mongo.Pipeline{
+		{{Key: "$sample", Value: bson.D{
+			{Key: "size", Value: max(collSize/1e5, 10)},
+		}}},
+		{{Key: "$project", Value: bson.D{{Key: StorageKeyId, Value: 1}}}},
+		{{Key: "$bucketAuto", Value: bson.D{
+			{Key: "groupBy", Value: "$" + StorageKeyId},
+			{Key: "buckets", Value: max(collSize/1e6, 1)},
+		}}},
+	})
+	if err != nil {
+		return nil, err
+	}
+	var buckets []struct {
+		ID struct {
+			Max any `bson:"max"`
+		} `bson:"_id"`
+	}
+	err = cur.All(ctx, &buckets)
+	if err != nil {
+		return nil, err
+	}
+	if len(buckets) == 0 {
+		return nil, mongo.ErrNoDocuments
+	}
+	result := make([]any, 0, len(buckets)-1)
+	for i := range cap(result) {
+		result = append(result, buckets[i].ID.Max)
+	}
+	return result, nil
+}
+
 func (m migration_2_0_0) checkpointFunc(
-	dbName, collName string, statusColl *mongo.Collection,
-) func(ctx context.Context, checkpoint any) {
-	return func(ctx context.Context, checkpoint any) {
-		_, err := statusColl.UpdateOne(ctx, bson.D{
-			{Key: StorageKeyId, Value: dbName},
-		}, mongo.Pipeline{{
-			{Key: "$set", Value: bson.D{
-				{Key: "checkpoint", Value: bson.D{
-					{Key: "$setField", Value: bson.D{
-						{Key: "input", Value: bson.D{
-							{Key: "$ifNull", Value: bson.A{
-								"$checkpoint", map[string]any{}},
-							},
-						}},
-						{Key: "field", Value: collName},
-						{Key: "value", Value: checkpoint},
+	dbName string, id string, statusColl *mongo.Collection,
+) func(ctx context.Context, checkpoint any) error {
+	return func(ctx context.Context, checkpoint any) error {
+		var update bson.D
+		if _, ok := checkpoint.(bson.MaxKey); ok {
+			update = bson.D{
+				{Key: "$pull", Value: bson.D{
+					{Key: "checkpoint", Value: bson.D{
+						{Key: "id", Value: id},
 					}},
 				}},
-			}},
-		}})
-		if err != nil {
-			log.FromContext(ctx).Warnf("failed to save checkpoint: %s", err.Error())
+				{Key: "$set", Value: bson.D{
+					{Key: "updated_at", Value: time.Now()},
+				}},
+			}
+		} else {
+			update = bson.D{
+				{Key: "$set", Value: bson.D{
+					{Key: "checkpoint.$.min", Value: checkpoint},
+					{Key: "updated_at", Value: time.Now()},
+				}},
+			}
 		}
+		_, err := statusColl.UpdateOne(ctx, bson.D{
+			{Key: StorageKeyId, Value: dbName},
+			{Key: "checkpoint.id", Value: id},
+		}, update)
+		return err
 	}
 }
 
@@ -677,7 +772,7 @@ const checkpointAfter = 10000
 
 func (m migration_2_0_0) batchProcessedHook(
 	lastObservedID *any,
-	doCheckpoint func(ctx context.Context, checkpoint any),
+	doCheckpoint func(ctx context.Context, checkpoint any) error,
 ) func(ctx context.Context, ids []any) error {
 	var n int
 	return func(ctx context.Context, ids []any) error {
@@ -685,8 +780,8 @@ func (m migration_2_0_0) batchProcessedHook(
 		if len(ids) > 0 {
 			*lastObservedID = ids[len(ids)-1]
 			if n >= checkpointAfter {
-				doCheckpoint(ctx, *lastObservedID)
 				n = 0
+				return doCheckpoint(ctx, *lastObservedID)
 			}
 		}
 		return nil
