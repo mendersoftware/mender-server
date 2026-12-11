@@ -64,11 +64,11 @@ test.describe('Test devices', () => {
     await removalDialog.getByRole('button', { name: 'Remove as test device', exact: true }).click();
     await expect(snackbar).toBeVisible();
     await expect(testDeviceChip).not.toBeVisible();
+    // best effort to increase chances of running into the rate limit
+    await triggerDockerClientUpdateCheck({ browserName, page });
     await deviceActions.click();
     await page.getByRole('menuitem', { name: /Create deployment for this/i }).click();
 
-    // best effort to increase chances of running into the rate limit
-    await triggerDockerClientUpdateCheck({ browserName, page });
     await selectReleaseByName(page, 'mender-demo-artifact');
     deploymentId = await triggerDeploymentCreation(
       page,
