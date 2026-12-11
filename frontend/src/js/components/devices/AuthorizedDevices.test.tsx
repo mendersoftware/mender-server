@@ -52,6 +52,23 @@ describe('AuthorizedDevices Component', () => {
     expect(setListStateSpy).toHaveBeenCalledWith({ selection: [] });
   });
 
+  it('hints at unsaved filter changes while the filters are hidden', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const filterState = {
+      ...preloadedState,
+      app: { ...preloadedState.app, features: { ...preloadedState.app.features, isEnterprise: true } },
+      devices: { ...preloadedState.devices, filters: [{ scope: 'inventory', key: 'device_type', operator: '$eq', value: 'raspberrypi4' }] }
+    };
+    render(<Authorized states={routes} />, { preloadedState: filterState });
+    const filterButton = screen.getByRole('button', { name: /1 filter/i });
+    expect(filterButton.querySelector('.MuiBadge-invisible')).toBeInTheDocument();
+    // filters show by default when any are defined, so we hide them first
+    await user.click(filterButton);
+    await act(async () => vi.runOnlyPendingTimers());
+    expect(filterButton.querySelector('.MuiBadge-invisible')).not.toBeInTheDocument();
+    await user.hover(filterButton);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('You have unsaved filter changes. Click to resume.');
+  });
   it('behaves as expected', { timeout: 3 * TIMEOUTS.fiveSeconds }, async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const { saveUserSettings: setUserSettingsSpy, updateUserColumnSettings: setColumnsSpy, setDeviceListState: setListStateSpy } = StoreThunks;

@@ -322,23 +322,34 @@ exports[`DeviceGroups Component > renders correctly 1`] = `
             />
             <button
               class="MuiButtonBase-root MuiButton-root MuiButton-outlined MuiButton-sizeMedium MuiButton-colorPrimary css-ghlk6w-MuiButtonBase-root-MuiButton-root"
+              data-mui-internal-clone-element="true"
               tabindex="0"
+              title=""
               type="button"
             >
               <span
                 class="MuiButton-icon MuiButton-startIcon css-1lxyhll-MuiButton-startIcon"
               >
-                <svg
-                  aria-hidden="true"
-                  class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"
-                  data-testid="FilterListIcon"
-                  focusable="false"
-                  viewBox="0 0 24 24"
+                <span
+                  class="MuiBadge-root css-63ezxx-MuiBadge-root"
                 >
-                  <path
-                    d="M10 18h4v-2h-4zM3 6v2h18V6zm3 7h12v-2H6z"
+                  <svg
+                    aria-hidden="true"
+                    class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium css-1umw9bq-MuiSvgIcon-root"
+                    data-testid="FilterListIcon"
+                    focusable="false"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      d="M10 18h4v-2h-4zM3 6v2h18V6zm3 7h12v-2H6z"
+                    />
+                  </svg>
+                  <span
+                    aria-hidden="true"
+                    class="MuiBadge-badge MuiBadge-dot MuiBadge-invisible MuiBadge-anchorOriginTopRight MuiBadge-anchorOriginTopRightRectangular MuiBadge-overlapRectangular MuiBadge-colorPrimary css-ytiu0l-MuiBadge-badge"
+                    style="--Badge-translate: 50%, -50%; --Badge-inset: 0 0 auto auto; --Badge-origin: 100% 0%;"
                   />
-                </svg>
+                </span>
               </span>
               Filters
             </button>

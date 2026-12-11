@@ -14,6 +14,8 @@
 import { defaultState, render } from '@/testUtils';
 import { undefineds } from '@northern.tech/testing/mockData';
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { vi } from 'vitest';
 
 import Filters from './Filters';
 
@@ -42,5 +44,33 @@ describe('Filters Component', () => {
     } else {
       expect(screen.queryByText('Enterprise')).not.toBeInTheDocument();
     }
+  });
+  it('distinguishes saved and pending filters and offers to undo or save the changes', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const groupFilter = { scope: 'system', key: 'group', operator: '$eq', value: 'things' };
+    const pendingFilter = { scope: 'inventory', key: 'device_type', operator: '$eq', value: 'raspberrypi4' };
+    const onGroupClick = vi.fn();
+    const preloadedState = {
+      ...defaultState,
+      app: { ...defaultState.app, features: { ...defaultState.app.features, isEnterprise: true } },
+      devices: {
+        ...defaultState.devices,
+        filters: [groupFilter, pendingFilter],
+        groups: { ...defaultState.devices.groups, selectedGroup: 'testGroupDynamic' }
+      }
+    };
+    const { store } = render(<Filters onGroupClick={onGroupClick} open={true} />, { preloadedState });
+    expect(screen.getByText(/group = things/).closest('.MuiChip-root')).toHaveClass('MuiChip-colorDefault');
+    expect(screen.getByText(/device_type = raspberrypi4/).closest('.MuiChip-root')).toHaveClass('MuiChip-colorPrimary');
+    await user.click(screen.getByRole('button', { name: /save filter/i }));
+    await user.click(screen.getByRole('menuitem', { name: /save changes/i }));
+    expect(onGroupClick).toHaveBeenLastCalledWith({ asNewGroup: false });
+    await user.click(screen.getByRole('button', { name: /save filter/i }));
+    await user.click(screen.getByRole('menuitem', { name: /save as new group/i }));
+    expect(onGroupClick).toHaveBeenLastCalledWith({ asNewGroup: true });
+    await user.click(screen.getByRole('button', { name: /undo changes/i }));
+    expect(store.getState().devices.filters).toEqual([groupFilter]);
+    expect(screen.queryByRole('button', { name: /undo changes/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /save filter/i })).not.toBeInTheDocument();
   });
 });

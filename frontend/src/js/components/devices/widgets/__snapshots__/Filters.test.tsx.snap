@@ -26,9 +26,9 @@ exports[`Filters Component > renders correctly 1`] = `
   margin: 0;
   font-family: "Roboto","Helvetica","Arial",sans-serif;
   font-weight: 400;
-  font-size: 1rem;
-  line-height: 1.5;
-  letter-spacing: 0.00938em;
+  font-size: 0.75rem;
+  line-height: 1.66;
+  letter-spacing: 0.03333em;
 }
 
 .emotion-4 {
@@ -1339,19 +1339,16 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-28:focus::-ms-input-
       class="MuiCollapse-wrapperInner MuiCollapse-vertical emotion-2"
     >
       <div
-        class=" filter-wrapper"
+        class=" padding-small"
       >
         <div
-          class="flexbox"
+          class="flexbox align-items-center"
         >
-          <p
-            class="MuiTypography-root MuiTypography-body1 emotion-3"
+          <span
+            class="MuiTypography-root MuiTypography-caption emotion-3"
           >
-            Devices matching:
-          </p>
-          <div
-            class="margin-left-small filter-list"
-          />
+            Device matching:
+          </span>
           <div
             class="flexbox align-items-center margin-left-small emotion-4"
           >
@@ -1374,7 +1371,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-28:focus::-ms-input-
           </div>
         </div>
         <div
-          class="flexbox align-items-start gap-x-small margin-top-small margin-bottom-small"
+          class="flexbox align-items-start gap-x-small margin-top-x-small margin-bottom-small"
         >
           <div
             class="flexbox align-items-start relative"
