@@ -19,14 +19,16 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"os/signal"
 	"strings"
 	"time"
 
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/urfave/cli/v3"
+	"golang.org/x/sys/unix"
 
 	"github.com/mendersoftware/mender-server/pkg/config"
 	"github.com/mendersoftware/mender-server/pkg/log"
-	mstore "github.com/mendersoftware/mender-server/pkg/store"
 	"github.com/mendersoftware/mender-server/pkg/version"
 
 	"github.com/mendersoftware/mender-server/services/deployments/app"
@@ -75,11 +77,28 @@ func doMain(args []string) {
 			Usage: "Run migrations and exit",
 			Flags: []cli.Flag{
 				&cli.StringFlag{
-					Name:  "tenant",
-					Usage: "Tenant ID (optional).",
+					// Exists for backward compatibility
+					// Flag has no effect
+					Name:   "tenant",
+					Hidden: true,
+				},
+				&cli.IntFlag{
+					Name:  "batch-size",
+					Value: 100,
+					Validator: func(i int) error {
+						return validation.Validate(i, validation.Min(10))
+					},
+					Usage: "Batch size used for data migration",
+				},
+				&cli.IntFlag{
+					Name:  "concurrency",
+					Value: 1,
+					Validator: func(i int) error {
+						return validation.Validate(i, validation.Min(1))
+					},
+					Usage: "Maximum number of concurrent migration workers",
 				},
 			},
-
 			Action: cmdMigrate,
 		},
 		{
@@ -146,7 +165,7 @@ func cmdServer(ctx context.Context, cmd *cli.Command) error {
 	l := log.New(log.Ctx{})
 
 	l.Print("Deployments Service starting up")
-	err := migrate("", cmd.Bool("automigrate"))
+	err := migrate(ctx, cmd.Bool("automigrate"))
 	if err != nil {
 		return err
 	}
@@ -165,12 +184,28 @@ func cmdServer(ctx context.Context, cmd *cli.Command) error {
 }
 
 func cmdMigrate(ctx context.Context, cmd *cli.Command) error {
-	tenant := cmd.String("tenant")
-	return migrate(tenant, true)
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	sigChan := make(chan os.Signal, 1)
+	signal.Notify(sigChan, os.Interrupt, unix.SIGTERM)
+	defer signal.Stop(sigChan)
+	go func() {
+		select {
+		case <-sigChan:
+			// Cancel gracefully on first signal; restore default
+			// handling so a second signal kills the process.
+			signal.Stop(sigChan)
+			cancel()
+		case <-ctx.Done():
+		}
+	}()
+	return migrate(ctx, true,
+		mongo.MigrateWithBatchSize(cmd.Int("batch-size")),
+		mongo.MigrateWithConcurrency(cmd.Int("concurrency")),
+	)
 }
 
-func migrate(tenant string, automigrate bool) error {
-	ctx := context.Background()
+func migrate(ctx context.Context, automigrate bool, opts ...mongo.MigrationOption) error {
 
 	dbClient, err := mongo.NewMongoClient(ctx, config.Config)
 	if err != nil {
@@ -179,6 +214,8 @@ func migrate(tenant string, automigrate bool) error {
 			3)
 	}
 	defer func() {
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Second*5)
+		defer cancel()
 		_ = dbClient.Disconnect(ctx)
 	}()
 
@@ -187,12 +224,8 @@ func migrate(tenant string, automigrate bool) error {
 		dbVersion = mongo.DbMinimumVersion
 	}
 
-	if tenant != "" {
-		db := mstore.DbNameForTenant(tenant, mongo.DbName)
-		err = mongo.MigrateSingle(ctx, db, dbVersion, dbClient, automigrate)
-	} else {
-		err = mongo.Migrate(ctx, dbVersion, dbClient, automigrate)
-	}
+	ds := mongo.NewDataStoreMongoWithClient(dbClient)
+	err = ds.Migrate(ctx, dbVersion, automigrate, opts...)
 	if err != nil {
 		return cli.Exit(
 			fmt.Sprintf("failed to run migrations: %v", err),
