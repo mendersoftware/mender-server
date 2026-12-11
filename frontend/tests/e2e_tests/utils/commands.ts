@@ -358,6 +358,10 @@ export const triggerDockerClientUpdateCheck = async ({
   await expect(updateLoadingIndicator).not.toBeVisible();
   await page.getByRole('menuitem', { name: 'Trigger update check' }).click();
   await expect(updateLoadingIndicator).toBeVisible();
+  const snackbarVisible = await page.getByText('Request has been sent').isVisible();
+  if (snackbarVisible) {
+    await page.press('body', 'Escape');
+  }
   return { loadingIndicator: updateLoadingIndicator };
 };
 
