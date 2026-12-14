@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AutoAwesomeOutlined as AutoAwesomeIcon, Edit as EditIcon } from '@mui/icons-material';
-import { Button, Checkbox, FormControlLabel, Typography, outlinedInputClasses } from '@mui/material';
+import { Alert, Button, Checkbox, FormControlLabel, Typography, outlinedInputClasses } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
 import { DOCSTIPS, DocsTextLink } from '@northern.tech/common-ui/DocsLink';
@@ -47,6 +47,10 @@ import { maxDeploymentRetries } from '../deployments/constants';
 import ArtifactGenerationSettings from './ArtifactGeneration';
 
 const maxOfflineIntervalDays = 1000;
+
+const searchBlogPostLink = (
+  <Link href="https://mender.io/blog/simpler-more-predictable-device-search-in-the-mender-ui">Read about the new search and what changed</Link>
+);
 
 const useStyles = makeStyles()(() => ({
   formWrapper: { display: 'flex', flexDirection: 'column' },
@@ -296,12 +300,6 @@ export const GlobalSettings = () => {
             />
           }
         />
-        <ToggleSettingsItem
-          title="Use legacy device search"
-          description="Keep using the previous full text device search instead of the identity attribute based search for now. The legacy search will be removed in a future release."
-          onClick={toggleLegacySearch}
-          checked={useLegacySearch}
-        />
         {(isPreview || hasAiEnabled) && (
           <ToggleSettingsItem
             checked={isAiEnabled}
@@ -331,6 +329,23 @@ export const GlobalSettings = () => {
             }
           />
         )}
+        <ToggleSettingsItem
+          title="Use legacy search"
+          description={
+            <div className="flexbox column gap-x-small">
+              {useLegacySearch && (
+                <Alert severity="warning">
+                  Legacy search is currently <b>enabled</b> for all users in your organization.
+                </Alert>
+              )}
+              Switch device search back to the previous search engine for everyone in your organization. Legacy search is less accurate and will be removed in a
+              future release.
+              {searchBlogPostLink}
+            </div>
+          }
+          onClick={toggleLegacySearch}
+          checked={useLegacySearch}
+        />
       </div>
       <ArtifactGenerationSettings open={showDeltaConfig} onClose={() => setShowDeltaConfig(false)} />
     </SettingsSection>

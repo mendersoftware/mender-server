@@ -1645,14 +1645,24 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-40:focus::-ms-input-
               <h6
                 class="MuiTypography-root MuiTypography-subtitle1 capitalized-start emotion-7"
               >
-                Use legacy device search
+                Use legacy search
               </h6>
             </span>
           </label>
           <p
             class="MuiTypography-root MuiTypography-body2 capitalized-start emotion-3"
           >
-            Keep using the previous full text device search instead of the identity attribute based search for now. The legacy search will be removed in a future release.
+            <div
+              class="flexbox column gap-x-small"
+            >
+              Switch device search back to the previous search engine for everyone in your organization. Legacy search is less accurate and will be removed in a future release.
+              <a
+                class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways emotion-9"
+                href="https://mender.io/blog/simpler-more-predictable-device-search-in-the-mender-ui"
+              >
+                Read about the new search and what changed
+              </a>
+            </div>
           </p>
         </div>
       </div>
