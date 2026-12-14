@@ -138,11 +138,13 @@ func DependsFromMenderArtifact(m map[string]any) (Depends, error) {
 				if s, ok := anyValue.(string); ok {
 					dep = append(dep, s)
 				} else {
-					err = fmt.Errorf("invalid dpeends type %T", anyValue)
+					err = fmt.Errorf("invalid depends type %T", anyValue)
 					break
 				}
 			}
 			deps[k] = dep
+		default:
+			err = fmt.Errorf("invalid depends type %T", value)
 		}
 		if err != nil {
 			return nil, err
