@@ -2080,7 +2080,7 @@ func (db *DataStoreMongo) FindUnfinishedByID(ctx context.Context,
 		{Key: "_id", Value: id},
 		{Key: StorageKeyDeploymentFinished, Value: nil},
 	}
-	if err := collDpl.FindOne(ctx, filter).
+	if err := collDpl.FindOne(ctx, filter, findOpts).
 		Decode(&deployment); err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, nil
@@ -2540,20 +2540,17 @@ func (db *DataStoreMongo) ExistUnfinishedByArtifactId(ctx context.Context,
 
 	collDpl := db.database.Collection(CollectionDeployments)
 
-	var tmp interface{}
 	query := bson.D{
 		{Key: StorageKeyTenantId, Value: identity.FromContext(ctx).GetTenantID()},
 		{Key: StorageKeyDeploymentFinished, Value: nil},
 		{Key: StorageKeyDeploymentArtifacts, Value: id},
 	}
-	if err := collDpl.FindOne(ctx, query).Decode(&tmp); err != nil {
-		if err == mongo.ErrNoDocuments {
-			return false, nil
-		}
+	n, err := collDpl.CountDocuments(ctx, query, mopts.Count().SetLimit(1))
+	if err != nil {
 		return false, err
 	}
 
-	return true, nil
+	return n > 0, nil
 }
 
 // ExistUnfinishedByArtifactName checks if there is an active deployment that uses
@@ -2567,27 +2564,18 @@ func (db *DataStoreMongo) ExistUnfinishedByArtifactName(ctx context.Context,
 
 	collDpl := db.database.Collection(CollectionDeployments)
 
-	var tmp interface{}
 	query := bson.D{
 		{Key: StorageKeyTenantId, Value: identity.FromContext(ctx).GetTenantID()},
 		{Key: StorageKeyDeploymentFinished, Value: nil},
 		{Key: StorageKeyDeploymentArtifactName, Value: artifactName},
 	}
 
-	projection := bson.M{
-		"_id": 1,
-	}
-	findOptions := mopts.FindOne()
-	findOptions.SetProjection(projection)
-
-	if err := collDpl.FindOne(ctx, query, findOptions).Decode(&tmp); err != nil {
-		if err == mongo.ErrNoDocuments {
-			return false, nil
-		}
+	n, err := collDpl.CountDocuments(ctx, query, mopts.Count().SetLimit(1))
+	if err != nil {
 		return false, err
 	}
 
-	return true, nil
+	return n > 0, nil
 }
 
 // ExistByArtifactId check if there is any deployment that uses give artifact
@@ -2600,19 +2588,16 @@ func (db *DataStoreMongo) ExistByArtifactId(ctx context.Context,
 
 	collDpl := db.database.Collection(CollectionDeployments)
 
-	var tmp interface{}
 	query := bson.D{
 		{Key: StorageKeyTenantId, Value: identity.FromContext(ctx).GetTenantID()},
 		{Key: StorageKeyDeploymentArtifacts, Value: id},
 	}
-	if err := collDpl.FindOne(ctx, query).Decode(&tmp); err != nil {
-		if err == mongo.ErrNoDocuments {
-			return false, nil
-		}
+	n, err := collDpl.CountDocuments(ctx, query, mopts.Count().SetLimit(1))
+	if err != nil {
 		return false, err
 	}
 
-	return true, nil
+	return n > 0, nil
 }
 
 type Settings struct {
