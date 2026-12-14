@@ -21,8 +21,8 @@ import Filters from './Filters';
 
 describe('Filters Component', () => {
   it('renders correctly', async () => {
-    const { baseElement } = render(<Filters attributes={[{ key: 'testkey', value: 'testvalue' }]} filters={[]} onFilterChange={() => {}} open={true} />);
-    const view = baseElement.firstChild.firstChild;
+    const { baseElement } = render(<Filters open={true} />);
+    const view = baseElement.querySelector('.MuiPopover-paper');
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });

@@ -61,10 +61,15 @@ describe('AuthorizedDevices Component', () => {
     };
     render(<Authorized states={routes} />, { preloadedState: filterState });
     const filterButton = screen.getByRole('button', { name: /1 filter/i });
-    expect(filterButton.querySelector('.MuiBadge-invisible')).toBeInTheDocument();
-    // filters show by default when any are defined, so we hide them first
+    // filters stay closed until requested - an indicator should however show
+    expect(filterButton.querySelector('.MuiBadge-invisible')).not.toBeInTheDocument();
     await user.click(filterButton);
     await act(async () => vi.runOnlyPendingTimers());
+    expect(screen.getByText('Device matching:')).toBeVisible();
+    expect(filterButton.querySelector('.MuiBadge-invisible')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await act(async () => vi.runOnlyPendingTimers());
+    expect(screen.queryByText('Device matching:')).not.toBeInTheDocument();
     expect(filterButton.querySelector('.MuiBadge-invisible')).not.toBeInTheDocument();
     await user.hover(filterButton);
     expect(await screen.findByRole('tooltip')).toHaveTextContent('You have unsaved filter changes. Click to resume.');

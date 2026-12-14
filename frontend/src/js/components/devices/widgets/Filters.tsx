@@ -18,7 +18,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { Add as AddIcon, ArrowDropDown as ArrowDropDownIcon, ArrowDropUp as ArrowDropUpIcon } from '@mui/icons-material';
 // material ui
 import type { ChipProps } from '@mui/material';
-import { Button, Chip, Collapse, Menu, MenuItem, Tooltip, Typography, alpha, chipClasses } from '@mui/material';
+import { Button, Chip, Menu, MenuItem, Popover, Tooltip, Typography, alpha, chipClasses } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
 import EnterpriseNotification from '@northern.tech/common-ui/EnterpriseNotification';
@@ -52,6 +52,8 @@ export const getFilterLabelByKey = (key, attributes) => {
 };
 
 const MAX_PREVIOUS_FILTERS_COUNT = 3;
+// to nudge an empty filters popover to have inputs align with the auth status & issues filter selects (~input height + popover caption + 2px alignment)
+const INPUT_ROW_BOTTOM_OFFSET = 82;
 
 const filterDefinedFilters = (filters: DeviceFilter[]) =>
   filters.filter(filtersFilter).filter(item => item.key && (item.value !== '' || DEVICE_FILTERING_OPTIONS[item.operator]?.value !== undefined));
@@ -64,11 +66,23 @@ const getFilterValueLabel = ({ operator, value }: DeviceFilter) => {
 };
 
 const useStyles = makeStyles()(theme => ({
-  addButton: { minHeight: theme.spacing(5) },
+  addButton: { marginTop: 2 },
+  content: {
+    maxWidth: 750,
+    maxHeight: 264,
+    overflowY: 'auto'
+  },
   filterList: {
     flexWrap: 'wrap',
-    rowGap: theme.spacing(1),
-    [`.${chipClasses.label}`]: { whiteSpace: 'normal' }
+    minWidth: 0,
+    rowGap: theme.spacing(1)
+  },
+  inputRow: {
+    [theme.breakpoints.down('md')]: { flexWrap: 'wrap' }
+  },
+  filterChip: {
+    maxWidth: '100%',
+    [`.${chipClasses.label}`]: { overflow: 'hidden', textOverflow: 'ellipsis' }
   },
   backgroundInconsistency: {
     backgroundColor: alpha(theme.palette.primary.main, theme.palette.action.hoverOpacity)
@@ -147,7 +161,15 @@ const SaveFilterMenu = ({ canSave, canSaveChanges, hasPendingChanges, onSaveAsNe
   );
 };
 
-export const Filters = ({ className = '', onGroupClick, open }) => {
+type FiltersProps = {
+  anchorEl?: HTMLElement | null;
+  className?: string;
+  onClose?: () => void;
+  onGroupClick?: (options: { asNewGroup: boolean }) => void;
+  open: boolean;
+};
+
+export const Filters = ({ anchorEl = null, className = '', onClose, onGroupClick = () => {}, open }: FiltersProps) => {
   const { classes } = useStyles();
   const methods = useForm<FilterFormValues>({ defaultValues: emptyFilter });
   const { handleSubmit, reset } = methods;
@@ -227,10 +249,16 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
   const currentFilters = filters.filter(filtersFilter);
   const canSave = isEnterprise && !!currentFilters.length && canManageDevices;
   return (
-    <Collapse in={open} timeout="auto" unmountOnExit>
-      <div className={`${className} padding-small`}>
+    <Popover
+      anchorEl={anchorEl}
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+      onClose={onClose}
+      open={open}
+      transformOrigin={{ vertical: INPUT_ROW_BOTTOM_OFFSET, horizontal: 'left' }}
+    >
+      <div className={`${className} ${classes.content} padding-small`}>
         {(!!currentFilters.length || hasPendingChanges) && (
-          <div className="flexbox align-items-center margin-bottom">
+          <div className="flexbox align-items-baseline margin-bottom">
             <Typography className="margin-right-small" color="text.secondary">
               Filter:
             </Typography>
@@ -274,7 +302,7 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
             <EnterpriseNotification id={BENEFITS.dynamicGroups.id} />
           </InfoHintContainer>
         </div>
-        <div className="flexbox align-items-start gap-x-small margin-top-x-small margin-bottom-small">
+        <div className={`flexbox align-items-start gap-x-small row-gap-x-small margin-top-x-small ${classes.inputRow}`}>
           <FormProvider {...methods}>
             <FilterItem attributes={attributes} enabledTiers={enabledTiers} onSelect={applyPreviewFilter} onSave={updateFilter} />
           </FormProvider>
@@ -283,7 +311,7 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
           </Button>
         </div>
       </div>
-    </Collapse>
+    </Popover>
   );
 };
 
