@@ -22,7 +22,7 @@ var _ MappedNullable = &SortCriteria{}
 // SortCriteria Sort criteria definition
 type SortCriteria struct {
 	// Attribute name.
-	Attribute string `json:"attribute"`
+	Attribute string `json:"attribute" validate:"regexp=^[^\\\\x00-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	Scope Scope `json:"scope"`
 	// Sort order.
 	Order string `json:"order"`

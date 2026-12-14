@@ -22,7 +22,7 @@ var _ MappedNullable = &SelectAttribute{}
 // SelectAttribute Inventory attribute
 type SelectAttribute struct {
 	// Attribute name.
-	Attribute string `json:"attribute"`
+	Attribute string `json:"attribute" validate:"regexp=^[^\\\\x00-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	Scope Scope `json:"scope"`
 	AdditionalProperties map[string]interface{}
 }

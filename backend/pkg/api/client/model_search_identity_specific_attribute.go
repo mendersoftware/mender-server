@@ -24,7 +24,7 @@ type SearchIdentitySpecificAttribute struct {
 	// The scope of the attribute to match against
 	Scope string `json:"scope"`
 	// The name of the attribute to match against
-	Name string `json:"name"`
+	Name string `json:"name" validate:"regexp=^[^\\\\x00-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	AdditionalProperties map[string]interface{}
 }
 

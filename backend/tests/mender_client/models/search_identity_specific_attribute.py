@@ -20,6 +20,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -28,7 +29,7 @@ class SearchIdentitySpecificAttribute(BaseModel):
     Parameters for limiting search matches to a specific attribute
     """ # noqa: E501
     scope: StrictStr = Field(description="The scope of the attribute to match against")
-    name: StrictStr = Field(description="The name of the attribute to match against")
+    name: Annotated[str, Field(min_length=0, strict=True, max_length=256)] = Field(description="The name of the attribute to match against")
     __properties: ClassVar[List[str]] = ["scope", "name"]
 
     @field_validator('scope')
@@ -36,6 +37,13 @@ class SearchIdentitySpecificAttribute(BaseModel):
         """Validates the enum"""
         if value not in set(['identity', 'tags']):
             raise ValueError("must be one of enum values ('identity', 'tags')")
+        return value
+
+    @field_validator('name')
+    def name_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^[^\x00-\x1F\x7F-\x9F]*$", value):
+            raise ValueError(r"must validate the regular expression /^[^\x00-\x1F\x7F-\x9F]*$/")
         return value
 
     model_config = ConfigDict(

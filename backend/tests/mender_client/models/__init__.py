@@ -61,7 +61,6 @@ from mender_client.models.device_configuration import DeviceConfiguration
 from mender_client.models.device_count_by_tier import DeviceCountByTier
 from mender_client.models.device_deployment import DeviceDeployment
 from mender_client.models.device_deployment_v1 import DeviceDeploymentV1
-from mender_client.models.device_inventory_request import DeviceInventoryRequest
 from mender_client.models.device_inventory_response import DeviceInventoryResponse
 from mender_client.models.device_new import DeviceNew
 from mender_client.models.device_state import DeviceState

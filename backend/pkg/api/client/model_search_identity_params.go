@@ -22,7 +22,7 @@ var _ MappedNullable = &SearchIdentityParams{}
 // SearchIdentityParams Parameters for searching for inventory with matching device identity attributes, optionally limiting the matching to a specific attribute. 
 type SearchIdentityParams struct {
 	// The prefix used to match against device identity attribute values (all or specific)
-	ValuePrefix string `json:"value_prefix"`
+	ValuePrefix string `json:"value_prefix" validate:"regexp=^[^\\\\x00-\\\\x08\\\\x0B\\\\x0C\\\\x0E-\\\\x1F\\\\x7F-\\\\x9F]*$"`
 	Attribute *SearchIdentitySpecificAttribute `json:"attribute,omitempty"`
 	// List of attributes to select and return
 	Attributes []SelectAttribute `json:"attributes,omitempty"`

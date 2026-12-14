@@ -18,8 +18,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Any, ClassVar, Dict, List
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,7 +28,7 @@ class Groups(BaseModel):
     """
     Groups
     """ # noqa: E501
-    groups: List[StrictStr] = Field(description="List of device's groups.")
+    groups: List[Annotated[str, Field(min_length=0, strict=True, max_length=256)]] = Field(description="List of device's groups.")
     __properties: ClassVar[List[str]] = ["groups"]
 
     model_config = ConfigDict(

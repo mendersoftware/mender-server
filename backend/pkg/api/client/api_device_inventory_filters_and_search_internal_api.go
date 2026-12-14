@@ -112,6 +112,9 @@ func (a *DeviceInventoryFiltersAndSearchInternalAPIAPIService) GetStatisticsInte
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tenantId) > 24 {
+		return localVarReturnValue, nil, reportError("tenantId must have less than 24 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -242,6 +245,9 @@ func (a *DeviceInventoryFiltersAndSearchInternalAPIAPIService) InventoryInternal
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tenantId) > 24 {
+		return localVarReturnValue, nil, reportError("tenantId must have less than 24 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}

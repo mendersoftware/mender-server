@@ -16,7 +16,7 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictStr
+from pydantic import Field, field_validator
 from typing import List, Optional
 from typing_extensions import Annotated
 from mender_client.models.device_inventory_response import DeviceInventoryResponse
@@ -44,7 +44,7 @@ class DeviceInventoryFiltersAndSearchInternalAPIApi:
     @validate_call
     def get_statistics_internal(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -112,7 +112,7 @@ class DeviceInventoryFiltersAndSearchInternalAPIApi:
     @validate_call
     def get_statistics_internal_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -180,7 +180,7 @@ class DeviceInventoryFiltersAndSearchInternalAPIApi:
     @validate_call
     def get_statistics_internal_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -307,7 +307,7 @@ class DeviceInventoryFiltersAndSearchInternalAPIApi:
     @validate_call
     def inventory_internal_v2_search_device_inventories(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         search_params: Annotated[Optional[SearchParams], Field(description="The search and sort parameters of the filter")] = None,
         _request_timeout: Union[
             None,
@@ -380,7 +380,7 @@ class DeviceInventoryFiltersAndSearchInternalAPIApi:
     @validate_call
     def inventory_internal_v2_search_device_inventories_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         search_params: Annotated[Optional[SearchParams], Field(description="The search and sort parameters of the filter")] = None,
         _request_timeout: Union[
             None,
@@ -453,7 +453,7 @@ class DeviceInventoryFiltersAndSearchInternalAPIApi:
     @validate_call
     def inventory_internal_v2_search_device_inventories_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="Tenant ID.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="Tenant ID.")],
         search_params: Annotated[Optional[SearchParams], Field(description="The search and sort parameters of the filter")] = None,
         _request_timeout: Union[
             None,

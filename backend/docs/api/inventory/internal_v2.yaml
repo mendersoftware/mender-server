@@ -23,7 +23,7 @@ paths:
         description: Tenant ID.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       responses:
         "200":
           description: Successful response.
@@ -54,7 +54,7 @@ paths:
         description: Tenant ID.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       requestBody:
         description: The search and sort parameters of the filter
         content:
@@ -103,21 +103,6 @@ paths:
           $ref: '../common/responses.yaml#/components/responses/InternalServerError'
 components:
   schemas:
-    SelectAttribute:
-      required:
-      - attribute
-      - scope
-      type: object
-      properties:
-        attribute:
-          type: string
-          description: Attribute name.
-        scope:
-          $ref: '#/components/schemas/Scope'
-      description: Inventory attribute
-      example:
-        attribute: serial_no
-        scope: inventory
     Scope:
       type: string
       description: |

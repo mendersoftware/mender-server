@@ -29,7 +29,7 @@ from common import (
     management_api,
     internal_api,
     device_api,
-    LIMIT_UNLIMITED
+    LIMIT_UNLIMITED,
 )
 from mender_client import ApiException
 

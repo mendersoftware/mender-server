@@ -78,7 +78,7 @@ paths:
         description: ID of given tenant.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       requestBody:
         content:
           application/json:
@@ -110,7 +110,7 @@ paths:
         description: ID of given tenant.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       - name: device_id
         in: path
         description: ID of given device.
@@ -140,7 +140,7 @@ paths:
         description: ID of given tenant.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       - name: status
         in: path
         description: New status to set for the specified devices.
@@ -193,7 +193,7 @@ paths:
         description: ID of given tenant.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       - name: device_id
         in: path
         description: ID of given device.
@@ -252,7 +252,7 @@ paths:
         description: ID of given tenant.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       - name: device_id
         in: path
         description: ID of given device.
@@ -295,7 +295,7 @@ paths:
         description: ID of given tenant.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       - name: device_id
         in: path
         description: Device identifier.
@@ -339,7 +339,7 @@ paths:
         description: ID of tenant owning the device.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/TenantID'
       responses:
         "200":
           description: Attributes have been re-indexed.
@@ -400,9 +400,7 @@ components:
           type: array
           description: List of device's groups.
           items:
-            type: string
-          maxLength: 256
-          pattern: '^[A-Za-z0-9._-]+$'
+            $ref: '../common/schemas.yaml#/components/schemas/Identifier'
       example:
         groups:
         - test

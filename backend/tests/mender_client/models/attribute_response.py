@@ -19,8 +19,9 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from mender_client.models.attribute_value_response import AttributeValueResponse
 from mender_client.models.scope import Scope
 from typing import Optional, Set
@@ -30,12 +31,29 @@ class AttributeResponse(BaseModel):
     """
     Attribute descriptor.
     """ # noqa: E501
-    name: StrictStr = Field(description="A human readable, unique attribute ID, e.g. 'device_type', 'ip_addr', 'cpu_load', etc. ")
-    description: Optional[StrictStr] = Field(default=None, description="Attribute description.")
+    name: Annotated[str, Field(min_length=0, strict=True, max_length=256)] = Field(description="A human readable, unique attribute ID, e.g. 'device_type', 'ip_addr', 'cpu_load', etc. ")
+    description: Optional[Annotated[str, Field(min_length=0, strict=True, max_length=4096)]] = Field(default=None, description="Attribute description.")
     value: AttributeValueResponse
     scope: Scope
     timestamp: Optional[datetime] = Field(default=None, description="The date and time of last tag update in RFC3339 format.  Only applicable when scope is `tags`. ")
     __properties: ClassVar[List[str]] = ["name", "description", "value", "scope", "timestamp"]
+
+    @field_validator('name')
+    def name_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^[^\x00-\x1F\x7F-\x9F]*$", value):
+            raise ValueError(r"must validate the regular expression /^[^\x00-\x1F\x7F-\x9F]*$/")
+        return value
+
+    @field_validator('description')
+    def description_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if value is None:
+            return value
+
+        if not re.match(r"^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]*$", value):
+            raise ValueError(r"must validate the regular expression /^[^\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F]*$/")
+        return value
 
     model_config = ConfigDict(
         populate_by_name=True,

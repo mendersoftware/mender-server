@@ -100,7 +100,6 @@ __all__ = [
     "DeviceCountByTier",
     "DeviceDeployment",
     "DeviceDeploymentV1",
-    "DeviceInventoryRequest",
     "DeviceInventoryResponse",
     "DeviceNew",
     "DeviceState",
@@ -274,7 +273,6 @@ from mender_client.models.device_configuration import DeviceConfiguration as Dev
 from mender_client.models.device_count_by_tier import DeviceCountByTier as DeviceCountByTier
 from mender_client.models.device_deployment import DeviceDeployment as DeviceDeployment
 from mender_client.models.device_deployment_v1 import DeviceDeploymentV1 as DeviceDeploymentV1
-from mender_client.models.device_inventory_request import DeviceInventoryRequest as DeviceInventoryRequest
 from mender_client.models.device_inventory_response import DeviceInventoryResponse as DeviceInventoryResponse
 from mender_client.models.device_new import DeviceNew as DeviceNew
 from mender_client.models.device_state import DeviceState as DeviceState
