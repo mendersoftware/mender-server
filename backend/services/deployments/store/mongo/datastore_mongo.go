@@ -1988,11 +1988,17 @@ func (db *DataStoreMongo) FindDeploymentByID(
 
 	collDpl := db.database.Collection(CollectionDeployments)
 
+	findOpts := mopts.FindOne()
+	findOpts.SetProjection(map[string]int{
+		// This field is hidden and only used for indexing!
+		StorageKeyDeploymentDeviceList: 0,
+	})
+
 	deployment := new(model.Deployment)
 	if err := collDpl.FindOne(ctx, bson.M{
 		"_id":              id,
 		StorageKeyTenantId: identity.FromContext(ctx).GetTenantID(),
-	}).
+	}, findOpts).
 		Decode(deployment); err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, nil
@@ -2060,6 +2066,12 @@ func (db *DataStoreMongo) FindUnfinishedByID(ctx context.Context,
 	}
 
 	collDpl := db.database.Collection(CollectionDeployments)
+
+	findOpts := mopts.FindOne()
+	findOpts.SetProjection(map[string]int{
+		// This field is hidden and only used for indexing!
+		StorageKeyDeploymentDeviceList: 0,
+	})
 
 	var deployment *model.Deployment
 	filter := bson.D{
