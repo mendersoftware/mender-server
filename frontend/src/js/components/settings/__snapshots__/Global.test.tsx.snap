@@ -1611,6 +1611,61 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-40:focus::-ms-input-
           </div>
         </div>
       </div>
+      <div
+        class="flexbox column settings-item-base emotion-5 "
+      >
+        <div
+          class="flexbox column settings-item-content emotion-6 "
+        >
+          <label
+            class="MuiFormControlLabel-root MuiFormControlLabel-labelPlacementStart align-self-start margin-left-none margin-top-none emotion-22"
+          >
+            <span
+              class="MuiSwitch-root MuiSwitch-sizeMedium margin-left-small emotion-23"
+            >
+              <span
+                class="MuiButtonBase-root MuiSwitch-switchBase MuiSwitch-colorPrimary PrivateSwitchBase-root MuiSwitch-switchBase MuiSwitch-colorPrimary emotion-24"
+              >
+                <input
+                  class="PrivateSwitchBase-input MuiSwitch-input emotion-25"
+                  role="switch"
+                  type="checkbox"
+                />
+                <span
+                  class="MuiSwitch-thumb emotion-26"
+                />
+              </span>
+              <span
+                class="MuiSwitch-track emotion-27"
+              />
+            </span>
+            <span
+              class="MuiTypography-root MuiTypography-body1 MuiFormControlLabel-label emotion-28"
+            >
+              <h6
+                class="MuiTypography-root MuiTypography-subtitle1 capitalized-start emotion-7"
+              >
+                Use legacy search
+              </h6>
+            </span>
+          </label>
+          <p
+            class="MuiTypography-root MuiTypography-body2 capitalized-start emotion-3"
+          >
+            <div
+              class="flexbox column gap-x-small"
+            >
+              Switch device search back to the previous search engine for everyone in your organization. Legacy search is less accurate and will be removed in a future release.
+              <a
+                class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways emotion-9"
+                href="https://mender.io/blog/simpler-more-predictable-device-search-in-the-mender-ui"
+              >
+                Read about the new search and what changed
+              </a>
+            </div>
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 </section>

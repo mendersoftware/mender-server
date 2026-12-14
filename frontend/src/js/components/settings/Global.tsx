@@ -14,9 +14,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AutoAwesomeOutlined as AutoAwesomeIcon, Edit as EditIcon } from '@mui/icons-material';
-import { Button, Checkbox, FormControlLabel, Typography, outlinedInputClasses } from '@mui/material';
+import { Alert, AlertTitle, Button, Checkbox, FormControlLabel, Typography, outlinedInputClasses } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
+import { ConfirmModal } from '@northern.tech/common-ui/ConfirmModal';
 import { DOCSTIPS, DocsTextLink } from '@northern.tech/common-ui/DocsLink';
 import EnterpriseNotification from '@northern.tech/common-ui/EnterpriseNotification';
 import { Link } from '@northern.tech/common-ui/Link';
@@ -47,6 +48,10 @@ import { maxDeploymentRetries } from '../deployments/constants';
 import ArtifactGenerationSettings from './ArtifactGeneration';
 
 const maxOfflineIntervalDays = 1000;
+
+const searchBlogPostLink = (
+  <Link href="https://mender.io/blog/simpler-more-predictable-device-search-in-the-mender-ui">Read about the new search and what changed</Link>
+);
 
 const useStyles = makeStyles()(() => ({
   formWrapper: { display: 'flex', flexDirection: 'column' },
@@ -114,11 +119,12 @@ export const GlobalSettings = () => {
   const [currentInterval, setCurrentInterval] = useState<number | null>(offlineThresholdSettings.interval);
   const [currentAttempts, setCurrentAttempts] = useState<number | null>(persistedAttempts);
   const [showDeltaConfig, setShowDeltaConfig] = useState(false);
+  const [showSearchConfirmation, setShowSearchConfirmation] = useState(false);
   const debouncedOfflineThreshold = useDebounce(currentInterval, TIMEOUTS.threeSeconds);
   const debouncedAttempts = useDebounce(currentAttempts, TIMEOUTS.threeSeconds);
   const timer = useRef(false);
   const { classes } = useStyles();
-  const { aiFeatures = {}, needsDeploymentConfirmation = false } = settings;
+  const { aiFeatures = {}, needsDeploymentConfirmation = false, useLegacySearch = false } = settings;
   const { enabled: isAiEnabled, trainingEnabled: isAiTrainingEnabled } = aiFeatures;
   const { hasMonitor, isEnterprise } = tenantCapabilities;
   const { canManageReleases, canManageUsers } = userCapabilities;
@@ -187,6 +193,13 @@ export const GlobalSettings = () => {
   const onChangeOfflineInterval = (value: number | null) => setCurrentInterval(value);
 
   const toggleDeploymentConfirmation = () => dispatchedSaveGlobalSettings({ needsDeploymentConfirmation: !needsDeploymentConfirmation });
+
+  const toggleLegacySearch = () => dispatchedSaveGlobalSettings({ useLegacySearch: !useLegacySearch });
+
+  const onConfirmSearchChange = () => {
+    toggleLegacySearch();
+    setShowSearchConfirmation(false);
+  };
 
   const onEditDeltaClick = () => setShowDeltaConfig(true);
 
@@ -323,6 +336,51 @@ export const GlobalSettings = () => {
             }
           />
         )}
+        <ToggleSettingsItem
+          title="Use legacy search"
+          description={
+            <div className="flexbox column gap-x-small">
+              {useLegacySearch && (
+                <Alert severity="warning">
+                  Legacy search is currently <b>enabled</b> for all users in your organization.
+                </Alert>
+              )}
+              Switch device search back to the previous search engine for everyone in your organization. Legacy search is less accurate and will be removed in a
+              future release.
+              {searchBlogPostLink}
+            </div>
+          }
+          onClick={() => setShowSearchConfirmation(true)}
+          checked={useLegacySearch}
+        />
+        <ConfirmModal
+          header={useLegacySearch ? 'Switch back to the new search?' : 'Switch to legacy search for everyone?'}
+          maxWidth="sm"
+          description={
+            <div className="flexbox column gap-small">
+              {useLegacySearch ? (
+                <Typography variant="body1">Everyone in your organization will use the new device search based on device identity attributes.</Typography>
+              ) : (
+                <>
+                  <Typography variant="body1">
+                    This changes device search for every user in your organization, not just you. Do you want to continue?
+                  </Typography>
+                  <Alert severity="warning">
+                    <AlertTitle>Legacy search is being phased out</AlertTitle>
+                    It&apos;s less accurate than the new search and can return incomplete or incorrect results, but it may have been part of your previous
+                    workflows. Use it for now if the new search doesn&apos;t cover them yet. It will be removed in a future release.
+                  </Alert>
+                </>
+              )}
+              {searchBlogPostLink}
+            </div>
+          }
+          confirmButtonText={`Switch to ${useLegacySearch ? 'new' : 'legacy'} search`}
+          isDanger={false}
+          open={showSearchConfirmation}
+          close={() => setShowSearchConfirmation(false)}
+          onConfirm={onConfirmSearchChange}
+        />
       </div>
       <ArtifactGenerationSettings open={showDeltaConfig} onClose={() => setShowDeltaConfig(false)} />
     </SettingsSection>

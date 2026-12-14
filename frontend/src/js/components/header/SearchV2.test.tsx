@@ -13,7 +13,7 @@
 //    limitations under the License.
 import { Route, Routes } from 'react-router';
 
-import { render } from '@/testUtils';
+import { defaultState, render } from '@/testUtils';
 import { TIMEOUTS } from '@northern.tech/store/constants';
 import { undefineds } from '@northern.tech/testing/mockData';
 import { defaultDeviceId } from '@northern.tech/testing/requestHandlers/deviceHandlers';
@@ -63,5 +63,25 @@ describe('SearchV2 Component', () => {
       vi.runAllTicks();
     });
     await waitFor(() => expect(screen.getByText(/accepted devices route/i)).toBeVisible());
+  });
+  it('uses the legacy search if enabled in the global settings', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const preloadedState = {
+      ...defaultState,
+      users: { ...defaultState.users, globalSettings: { ...defaultState.users.globalSettings, useLegacySearch: true } }
+    };
+    render(<SearchV2 />, { preloadedState });
+    await user.keyboard('/');
+    const input = await screen.findByPlaceholderText(/any attribute containing/i);
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(/legacy search/i)).toBeVisible();
+    expect(within(dialog).queryByRole('combobox')).not.toBeInTheDocument();
+    await user.type(input, defaultDeviceId.slice(4, 10).toUpperCase());
+    await act(async () => {
+      vi.advanceTimersByTime(TIMEOUTS.oneSecond);
+      vi.runAllTicks();
+    });
+    // the legacy search matches anywhere in the value and ignores casing
+    await waitFor(() => expect(dialog.querySelector('mark')).toHaveTextContent(defaultDeviceId.slice(4, 10)));
   });
 });
