@@ -11,12 +11,13 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import { Add as AddIcon, ArrowDropDown as ArrowDropDownIcon, ArrowDropUp as ArrowDropUpIcon } from '@mui/icons-material';
 // material ui
+import type { ChipProps } from '@mui/material';
 import { Button, Chip, Collapse, Menu, MenuItem, Tooltip, Typography, alpha, chipClasses } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
@@ -85,6 +86,23 @@ const MaybeWrapper = ({ children, disabled }: { children: ReactNode; disabled: b
   ) : (
     children
   );
+
+const FilterChip = ({ className, label, ...rest }: ChipProps) => {
+  const [showTooltip, setShowTooltip] = useState(false);
+  const chipRef = useRef<HTMLDivElement | null>(null);
+  const { classes } = useStyles();
+
+  const onOpen = () => {
+    const labelElement = chipRef.current?.querySelector(`.${chipClasses.label}`);
+    setShowTooltip(!!labelElement && labelElement.scrollWidth > labelElement.clientWidth);
+  };
+
+  return (
+    <Tooltip arrow onClose={() => setShowTooltip(false)} onOpen={onOpen} open={showTooltip} title={label}>
+      <Chip className={`${classes.filterChip} ${className}`} label={label} ref={chipRef} {...rest} variant="outlined" />
+    </Tooltip>
+  );
+};
 
 type SaveFilterMenuProps = {
   canSave: boolean;
@@ -220,13 +238,12 @@ export const Filters = ({ className = '', onGroupClick, open }) => {
               {currentFilters.map(item => {
                 const isPending = pendingFilters.some(filter => deepCompare(filter, item));
                 return (
-                  <Chip
+                  <FilterChip
                     className={isPending ? classes.backgroundInconsistency : classes.savedFilter}
                     color={isPending ? 'primary' : 'default'}
                     key={`filter-${item.key}-${item.operator}-${item.value}`}
                     label={`${getFilterLabelByKey(item.key, attributes)} ${DEVICE_FILTERING_OPTIONS[item.operator].shortform} ${getFilterValueLabel(item)}`}
                     onDelete={() => removeFilter(item)}
-                    variant="outlined"
                   />
                 );
               })}
