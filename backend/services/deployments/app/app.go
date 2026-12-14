@@ -1027,7 +1027,21 @@ func (noArtifactLogs) Info(...any)  {}
 func (noArtifactLogs) Warn(...any)  {}
 func (noArtifactLogs) Error(...any) {}
 
-func getMetaFromArchive(r *io.Reader, skipVerify bool) (*model.ArtifactMeta, error) {
+func getMetaFromArchive(r *io.Reader, skipVerify bool) (
+	_ *model.ArtifactMeta,
+	err error,
+) {
+	defer func() {
+		// mender-artifact is known to panic when presented certain
+		// invalid artifacts so we proactively guard against it here
+		if r := recover(); r != nil {
+			if e, ok := r.(error); ok {
+				err = e
+			} else {
+				err = errors.New("failed to read artifact metadata")
+			}
+		}
+	}()
 	metaArtifact := model.NewArtifactMeta()
 
 	aReader := areader.NewReader(*r)
@@ -1040,7 +1054,6 @@ func getMetaFromArchive(r *io.Reader, skipVerify bool) (*model.ArtifactMeta, err
 		return nil
 	}
 
-	var err error
 	if skipVerify {
 		err = aReader.ReadArtifactHeaders()
 		if err != nil {
