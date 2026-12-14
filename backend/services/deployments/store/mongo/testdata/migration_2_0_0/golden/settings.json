@@ -8,7 +8,7 @@
     "region": "us-east-1",
     "secret": "thisisnotsecure",
     "type": {
-      "$numberInt": "0"
+      "$numberLong": "0"
     },
     "uri": "http://s3:8080",
     "use_accelerate": false

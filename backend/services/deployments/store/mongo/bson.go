@@ -32,7 +32,7 @@ var (
 )
 
 func newRegistry() *bson.Registry {
-	reg := bson.NewMgoRegistry()
+	reg := bson.NewRegistry()
 	reg.RegisterTypeEncoder(tReleaseKind, bson.ValueEncoderFunc(
 		func(ec bson.EncodeContext, vw bson.ValueWriter, v reflect.Value) error {
 			enc, err := ec.LookupEncoder(tString)
@@ -184,10 +184,28 @@ func (dependsCodec) DecodeValue(
 		if err != nil {
 			return err
 		}
-		var legacyDepends map[string]any
+		var legacyDepends map[string]bson.RawValue
 		err = dec.DecodeValue(dc, vr, reflect.ValueOf(&legacyDepends).Elem())
 		if err == nil {
-			depends, err = model.DependsFromMenderArtifact(legacyDepends)
+			depends = make(model.Depends, len(legacyDepends))
+			for k, v := range legacyDepends {
+				switch v.Type {
+				case bson.TypeString:
+					depends.Add(k, v.StringValue())
+				case bson.TypeArray:
+					vv, err := v.Array().Values()
+					if err != nil {
+						return err
+					}
+					for _, rv := range vv {
+						s, ok := rv.StringValueOK()
+						if !ok {
+							return fmt.Errorf("invalid array element type %s", rv.Type)
+						}
+						depends.Add(k, s)
+					}
+				}
+			}
 		}
 		if err != nil {
 			return err

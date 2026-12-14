@@ -112,7 +112,7 @@
         "info": {
           "format": "mender",
           "version": {
-            "$numberInt": "3"
+            "$numberLong": "3"
           }
         },
         "name": "mender-demo-artifact-20260928-6a5f385",
@@ -215,7 +215,7 @@
         "info": {
           "format": "mender",
           "version": {
-            "$numberInt": "3"
+            "$numberLong": "3"
           }
         },
         "name": "rootfs_gzip_2.0.0",
@@ -297,7 +297,7 @@
         "info": {
           "format": "mender",
           "version": {
-            "$numberInt": "3"
+            "$numberLong": "3"
           }
         },
         "name": "rootfs_gzip_2.0.0",
@@ -400,7 +400,7 @@
         "info": {
           "format": "mender",
           "version": {
-            "$numberInt": "3"
+            "$numberLong": "3"
           }
         },
         "name": "rootfs_gzip_2.0.0",
@@ -474,7 +474,7 @@
         "info": {
           "format": "mender",
           "version": {
-            "$numberInt": "3"
+            "$numberLong": "3"
           }
         },
         "name": "rootfs_gzip_2.0.0",
@@ -571,7 +571,7 @@
         "info": {
           "format": "mender",
           "version": {
-            "$numberInt": "3"
+            "$numberLong": "3"
           }
         },
         "name": "terminalImage",
@@ -700,7 +700,7 @@
         "info": {
           "format": "mender",
           "version": {
-            "$numberInt": "3"
+            "$numberLong": "3"
           }
         },
         "name": "test",

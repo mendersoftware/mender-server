@@ -412,7 +412,12 @@ type DataStoreMongo struct {
 func NewDataStoreMongoWithClient(client *mongo.Client) *DataStoreMongo {
 	return &DataStoreMongo{
 		database: client.Database(DefaultDbName, mopts.Database().
-			SetRegistry(newRegistry())),
+			SetRegistry(newRegistry()).
+			SetBSONOptions(&mopts.BSONOptions{
+				NilMapAsEmpty:       true,
+				NilSliceAsEmpty:     true,
+				NilByteSliceAsEmpty: true,
+			})),
 	}
 }
 
