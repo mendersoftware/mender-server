@@ -43,6 +43,7 @@ import {
 import { makeStyles } from 'tss-react/mui';
 
 import { defaultTextRender, getDeviceIdentityText } from '@northern.tech/common-ui/DeviceIdentity';
+import Link from '@northern.tech/common-ui/Link';
 import { ApproximateRelativeDate } from '@northern.tech/common-ui/Time';
 import Select from '@northern.tech/common-ui/forms/Select';
 import { ALL_DEVICE_STATES, ATTRIBUTE_SCOPES, DEVICE_FILTERING_OPTIONS, DEVICE_STATES, TIMEOUTS, manifestVersion } from '@northern.tech/store/constants';
@@ -423,11 +424,17 @@ const SearchDialog = ({ onClose, open, setTerm, term }) => {
       />
       <Divider />
       {isLegacySearch ? (
-        <Alert severity="warning">You are using the legacy search, as configured in the global settings. It will be removed in a future release.</Alert>
+        <Alert severity="warning">
+          You are using the legacy search, as configured in the{' '}
+          <Link className="clickable" onClick={() => closeAndNavigate('/settings/global-settings')} component="span">
+            global settings
+          </Link>
+          . It will be removed in a future release.
+        </Alert>
       ) : (
         !searchHintDismissed && (
           <Alert onClose={onDismissHint} severity="info">
-            Search is case-sensitive and matches the start of the value (e.g., ABC-1 matches ABC-123, abc-1 does not).
+            Matches the exact start and casing (e.g., ABC-1 matches ABC-123, but abc-1 does not).
           </Alert>
         )
       )}
