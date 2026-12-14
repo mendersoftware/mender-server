@@ -24,6 +24,7 @@ import (
 	"time"
 
 	validation "github.com/go-ozzo/ozzo-validation/v4"
+	"github.com/sirupsen/logrus"
 	"github.com/urfave/cli/v3"
 	"golang.org/x/sys/unix"
 
@@ -56,6 +57,15 @@ func doMain(args []string) {
 			Usage: "Configuration `FILE`." +
 				" Supports JSON, TOML, YAML and HCL formatted configs.",
 			Destination: &configPath,
+		},
+		&cli.StringFlag{
+			Name:  "log-level",
+			Usage: "Log level to use",
+			Value: "info",
+			Validator: func(s string) error {
+				_, err := logrus.ParseLevel(s)
+				return err
+			},
 		},
 	}
 
@@ -150,6 +160,11 @@ func doMain(args []string) {
 	app.Before = func(ctx context.Context, cmd *cli.Command) (context.Context, error) {
 		if err := dconfig.Setup(configPath); err != nil {
 			return ctx, err
+		}
+		if lvl, err := logrus.ParseLevel(cmd.String("log-level")); err != nil {
+			return ctx, err
+		} else {
+			log.Log.SetLevel(lvl)
 		}
 
 		return ctx, nil
