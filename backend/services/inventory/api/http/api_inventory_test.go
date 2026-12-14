@@ -1561,7 +1561,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 	}{
 		"empty body": {
 			tenantId: "6afb62f48cfaf505efbbe6b7",
-			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
+			deviceId: "71b58ffa-3a07-4d0e-9817-42ad0e4d5b9b",
 			scope:    "inventory",
 
 			inHdrs: map[string]string{
@@ -1596,13 +1596,13 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 			inventoryErr: nil,
 			resp: JSONResponseParams{
 				OutputStatus:     http.StatusBadRequest,
-				OutputBodyObject: RestError("device id cannot be empty"),
+				OutputBodyObject: RestError("invalid path parameter device_id: cannot be blank"),
 			},
 		},
 
 		"garbled body": {
 			tenantId: "6afb62f48cfaf505efbbe6b7",
-			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
+			deviceId: "71b58ffa-3a07-4d0e-9817-42ad0e4d5b9b",
 			scope:    "inventory",
 
 			payload: `{"foo": "bar"}`,
@@ -1618,7 +1618,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 
 		"body formatted ok, attribute name missing": {
 			tenantId: "6afb62f48cfaf505efbbe6b7",
-			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
+			deviceId: "71b58ffa-3a07-4d0e-9817-42ad0e4d5b9b",
 			scope:    "inventory",
 
 			payload: []model.DeviceAttribute{
@@ -1644,7 +1644,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 
 		"body formatted ok, attribute value missing": {
 			tenantId: "6afb62f48cfaf505efbbe6b7",
-			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
+			deviceId: "71b58ffa-3a07-4d0e-9817-42ad0e4d5b9b",
 			scope:    "inventory",
 
 			payload: []model.DeviceAttribute{
@@ -1665,7 +1665,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 
 		"body formatted ok, attributes ok (all fields)": {
 			tenantId: "6afb62f48cfaf505efbbe6b7",
-			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
+			deviceId: "71b58ffa-3a07-4d0e-9817-42ad0e4d5b9b",
 			scope:    "inventory",
 
 			payload: []model.DeviceAttribute{
@@ -1696,7 +1696,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 
 		"body formatted ok, attributes ok (all fields), with scope": {
 			tenantId: "6afb62f48cfaf505efbbe6b7",
-			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
+			deviceId: "71b58ffa-3a07-4d0e-9817-42ad0e4d5b9b",
 			scope:    "inventory",
 
 			payload: []model.DeviceAttribute{
@@ -1729,7 +1729,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 
 		"body formatted ok, attributes ok (all fields, arrays)": {
 			tenantId: "6afb62f48cfaf505efbbe6b7",
-			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
+			deviceId: "71b58ffa-3a07-4d0e-9817-42ad0e4d5b9b",
 			scope:    "inventory",
 
 			payload: []model.DeviceAttribute{
@@ -1756,7 +1756,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 
 		"body formatted ok, attributes ok (values only)": {
 			tenantId: "6afb62f48cfaf505efbbe6b7",
-			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
+			deviceId: "71b58ffa-3a07-4d0e-9817-42ad0e4d5b9b",
 			scope:    "inventory",
 
 			payload: []model.DeviceAttribute{
@@ -1781,7 +1781,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 
 		"body formatted ok, attributes ok, but values are empty": {
 			tenantId: "6afb62f48cfaf505efbbe6b7",
-			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
+			deviceId: "71b58ffa-3a07-4d0e-9817-42ad0e4d5b9b",
 			scope:    "inventory",
 
 			payload: []model.DeviceAttribute{
@@ -1806,7 +1806,7 @@ func TestApiInventoryUpsertAttributesInternal(t *testing.T) {
 
 		"body formatted ok, attributes ok (all fields), inventory err": {
 			tenantId: "6afb62f48cfaf505efbbe6b7",
-			deviceId: "sdfg435fgs-gs-dgsfgdfs-3456dgsf",
+			deviceId: "71b58ffa-3a07-4d0e-9817-42ad0e4d5b9b",
 			scope:    "inventory",
 
 			payload: []model.DeviceAttribute{
@@ -1881,7 +1881,7 @@ func TestApiInventoryDeleteDeviceGroup(t *testing.T) {
 		"ok": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/123/group/g1",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/997ebaa1-f66e-40b4-9207-667940a9b7c7/group/g1",
 				Auth:   true,
 			}),
 			JSONResponseParams: JSONResponseParams{
@@ -1892,7 +1892,7 @@ func TestApiInventoryDeleteDeviceGroup(t *testing.T) {
 		"device group not found (or device's group is other than requested)": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/123/group/g1",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/997ebaa1-f66e-40b4-9207-667940a9b7c7/group/g1",
 				Auth:   true,
 			}),
 			JSONResponseParams: JSONResponseParams{
@@ -1904,7 +1904,7 @@ func TestApiInventoryDeleteDeviceGroup(t *testing.T) {
 		"internal error": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/123/group/g1",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/997ebaa1-f66e-40b4-9207-667940a9b7c7/group/g1",
 				Auth:   true,
 			}),
 			JSONResponseParams: JSONResponseParams{
@@ -1944,7 +1944,7 @@ func TestApiInventoryAddDeviceToGroup(t *testing.T) {
 		"ok": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "PUT",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/123/group",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/ff207d7a-ab49-46f6-b27e-2cd47d90b9c7/group",
 				Auth:   true,
 				Body:   InventoryApiGroup{"_a-b-c_"},
 			}),
@@ -1956,7 +1956,7 @@ func TestApiInventoryAddDeviceToGroup(t *testing.T) {
 		"device not found": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "PUT",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/123/group",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/ff207d7a-ab49-46f6-b27e-2cd47d90b9c7/group",
 				Auth:   true,
 				Body:   InventoryApiGroup{"abc"},
 			}),
@@ -1969,7 +1969,7 @@ func TestApiInventoryAddDeviceToGroup(t *testing.T) {
 		"empty group name": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "PUT",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/123/group",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/ff207d7a-ab49-46f6-b27e-2cd47d90b9c7/group",
 				Auth:   true,
 				Body:   InventoryApiGroup{},
 			}),
@@ -1982,7 +1982,7 @@ func TestApiInventoryAddDeviceToGroup(t *testing.T) {
 		"unsupported characters in group name": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "PUT",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/123/group",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/ff207d7a-ab49-46f6-b27e-2cd47d90b9c7/group",
 				Auth:   true,
 				Body:   InventoryApiGroup{"__+X@#$  ;"},
 			}),
@@ -1995,7 +1995,7 @@ func TestApiInventoryAddDeviceToGroup(t *testing.T) {
 		"non-ASCII characters in group name": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "PUT",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/123/group",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/ff207d7a-ab49-46f6-b27e-2cd47d90b9c7/group",
 				Auth:   true,
 				Body:   InventoryApiGroup{"ęą"},
 			}),
@@ -2008,7 +2008,7 @@ func TestApiInventoryAddDeviceToGroup(t *testing.T) {
 		"empty body": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "PUT",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/123/group",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/ff207d7a-ab49-46f6-b27e-2cd47d90b9c7/group",
 				Auth:   true,
 			}),
 			JSONResponseParams: JSONResponseParams{
@@ -2020,7 +2020,7 @@ func TestApiInventoryAddDeviceToGroup(t *testing.T) {
 		"internal error": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "PUT",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/123/group",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/ff207d7a-ab49-46f6-b27e-2cd47d90b9c7/group",
 				Auth:   true,
 				Body:   InventoryApiGroup{"abc"},
 			}),
@@ -2132,10 +2132,10 @@ func TestApiGetDevice(t *testing.T) {
 		inventoryErr error
 	}{
 		"no device": {
-			inDevId: model.DeviceID("1"),
+			inDevId: "63e9cdc8-0ac1-45e9-a721-af8a351e0048",
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/1",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/63e9cdc8-0ac1-45e9-a721-af8a351e0048",
 				Auth:   true,
 			}),
 			outputDevice: nil,
@@ -2145,10 +2145,10 @@ func TestApiGetDevice(t *testing.T) {
 			},
 		},
 		"some device": {
-			inDevId: model.DeviceID("2"),
+			inDevId: "297ca93f-9197-4a0f-a42c-8f0922d17a80",
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/2",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/297ca93f-9197-4a0f-a42c-8f0922d17a80",
 				Auth:   true,
 			}),
 			outputDevice: &model.Device{
@@ -2164,10 +2164,10 @@ func TestApiGetDevice(t *testing.T) {
 			},
 		},
 		"error": {
-			inDevId: model.DeviceID("3"),
+			inDevId: "62d3c1a5-7139-4e2c-a915-09ccacb9424e",
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/3",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/62d3c1a5-7139-4e2c-a915-09ccacb9424e",
 				Auth:   true,
 			}),
 			JSONResponseParams: JSONResponseParams{
@@ -2369,7 +2369,7 @@ func TestApiGetDeviceGroup(t *testing.T) {
 		"device with group": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/1/group",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/e7b57d20-cbb7-43f5-8b49-dec7e70a2fec/group",
 				Auth:   true,
 			}),
 			inventoryGroup: model.GroupName("dev"),
@@ -2383,7 +2383,7 @@ func TestApiGetDeviceGroup(t *testing.T) {
 		"device without group": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/1/group",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/e7b57d20-cbb7-43f5-8b49-dec7e70a2fec/group",
 				Auth:   true,
 			}),
 			inventoryGroup: model.GroupName(""),
@@ -2397,7 +2397,7 @@ func TestApiGetDeviceGroup(t *testing.T) {
 		"device not found": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/1/group",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/e7b57d20-cbb7-43f5-8b49-dec7e70a2fec/group",
 				Auth:   true,
 			}),
 			inventoryGroup: model.GroupName(""),
@@ -2411,7 +2411,7 @@ func TestApiGetDeviceGroup(t *testing.T) {
 		"generic inventory error": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/1/group",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/e7b57d20-cbb7-43f5-8b49-dec7e70a2fec/group",
 				Auth:   true,
 			}),
 			inventoryGroup: model.GroupName(""),
@@ -2453,7 +2453,7 @@ func TestApiGetDeviceGroupInternal(t *testing.T) {
 		"device with group": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/1/groups",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/325286f3-1758-4564-8507-3ef76117c947/groups",
 			}),
 			inventoryGroup: model.GroupName("dev"),
 			inventoryErr:   nil,
@@ -2466,7 +2466,7 @@ func TestApiGetDeviceGroupInternal(t *testing.T) {
 		"device without group": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/1/groups",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/325286f3-1758-4564-8507-3ef76117c947/groups",
 			}), inventoryGroup: model.GroupName(""),
 			inventoryErr: nil,
 
@@ -2478,7 +2478,7 @@ func TestApiGetDeviceGroupInternal(t *testing.T) {
 		"device not found": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/1/groups",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/325286f3-1758-4564-8507-3ef76117c947/groups",
 			}), inventoryGroup: model.GroupName(""),
 			inventoryErr: store.ErrDevNotFound,
 
@@ -2490,7 +2490,7 @@ func TestApiGetDeviceGroupInternal(t *testing.T) {
 		"generic inventory error": {
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "GET",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/1/groups",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/325286f3-1758-4564-8507-3ef76117c947/groups",
 			}), inventoryGroup: model.GroupName(""),
 			inventoryErr: errors.New("inventory: internal error"),
 
@@ -2528,10 +2528,10 @@ func TestApiDeleteDeviceInventory(t *testing.T) {
 		inventoryErr error
 	}{
 		"no device": {
-			inDevId: model.DeviceID("1"),
+			inDevId: "00239d2f-68b7-48b5-94e5-06e3212d0b4d",
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/1",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/00239d2f-68b7-48b5-94e5-06e3212d0b4d",
 				Auth:   true,
 			}),
 			inventoryErr: store.ErrDevNotFound,
@@ -2540,10 +2540,10 @@ func TestApiDeleteDeviceInventory(t *testing.T) {
 			},
 		},
 		"some device": {
-			inDevId: model.DeviceID("2"),
+			inDevId: "b0d4da29-5ac6-4002-882e-ef613a4e077f",
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/2",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/b0d4da29-5ac6-4002-882e-ef613a4e077f",
 				Auth:   true,
 			}),
 			JSONResponseParams: JSONResponseParams{
@@ -2551,10 +2551,10 @@ func TestApiDeleteDeviceInventory(t *testing.T) {
 			},
 		},
 		"error": {
-			inDevId: model.DeviceID("3"),
+			inDevId: "270b6dfb-a3e5-46c9-884e-f005ee5ade6d",
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/3",
+				Path:   "http://localhost" + apiUrlManagementV1 + uriDevices + "/270b6dfb-a3e5-46c9-884e-f005ee5ade6d",
 				Auth:   true,
 			}),
 			JSONResponseParams: JSONResponseParams{
@@ -2597,10 +2597,10 @@ func TestApiDeleteDevice(t *testing.T) {
 		inventoryErr error
 	}{
 		"no device": {
-			inDevId: model.DeviceID("1"),
+			inDevId: "ec0fcfe7-929c-48a6-98d4-6e8a7e139ffc",
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/1",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/ec0fcfe7-929c-48a6-98d4-6e8a7e139ffc",
 			}),
 			inventoryErr: store.ErrDevNotFound,
 			JSONResponseParams: JSONResponseParams{
@@ -2608,20 +2608,20 @@ func TestApiDeleteDevice(t *testing.T) {
 			},
 		},
 		"some device": {
-			inDevId: model.DeviceID("2"),
+			inDevId: "17682158-c09d-4196-8f60-fac472ebbc52",
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/2",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/17682158-c09d-4196-8f60-fac472ebbc52",
 			}),
 			JSONResponseParams: JSONResponseParams{
 				OutputStatus: http.StatusNoContent,
 			},
 		},
 		"error": {
-			inDevId: model.DeviceID("3"),
+			inDevId: "bc360d0c-cd53-4667-99da-bf72983887e2",
 			inReq: rtest.MakeTestRequest(&rtest.TestRequest{
 				Method: "DELETE",
-				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/3",
+				Path:   "http://localhost/api/internal/v1/inventory/tenants/6afb62f48cfaf505efbbe6b7/devices/bc360d0c-cd53-4667-99da-bf72983887e2",
 			}),
 			JSONResponseParams: JSONResponseParams{
 				OutputStatus:     http.StatusInternalServerError,
@@ -4399,7 +4399,7 @@ func TestApiInventoryInternalReindex(t *testing.T) {
 			serviceName: "2b8764ff-c878-482a-9607-ac677c99b686",
 			resp: JSONResponseParams{
 				OutputStatus:     http.StatusBadRequest,
-				OutputBodyObject: RestError("device id cannot be empty"),
+				OutputBodyObject: RestError("invalid path parameter device_id: cannot be blank"),
 			},
 		},
 		"ko, upsert attributes error": {

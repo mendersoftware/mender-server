@@ -21,6 +21,7 @@ from common import (
 
 import os
 import pytest
+import uuid
 
 
 @pytest.mark.usefixtures("clean_db")
@@ -28,7 +29,7 @@ class TestGroupRemoving:
     def test_delete_device(
         self, management_client, internal_client, inventory_attributes
     ):
-        d1 = "".join([format(i, "02x") for i in os.urandom(128)])
+        d1 = str(uuid.uuid4())
         internal_client.create_device(d1, inventory_attributes)
 
         g1 = "group-test-3"
@@ -50,7 +51,7 @@ class TestGroupRemoving:
         self, management_client, internal_client, inventory_attributes
     ):
         """Delete existent device from non-existent group"""
-        d1 = "".join([format(i, "02x") for i in os.urandom(128)])
+        d1 = str(uuid.uuid4())
         internal_client.create_device(d1, inventory_attributes)
 
         management_client.deleteDeviceInGroup(
