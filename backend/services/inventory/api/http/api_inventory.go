@@ -359,7 +359,7 @@ func (i *ManagementAPI) DeleteDeviceInventoryHandler(c *gin.Context) {
 func (i *InternalAPI) DeleteDeviceHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 	tenantId, err := rest.PathParam(c, "tenant_id", rules.Func(rules.TenantID))
-	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
 			err,
@@ -387,7 +387,7 @@ func (i *InternalAPI) DeleteDeviceHandler(c *gin.Context) {
 func (i *InternalAPI) AddDeviceHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 	tenantId, err := rest.PathParam(c, "tenant_id", rules.Func(rules.TenantID))
-	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
 			err,
@@ -536,7 +536,7 @@ func (i *InternalAPI) PatchDeviceAttributesInternalHandler(
 	var notModifiedAfter *time.Time
 	ctx := c.Request.Context()
 	tenantId, err := rest.PathParam(c, "tenant_id", rules.Func(rules.TenantID))
-	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
 			err,
@@ -605,7 +605,7 @@ func (i *ManagementAPI) DeleteDeviceGroupHandler(c *gin.Context) {
 
 	deviceID := c.Param("id")
 	groupName, err := rest.PathParam(c, "name", rules.Func(rules.Identifier))
-	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
 			err,
@@ -664,7 +664,7 @@ func (i *ManagementAPI) GetDevicesByGroupHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
 	group, err := rest.PathParam(c, "name", rules.Func(rules.Identifier))
-	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
 			err,
@@ -724,7 +724,7 @@ func (i *ManagementAPI) AppendDevicesToGroup(c *gin.Context) {
 	ctx := c.Request.Context()
 	groupNameString, err := rest.PathParam(c, "name", rules.Func(rules.Identifier))
 	groupName := model.GroupName(groupNameString)
-	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
 			err,
@@ -764,7 +764,7 @@ func (i *ManagementAPI) DeleteGroupHandler(c *gin.Context) {
 
 	groupNameString, err := rest.PathParam(c, "name", rules.Func(rules.Identifier))
 	groupName := model.GroupName(groupNameString)
-	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
 			err,
@@ -790,7 +790,7 @@ func (i *ManagementAPI) ClearDevicesGroupHandler(c *gin.Context) {
 
 	groupNameString, err := rest.PathParam(c, "name", rules.Func(rules.Identifier))
 	groupName := model.GroupName(groupNameString)
-	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
 			err,
@@ -1025,7 +1025,7 @@ func (i *InternalAPI) InternalFiltersSearchHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
 	tenantId, err := rest.PathParam(c, "tenant_id", rules.Func(rules.TenantID))
-	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+	if err != nil {
 		rest.RenderError(c, http.StatusBadRequest, err)
 		return
 	}
@@ -1092,7 +1092,7 @@ func (i *InternalAPI) InternalDevicesStatusHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
 	tenantID, err := rest.PathParam(c, "tenant_id", rules.Func(rules.TenantID))
-	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
 			err,
@@ -1152,7 +1152,7 @@ func (i *InternalAPI) GetDeviceGroupsInternalHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
 	tenantId, err := rest.PathParam(c, "tenant_id")
-	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
 			err,
@@ -1189,7 +1189,7 @@ func (i *InternalAPI) GetDeviceGroupsInternalHandler(c *gin.Context) {
 func (i *InternalAPI) ReindexDeviceDataHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 	tenantId, err := rest.PathParam(c, "tenant_id", rules.Func(rules.TenantID))
-	if err != nil && !errors.Is(err, rest.ErrMissingPathParam) {
+	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
 			err,
