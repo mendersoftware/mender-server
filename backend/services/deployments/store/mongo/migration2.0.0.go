@@ -395,6 +395,7 @@ func (m migration_2_0_0) MigrateDatabase(
 			return fmt.Errorf("failed to check migration status: %w", err)
 		}
 	}
+	logger.Infof("migrating database documents from %q", legacyDB.Name())
 	if len(status.Checkpoint) == 0 {
 		if status.Updated != nil {
 			logger.Infof("migration already finished at %s", status.Updated)
@@ -404,12 +405,15 @@ func (m migration_2_0_0) MigrateDatabase(
 			var (
 				minKey bson.MinKey
 				maxKey bson.MaxKey
+
+				docCounts = make(map[string]int64)
 			)
 			for _, coll := range m.srcCollections() {
-				checkpoints, err := splitByID(ctx, legacyDB.Collection(coll))
+				cs, checkpoints, err := splitByID(ctx, legacyDB.Collection(coll))
 				if err != nil {
 					return fmt.Errorf("failed to split collection into chunks: %w", err)
 				}
+				docCounts[coll] = cs
 				var start any = minKey
 				for i, fin := range append(checkpoints, maxKey) {
 					finish := fin
@@ -431,9 +435,11 @@ func (m migration_2_0_0) MigrateDatabase(
 			if err != nil {
 				return fmt.Errorf("failed to save checkpoints: %w", err)
 			}
+			logger.Debugf("split databases into %d checkpoint chunks",
+				len(status.Checkpoint))
+			logger.Debugf("estimated collection sizes: %v", docCounts)
 		}
 	}
-	logger.Infof("migrating database documents from %q", legacyDB.Name())
 	slices.SortFunc(status.Checkpoint, func(a, b checkpoint) int {
 		return cmp.Compare(a.Stage, b.Stage)
 	})
@@ -469,6 +475,8 @@ func (m migration_2_0_0) MigrateDatabase(
 		}
 		sg.Go(func() error {
 			defer sem.Release(1)
+			logger.Debugf("migrating collection %s (checkpoint: %s)",
+				checkpoint.Collection, checkpoint.ID)
 			_, err := m.migrationFunc(checkpoint.Collection)(
 				sCtx, db, legacyDB, tenantID, extraOpts...,
 			)
@@ -709,13 +717,13 @@ func (migration_2_0_0) filterFromCheckpoint(start, finish any) bson.D {
 	return bson.D{}
 }
 
-func splitByID(ctx context.Context, coll *mongo.Collection) ([]any, error) {
+func splitByID(ctx context.Context, coll *mongo.Collection) (int64, []any, error) {
 	collSize, err := coll.EstimatedDocumentCount(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("failed to get collection size: %w", err)
+		return 0, nil, fmt.Errorf("failed to get collection size: %w", err)
 	}
 	if collSize < 5e5 {
-		return nil, nil
+		return collSize, nil, nil
 	}
 	cur, err := coll.Aggregate(ctx, mongo.Pipeline{
 		{{Key: "$sample", Value: bson.D{
@@ -728,7 +736,7 @@ func splitByID(ctx context.Context, coll *mongo.Collection) ([]any, error) {
 		}}},
 	})
 	if err != nil {
-		return nil, err
+		return collSize, nil, err
 	}
 	var buckets []struct {
 		ID struct {
@@ -737,16 +745,16 @@ func splitByID(ctx context.Context, coll *mongo.Collection) ([]any, error) {
 	}
 	err = cur.All(ctx, &buckets)
 	if err != nil {
-		return nil, err
+		return collSize, nil, err
 	}
 	if len(buckets) == 0 {
-		return nil, mongo.ErrNoDocuments
+		return collSize, nil, mongo.ErrNoDocuments
 	}
 	result := make([]any, 0, len(buckets)-1)
 	for i := 1; i < len(buckets); i++ {
 		result = append(result, buckets[i].ID.Min)
 	}
-	return result, nil
+	return collSize, result, nil
 }
 
 func (m migration_2_0_0) checkpointFunc(
