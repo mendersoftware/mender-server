@@ -152,6 +152,10 @@ const options: PlaywrightTestConfig = {
   use: {
     ...contextArgs,
     contextOptions: contextArgs,
+    extraHTTPHeaders: {
+      'X-Tra-Header': process.env.CI_PIPELINE_ID ?? 'local-run'
+    },
+    userAgent: 'e2e-tests',
     screenshot: 'only-on-failure',
     trace: 'on',
     video: 'retain-on-failure',
