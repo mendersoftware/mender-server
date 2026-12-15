@@ -565,6 +565,29 @@ test:backend:validate-open-api:
     reports:
       junit: $CI_PROJECT_DIR/spectral-report.xml
 
+test:backend:mocks:
+  stage: test
+  needs: [build:backend:docker]
+  rules:
+    - changes:
+        paths:
+          - "backend/**/*.go"
+          - "backend/go.mod"
+          - "backend/go.sum"
+          - "backend/.mockery.yaml"
+          - ".gitlab-ci.yml"
+        compare_to: "${RULES_CHANGES_COMPARE_TO_REF}"
+      when: on_success
+  image: ${MIRROR_REGISTRY}/library/golang:${GOLANG_VERSION}
+  script:
+    - cd backend
+    - go mod tidy
+    - go generate generate.go
+    - git diff --exit-code
+  allow_failure: false
+  tags:
+    - k8s-small
+
 test:backend:unit:
   # FIXME: Using deployments build stage since we're running all tests
   image: "${CI_REGISTRY_IMAGE}/deployments:${MENDER_IMAGE_TAG_BUILDER}"
