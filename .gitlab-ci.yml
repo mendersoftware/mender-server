@@ -843,6 +843,7 @@ test:prep:
       if [ "$CI_PIPELINE_SOURCE" = "schedule" ]; then
         export IS_SCHEDULED=true;
         docker compose -f fixtures/docker-compose.compat.yml pull --quiet
+        docker compose -p e2e-compat-clients -f fixtures/docker-compose.compat.yml create
       fi
   script:
     - npm run test
