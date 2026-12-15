@@ -266,11 +266,11 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 			},
 		},
 		CollectionReleases: {
+			// 2 correctness indexes (unique name and artifact ID)
 			{
 				Keys: bson.D{
 					{Key: StorageKeyTenantId, Value: 1},
 					{Key: StorageKeyReleaseArtifactsId, Value: 1},
-					// WARN: (enterprise) manifest model needs a face-lift 🗿
 				},
 				Options: options.Index().
 					SetUnique(true).
@@ -288,8 +288,9 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 				Options: options.Index().
 					SetUnique(true),
 			},
+			// Following indexes are for listing (filtering and sorting)
 			{
-				Keys: bson.D{ // Base sorting by newest
+				Keys: bson.D{
 					{Key: StorageKeyTenantId, Value: 1},
 					{Key: StorageKeyReleaseCreated, Value: -1},
 				},
@@ -299,6 +300,19 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 					{Key: StorageKeyTenantId, Value: 1},
 					{Key: StorageKeyReleaseTags, Value: 1},
 					{Key: StorageKeyReleaseCreated, Value: -1},
+				},
+			},
+			{
+				Keys: bson.D{
+					{Key: StorageKeyTenantId, Value: 1},
+					{Key: StorageKeyReleaseModified, Value: -1},
+				},
+			},
+			{
+				Keys: bson.D{
+					{Key: StorageKeyTenantId, Value: 1},
+					{Key: StorageKeyReleaseTags, Value: 1},
+					{Key: StorageKeyReleaseModified, Value: -1},
 				},
 			},
 			{
