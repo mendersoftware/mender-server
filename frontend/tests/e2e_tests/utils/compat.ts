@@ -16,6 +16,8 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { parse } from 'yaml';
 
+import { timeouts } from './constants';
+
 export type CompatibleClient = {
   connectVersion?: string;
   hostname: string;
@@ -42,12 +44,15 @@ const composeOptions = [['--project-name', 'e2e-compat-clients']];
 
 export const startCompatClients = async (baseUrl: string, tenantToken = '') => {
   const isLocal = baseUrl.includes('docker.mender.io');
-  return compose.upAll({
+  const result = await compose.upAll({
     config: isLocal ? [composeFile, localComposeFile] : [composeFile],
     composeOptions,
-    commandOptions: ['--quiet-pull', '--force-recreate', '--remove-orphans'],
+    commandOptions: ['--quiet-pull', '--force-recreate', '--remove-orphans', '--wait'],
     env: { ...process.env, SERVER_URL: baseUrl.replace(/\/$/, ''), TENANT_TOKEN: tenantToken }
   });
+  // give some extra time for device network changes to settle so our browsers don't get spooked due to network changes
+  await new Promise(resolve => setTimeout(resolve, timeouts.fiveSeconds));
+  return result;
 };
 
 export const stopCompatClients = async () => compose.down({ composeOptions, commandOptions: ['--volumes', '--remove-orphans'] });
