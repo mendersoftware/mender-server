@@ -118,11 +118,35 @@ func (m migration_2_0_0) listAndCheckLegacyDatabases(
 			return 1
 		})
 		if migrate.VersionIsLess(last.Version, m.MinimumVersion()) {
-			return nil, fmt.Errorf(
-				"[%s] database version %s is lower than minimum required "+
-					"version %s. Please upgrade to mender-server v4.1 first",
-				db.Name, last.Version, m.MinimumVersion(),
-			)
+			// Around 1.2.15 we stopped updating migration info in the default db.
+			// Let's skip the database if there's no data to migrate.
+			var nonEmpty bool
+			for _, coll := range m.srcCollections() {
+				n, err := legacyDB.Collection(coll).
+					EstimatedDocumentCount(ctx)
+				if err != nil {
+					return nil, fmt.Errorf(
+						"error checking if database is empty: %w",
+						err,
+					)
+				}
+				if n > 0 {
+					nonEmpty = true
+					break
+				}
+			}
+			if nonEmpty {
+				return nil, fmt.Errorf(
+					"[%s] database version %s is lower than minimum required "+
+						"version %s. Please upgrade to mender-server v4.1 first",
+					db.Name, last.Version, m.MinimumVersion(),
+				)
+			} else {
+				log.FromContext(ctx).Warnf(
+					"skipping empty database %s (version: %s)",
+					db.Name, last.Version,
+				)
+			}
 		} else {
 			dbNames = append(dbNames, db.Name)
 		}
