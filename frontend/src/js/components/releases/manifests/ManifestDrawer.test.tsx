@@ -15,7 +15,7 @@ import { render, server } from '@/testUtils';
 import { deploymentsApiUrl } from '@northern.tech/store/constants';
 import * as ReleasesThunks from '@northern.tech/store/releasesSlice/thunks';
 import { mockApiResponses, undefineds } from '@northern.tech/testing/mockData';
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HttpResponse, http } from 'msw';
 import { afterEach, beforeEach, vi } from 'vitest';
@@ -62,7 +62,8 @@ describe('AddManifestDrawer Component', () => {
 
   it('dispatches uploadManifest with the selected file, description, and tags', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    const { baseElement } = render(<AddManifestDrawer open onClose={vi.fn()} />);
+    const onClose = vi.fn();
+    const { baseElement } = render(<AddManifestDrawer open onClose={onClose} />);
 
     const file = new File(['manifest content'], 'test.mender', { type: 'application/octet-stream' });
     const dropzoneInput = baseElement.querySelector('.dropzone input') as HTMLInputElement;
@@ -77,11 +78,13 @@ describe('AddManifestDrawer Component', () => {
       file: expect.objectContaining({ name: 'test.mender' }),
       meta: { description: 'unit test note', name: '', tags: ['unit-tag'] }
     });
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
   it('parses a valid YAML manifest, shows the extracted metadata, and uploads it', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    const { baseElement } = render(<AddManifestDrawer open onClose={vi.fn()} />);
+    const onClose = vi.fn();
+    const { baseElement } = render(<AddManifestDrawer open onClose={onClose} />);
 
     File.prototype.text = vi.fn().mockResolvedValue(yamlContent);
     const file = new File([yamlContent], 'test.yaml', { type: 'application/yaml' });
@@ -97,6 +100,7 @@ describe('AddManifestDrawer Component', () => {
       file: expect.objectContaining({ name: 'test.yaml' }),
       meta: { description: '', name: '', tags: [] }
     });
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
   it('shows an error when a multi-document YAML is uploaded', async () => {
@@ -157,7 +161,8 @@ name: missing-required-fields
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const sourceManifest = { ...mockApiResponses.manifests.byId.m1000, tags: ['copied-tag'] };
     server.use(http.get(`${deploymentsApiUrl}/manifests/:name`, () => HttpResponse.json(sourceManifest), { once: true }));
-    render(<AddManifestDrawer open onClose={vi.fn()} copyFromManifest={sourceManifest.name} />);
+    const onClose = vi.fn();
+    render(<AddManifestDrawer open onClose={onClose} copyFromManifest={sourceManifest.name} />);
 
     expect(await screen.findByDisplayValue('m1000-copy')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /copy existing/i })).toBeChecked();
@@ -169,5 +174,6 @@ name: missing-required-fields
       file: expect.objectContaining({ name: 'm1000-copy.yaml' }),
       meta: expect.objectContaining({ description: '', name: 'm1000-copy', tags: ['copied-tag'] })
     });
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 });
