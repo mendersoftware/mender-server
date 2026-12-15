@@ -66,10 +66,13 @@ test.describe('Test devices', () => {
     await expect(testDeviceChip).not.toBeVisible();
     // best effort to increase chances of running into the rate limit
     await triggerDockerClientUpdateCheck({ browserName, page });
+    await page.waitForTimeout(timeouts.tenSeconds);
     await deviceActions.click();
     await page.getByRole('menuitem', { name: /Create deployment for this/i }).click();
 
     await selectReleaseByName(page, 'mender-demo-artifact');
+    await page.getByText(/show advanced options/i).click();
+    await page.getByRole('checkbox', { name: /force update/i }).check();
     deploymentId = await triggerDeploymentCreation(
       page,
       expect(page.getByText(/Select a Release to deploy/i)).toHaveCount(0, { timeout: timeouts.tenSeconds })
