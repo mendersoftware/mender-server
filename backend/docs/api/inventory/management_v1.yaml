@@ -145,7 +145,7 @@ paths:
         description: Device identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
       responses:
         "200":
           description: Successful response - the device was found.
@@ -194,7 +194,7 @@ paths:
         description: Device identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
       responses:
         "204":
           description: Device removed
@@ -228,7 +228,7 @@ paths:
         description: Device identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
       requestBody:
         description: A list of tags descriptors.
         content:
@@ -283,7 +283,7 @@ paths:
         description: Device identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
       requestBody:
         description: A list of tag descriptors.
         content:
@@ -327,7 +327,7 @@ paths:
         description: Device identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
       responses:
         "200":
           description: |
@@ -361,7 +361,7 @@ paths:
         description: Device identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
       requestBody:
         description: Group descriptor.
         content:
@@ -395,7 +395,7 @@ paths:
         description: Device identifier.
         required: true
         schema:
-          type: string
+          $ref: '../common/schemas.yaml#/components/schemas/DeviceID'
       - name: name
         in: path
         description: Group name.
