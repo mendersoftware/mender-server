@@ -243,6 +243,10 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 					{Key: StorageKeyDeviceDeploymentDeviceId, Value: 1},
 					{Key: StorageKeyDeviceDeploymentCreated, Value: -1},
 				},
+				Options: options.Index().
+					SetPartialFilterExpression(bson.D{
+						{Key: StorageKeyDeviceDeploymentDeleted, Value: nil},
+					}),
 			},
 			{
 				Keys: bson.D{

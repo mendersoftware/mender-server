@@ -1273,6 +1273,7 @@ func (db *DataStoreMongo) FindOldestActiveDeviceDeployment(
 	// Device should know only about deployments that are not finished
 	query := bson.D{
 		{Key: StorageKeyTenantId, Value: identity.FromContext(ctx).GetTenantID()},
+		{Key: StorageKeyDeviceDeploymentDeleted, Value: nil},
 		{Key: StorageKeyDeviceDeploymentActive, Value: true},
 		{Key: StorageKeyDeviceDeploymentDeviceId, Value: deviceID},
 	}
@@ -1312,6 +1313,7 @@ func (db *DataStoreMongo) FindLatestInactiveDeviceDeployment(
 
 	query := bson.D{
 		{Key: StorageKeyTenantId, Value: identity.FromContext(ctx).GetTenantID()},
+		{Key: StorageKeyDeviceDeploymentDeleted, Value: nil},
 		{Key: StorageKeyDeviceDeploymentActive, Value: false},
 		{Key: StorageKeyDeviceDeploymentDeviceId, Value: deviceID},
 	}
@@ -1817,6 +1819,7 @@ func (db *DataStoreMongo) DecommissionDeviceDeployments(ctx context.Context,
 		StorageKeyTenantId: identity.FromContext(ctx).GetTenantID(),
 
 		StorageKeyDeviceDeploymentDeviceId: deviceId,
+		StorageKeyDeviceDeploymentDeleted:  nil,
 		StorageKeyDeviceDeploymentActive:   true,
 	}
 

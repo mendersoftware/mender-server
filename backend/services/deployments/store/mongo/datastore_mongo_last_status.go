@@ -44,6 +44,7 @@ func (db *DataStoreMongo) GetLastDeviceDeploymentStatus(
 		// For each device ID
 		{{Key: "$match", Value: bson.M{
 			StorageKeyDeviceDeploymentDeviceId: bson.M{"$in": devicesIds},
+			StorageKeyDeviceDeploymentDeleted:  nil,
 			StorageKeyDeviceDeploymentActive:   false,
 			StorageKeyTenantId:                 tenantId,
 		}}},
