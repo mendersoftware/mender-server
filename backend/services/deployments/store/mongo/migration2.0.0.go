@@ -652,7 +652,7 @@ func (m migration_2_0_0) migrateDevicesLogs(
 		DeviceID            string `bson:"deviceid"`
 		DeploymentID        string `bson:"deploymentid"`
 	}
-	return utils.CopyBulkWriteColleciton(ctx,
+	return utils.CopyBulkWriteCollection(ctx,
 		db.Collection(CollectionDevices),
 		legacyDB.Collection(legacyCollectionDeviceDeploymentLogs),
 		func(doc DeploymentLogExt) mongo.WriteModel {
@@ -685,7 +685,7 @@ func (m migration_2_0_0) migrateSettings(
 	tenantID string,
 	extraOpts ...utils.CopyOption,
 ) (int64, error) {
-	return utils.CopyBulkWriteColleciton(ctx,
+	return utils.CopyBulkWriteCollection(ctx,
 		db.Collection(CollectionSettings),
 		legacyDB.Collection(CollectionSettings),
 		func(doc model.StorageSettings) mongo.WriteModel {

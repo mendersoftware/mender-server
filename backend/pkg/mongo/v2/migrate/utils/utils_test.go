@@ -578,7 +578,7 @@ func TestCopyBulkWriteColleciton(t *testing.T) {
 				writeModel = tc.WriteModel
 			}
 
-			_, err := CopyBulkWriteColleciton(ctx, dst, src, writeModel, tc.Opts...)
+			_, err := CopyBulkWriteCollection(ctx, dst, src, writeModel, tc.Opts...)
 			if tc.Error != "" {
 				assert.ErrorContains(t, err, tc.Error)
 			} else {

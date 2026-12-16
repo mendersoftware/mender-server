@@ -285,7 +285,7 @@ func CopyCollection[S, T any](
 	return N, nil
 }
 
-func CopyBulkWriteColleciton[T any](
+func CopyBulkWriteCollection[T any](
 	ctx context.Context,
 	dst, src *mongo.Collection,
 	writeModel func(doc T) mongo.WriteModel,
