@@ -582,7 +582,8 @@ func (m migration_2_0_0) migrateReleases(
 					}
 					return a.Modified.Compare(*b.Modified)
 				}).Modified
-			} else {
+			}
+			if release.Created == nil {
 				release.Created = new(time.Now())
 			}
 			return release
