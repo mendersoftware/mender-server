@@ -1752,30 +1752,6 @@ func (db *DataStoreMongo) GetDeviceDeploymentsForDevice(ctx context.Context,
 	return statuses, int(count), nil
 }
 
-// Returns true if deployment of ID `deploymentID` is assigned to device with ID
-// `deviceID`, false otherwise. In case of errors returns false and an error
-// that occurred
-func (db *DataStoreMongo) HasDeploymentForDevice(ctx context.Context,
-	deploymentID string, deviceID string) (bool, error) {
-
-	collDevs := db.database.Collection(CollectionDevices)
-
-	query := bson.D{
-		{Key: StorageKeyTenantId, Value: identity.FromContext(ctx).GetTenantID()},
-		{Key: StorageKeyDeviceDeploymentDeploymentID, Value: deploymentID},
-		{Key: StorageKeyDeviceDeploymentDeviceId, Value: deviceID},
-		{Key: StorageKeyDeviceDeploymentDeleted, Value: nil},
-		{Key: StorageKeyDeviceDeploymentActive, Value: true},
-	}
-
-	i, err := collDevs.CountDocuments(ctx, query, mopts.Count().SetLimit(1))
-	if err != nil {
-		return false, err
-	}
-
-	return i > 0, nil
-}
-
 func (db *DataStoreMongo) AbortDeviceDeployments(ctx context.Context,
 	deploymentId string) error {
 

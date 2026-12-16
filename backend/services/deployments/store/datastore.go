@@ -110,8 +110,6 @@ type DataStore interface {
 		query ListQuery) ([]model.DeviceDeployment, int, error)
 	GetDeviceDeploymentsForDevice(ctx context.Context,
 		query ListQueryDeviceDeployments) ([]model.DeviceDeployment, int, error)
-	HasDeploymentForDevice(ctx context.Context,
-		deploymentID string, deviceID string) (bool, error)
 	AbortDeviceDeployments(ctx context.Context, deploymentID string) error
 	DeleteDeviceDeploymentsHistory(ctx context.Context, deviceId string) error
 	DecommissionDeviceDeployments(ctx context.Context, deviceId string) error

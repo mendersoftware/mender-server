@@ -171,8 +171,6 @@ type App interface {
 		deploymentIDs ...string) ([]*model.DeploymentStats, error)
 	GetDeploymentForDeviceWithCurrent(ctx context.Context, deviceID string,
 		request *model.DeploymentNextRequest) (*model.DeploymentInstructions, error)
-	HasDeploymentForDevice(ctx context.Context, deploymentID string,
-		deviceID string) (bool, error)
 	UpdateDeviceDeploymentStatus(ctx context.Context, deploymentID string,
 		deviceID string, state model.DeviceDeploymentState) error
 	GetDeviceStatusesForDeployment(ctx context.Context,
@@ -1931,15 +1929,11 @@ func (d *Deployments) SaveDeviceDeploymentLog(ctx context.Context, deviceID stri
 		return errors.Wrap(err, ErrStorageInvalidLog.Error())
 	}
 
-	if has, err := d.HasDeploymentForDevice(ctx, deploymentID, deviceID); !has {
-		if err != nil {
-			return err
-		} else {
-			return ErrModelDeploymentNotFound
-		}
+	err := d.db.SaveDeviceDeploymentLog(ctx, deviceID, deploymentID, dlog)
+	if errors.Is(err, store.ErrNotFound) {
+		return ErrModelDeploymentNotFound
 	}
-
-	return d.db.SaveDeviceDeploymentLog(ctx, deviceID, deploymentID, dlog)
+	return err
 }
 
 func (d *Deployments) GetDeviceDeploymentLog(ctx context.Context,
@@ -1947,11 +1941,6 @@ func (d *Deployments) GetDeviceDeploymentLog(ctx context.Context,
 
 	return d.db.GetDeviceDeploymentLog(ctx,
 		deviceID, deploymentID)
-}
-
-func (d *Deployments) HasDeploymentForDevice(ctx context.Context,
-	deploymentID string, deviceID string) (bool, error) {
-	return d.db.HasDeploymentForDevice(ctx, deploymentID, deviceID)
 }
 
 // AbortDeployment aborts deployment for devices and updates deployment stats
