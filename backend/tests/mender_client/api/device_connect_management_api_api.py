@@ -43,7 +43,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_check_update(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -61,7 +61,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -113,7 +113,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_check_update_with_http_info(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -131,7 +131,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -183,7 +183,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_check_update_without_preload_content(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -201,7 +201,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -313,7 +313,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_connect(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         connection: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
         upgrade: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
         sec_websocket_key: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
@@ -335,7 +335,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param connection: Standard websocket request header.
         :type connection: str
         :param upgrade: Standard websocket request header.
@@ -398,7 +398,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_connect_with_http_info(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         connection: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
         upgrade: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
         sec_websocket_key: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
@@ -420,7 +420,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param connection: Standard websocket request header.
         :type connection: str
         :param upgrade: Standard websocket request header.
@@ -483,7 +483,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_connect_without_preload_content(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         connection: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
         upgrade: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
         sec_websocket_key: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
@@ -505,7 +505,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param connection: Standard websocket request header.
         :type connection: str
         :param upgrade: Standard websocket request header.
@@ -640,7 +640,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_download(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         path: Annotated[StrictStr, Field(description="Path of the file on the device.")],
         _request_timeout: Union[
             None,
@@ -659,7 +659,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param path: Path of the file on the device. (required)
         :type path: str
         :param _request_timeout: timeout setting for this request. If one
@@ -714,7 +714,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_download_with_http_info(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         path: Annotated[StrictStr, Field(description="Path of the file on the device.")],
         _request_timeout: Union[
             None,
@@ -733,7 +733,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param path: Path of the file on the device. (required)
         :type path: str
         :param _request_timeout: timeout setting for this request. If one
@@ -788,7 +788,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_download_without_preload_content(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         path: Annotated[StrictStr, Field(description="Path of the file on the device.")],
         _request_timeout: Union[
             None,
@@ -807,7 +807,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param path: Path of the file on the device. (required)
         :type path: str
         :param _request_timeout: timeout setting for this request. If one
@@ -928,7 +928,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_get_device(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -946,7 +946,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -997,7 +997,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_get_device_with_http_info(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1015,7 +1015,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1066,7 +1066,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_get_device_without_preload_content(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1084,7 +1084,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1195,7 +1195,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_playback(
         self,
-        session_id: Annotated[StrictStr, Field(description="ID for the session to play back.")],
+        session_id: Annotated[UUID, Field(description="ID for the session to play back.")],
         sleep_ms: Annotated[Optional[StrictInt], Field(description="Time in millisconds to sleep between the subsequent playback data writes.")] = None,
         connection: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
         upgrade: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
@@ -1218,7 +1218,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param session_id: ID for the session to play back. (required)
-        :type session_id: str
+        :type session_id: UUID
         :param sleep_ms: Time in millisconds to sleep between the subsequent playback data writes.
         :type sleep_ms: int
         :param connection: Standard websocket request header.
@@ -1284,7 +1284,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_playback_with_http_info(
         self,
-        session_id: Annotated[StrictStr, Field(description="ID for the session to play back.")],
+        session_id: Annotated[UUID, Field(description="ID for the session to play back.")],
         sleep_ms: Annotated[Optional[StrictInt], Field(description="Time in millisconds to sleep between the subsequent playback data writes.")] = None,
         connection: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
         upgrade: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
@@ -1307,7 +1307,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param session_id: ID for the session to play back. (required)
-        :type session_id: str
+        :type session_id: UUID
         :param sleep_ms: Time in millisconds to sleep between the subsequent playback data writes.
         :type sleep_ms: int
         :param connection: Standard websocket request header.
@@ -1373,7 +1373,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_playback_without_preload_content(
         self,
-        session_id: Annotated[StrictStr, Field(description="ID for the session to play back.")],
+        session_id: Annotated[UUID, Field(description="ID for the session to play back.")],
         sleep_ms: Annotated[Optional[StrictInt], Field(description="Time in millisconds to sleep between the subsequent playback data writes.")] = None,
         connection: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
         upgrade: Annotated[Optional[StrictStr], Field(description="Standard websocket request header.")] = None,
@@ -1396,7 +1396,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param session_id: ID for the session to play back. (required)
-        :type session_id: str
+        :type session_id: UUID
         :param sleep_ms: Time in millisconds to sleep between the subsequent playback data writes.
         :type sleep_ms: int
         :param connection: Standard websocket request header.
@@ -1539,7 +1539,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_send_inventory(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1557,7 +1557,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1609,7 +1609,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_send_inventory_with_http_info(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1627,7 +1627,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1679,7 +1679,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_send_inventory_without_preload_content(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1697,7 +1697,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1809,7 +1809,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_upload(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         path: Annotated[StrictStr, Field(description="The destination path on the device")],
         uid: Annotated[Optional[StrictInt], Field(description="The numerical UID of the file on the device")] = None,
         gid: Annotated[Optional[StrictInt], Field(description="The numerical GID of the file on the device")] = None,
@@ -1832,7 +1832,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param path: The destination path on the device (required)
         :type path: str
         :param uid: The numerical UID of the file on the device
@@ -1899,7 +1899,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_upload_with_http_info(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         path: Annotated[StrictStr, Field(description="The destination path on the device")],
         uid: Annotated[Optional[StrictInt], Field(description="The numerical UID of the file on the device")] = None,
         gid: Annotated[Optional[StrictInt], Field(description="The numerical GID of the file on the device")] = None,
@@ -1922,7 +1922,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param path: The destination path on the device (required)
         :type path: str
         :param uid: The numerical UID of the file on the device
@@ -1989,7 +1989,7 @@ class DeviceConnectManagementAPIApi:
     @validate_call
     def device_connect_management_upload_without_preload_content(
         self,
-        id: Annotated[UUID, Field(description="ID of the device.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the device.")],
         path: Annotated[StrictStr, Field(description="The destination path on the device")],
         uid: Annotated[Optional[StrictInt], Field(description="The numerical UID of the file on the device")] = None,
         gid: Annotated[Optional[StrictInt], Field(description="The numerical GID of the file on the device")] = None,
@@ -2012,7 +2012,7 @@ class DeviceConnectManagementAPIApi:
 
 
         :param id: ID of the device. (required)
-        :type id: UUID
+        :type id: str
         :param path: The destination path on the device (required)
         :type path: str
         :param uid: The numerical UID of the file on the device
