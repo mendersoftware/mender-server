@@ -705,30 +705,42 @@ func (m migration_2_0_0) migrateLimits(
 	tenantID string,
 	extraOpts ...utils.CopyOption,
 ) (int64, error) {
-
-	extraOpts = append(extraOpts, utils.WithFindOptions(options.Find().
-		SetProjection(bson.M{
-			"name":  "$_id",
-			"value": 1,
-		}),
-	))
-	return utils.CopyBulkWriteColleciton(ctx,
-		db.Collection(CollectionSettings),
-		legacyDB.Collection(legacyCollectionLimits),
-		func(doc model.Limit) mongo.WriteModel {
-			return mongo.NewUpdateOneModel().
-				SetFilter(bson.D{
-					{Key: StorageKeyId, Value: tenantID},
-				}).
-				SetUpdate(bson.D{
-					{Key: "$push", Value: bson.D{
-						{Key: "limits", Value: doc},
+	cur, err := legacyDB.Collection(legacyCollectionLimits).
+		Aggregate(ctx, mongo.Pipeline{
+			{{Key: "$group", Value: bson.D{
+				{Key: "_id", Value: "$_id"},
+				{Key: "limit", Value: bson.D{
+					{Key: "$first", Value: bson.D{
+						{Key: "name", Value: "$_id"},
+						{Key: "value", Value: "$value"},
 					}},
-				}).
-				SetUpsert(true)
-		},
-		extraOpts...,
-	)
+				}},
+			}}},
+		})
+	if err != nil {
+		return 0, fmt.Errorf("failed to aggregate limits: %w", err)
+	}
+	res := []model.Limit{}
+	for cur.Next(ctx) {
+		var doc struct {
+			Limit model.Limit `bson:"limit"`
+		}
+		err := cur.Decode(&doc)
+		if err != nil {
+			return 0, fmt.Errorf("failed to decode limit result: %w", err)
+		}
+		res = append(res, doc.Limit)
+	}
+	_, err = db.Collection(CollectionSettings).
+		UpdateOne(ctx, bson.D{
+			{Key: StorageKeyId, Value: tenantID},
+		}, bson.D{
+			{Key: "$set", Value: bson.D{
+				{Key: "limits", Value: res},
+			}},
+		}, options.UpdateOne().
+			SetUpsert(true))
+	return 0, err
 }
 
 func (migration_2_0_0) filterFromCheckpoint(start, finish any) bson.D {
