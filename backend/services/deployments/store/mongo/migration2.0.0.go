@@ -153,11 +153,10 @@ func (m migration_2_0_0) listAndCheckLegacyDatabases(
 	return dbNames, nil
 }
 
-//nolint:gocyclo
-func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrate.Version) error {
-	rootLogger := log.FromContext(ctx)
-	var indexes = map[string][]mongo.IndexModel{
-		CollectionDeployments: {
+func (migration_2_0_0) indexes(collName string, preMigration bool) []mongo.IndexModel {
+	switch {
+	case collName == CollectionDeployments && !preMigration:
+		return []mongo.IndexModel{
 			{
 				Keys: bson.D{ // Base sorting
 					{Key: StorageKeyTenantId, Value: 1},
@@ -199,6 +198,9 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 					{Key: StorageKeyDeploymentCreated, Value: -1},
 				},
 			},
+		}
+	case collName == CollectionDeployments && preMigration:
+		return []mongo.IndexModel{
 			{
 				Keys: bson.D{
 					{Key: StorageKeyTenantId, Value: 1},
@@ -210,8 +212,9 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 						StorageKeyDeploymentFinished: nil,
 					}),
 			},
-		},
-		CollectionDevices: {
+		}
+	case collName == CollectionDevices && preMigration:
+		return []mongo.IndexModel{
 			{
 				// First index imposes correctness.
 				// Some APIs assume there is only one device deployment per device for
@@ -227,6 +230,9 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 					}).
 					SetUnique(true),
 			},
+		}
+	case collName == CollectionDevices && !preMigration:
+		return []mongo.IndexModel{
 			{
 				// Full index to check for pre-existing deployments for device
 				Keys: bson.D{
@@ -267,8 +273,9 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 					{Key: StorageKeyDeviceDeploymentCreated, Value: -1},
 				},
 			},
-		},
-		CollectionReleases: {
+		}
+	case collName == CollectionReleases && preMigration:
+		return []mongo.IndexModel{
 			// 2 correctness indexes (unique name and artifact ID)
 			{
 				Keys: bson.D{
@@ -291,6 +298,9 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 				Options: options.Index().
 					SetUnique(true),
 			},
+		}
+	case collName == CollectionReleases && !preMigration:
+		return []mongo.IndexModel{
 			// Following indexes are for listing (filtering and sorting)
 			{
 				Keys: bson.D{
@@ -332,27 +342,38 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 					{Key: StorageKeyReleaseCreated, Value: -1},
 				},
 			},
-		},
-		CollectionUploadIntents: {
+		}
+	case collName == CollectionUploadIntents && !preMigration:
+		return []mongo.IndexModel{
 			{Keys: bson.D{
 				{Key: "status", Value: 1},
 				{Key: "expire", Value: 1},
 			}},
-		},
-		// CollectionSettings only use primary index (tenant ID)
+		}
 	}
-	for _, coll := range []string{
+	return nil
+}
+
+func (migration_2_0_0) dstColls() []string {
+	return []string{
 		CollectionDeployments,
 		CollectionDevices,
 		CollectionReleases,
 		CollectionSettings,
 		CollectionUploadIntents,
-	} {
+	}
+}
+
+//nolint:gocyclo
+func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrate.Version) error {
+	rootLogger := log.FromContext(ctx)
+	// Create collection and secondary indexes that impose constraints on the collection
+	for _, coll := range m.dstColls() {
 		err := db.CreateCollection(ctx, coll)
 		if err != nil {
 			return fmt.Errorf("failed to create collection: %w", err)
 		}
-		if indexModels, ok := indexes[coll]; ok {
+		if indexModels := m.indexes(coll, true); len(indexModels) > 0 {
 			_, err = db.Collection(coll).
 				Indexes().
 				CreateMany(ctx, indexModels)
@@ -363,11 +384,11 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 	}
 
 	// Migrate existing documents
-	g, ctx := errgroup.WithContext(ctx)
+	g, sCtx := errgroup.WithContext(ctx)
 	g.SetLimit(m.Concurrency)                          // Database coordinator concurrency
 	sem := semaphore.NewWeighted(int64(m.Concurrency)) // Collection worker concurrency
 	dbClient := db.Client()
-	dbNames, err := m.listAndCheckLegacyDatabases(ctx, dbClient)
+	dbNames, err := m.listAndCheckLegacyDatabases(sCtx, dbClient)
 	if err != nil {
 		return err
 	}
@@ -377,12 +398,12 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 		if !found {
 			continue
 		}
-		dbCtx := log.WithContext(ctx, rootLogger.F(log.Ctx{"database": dbName}))
+		dbCtx := log.WithContext(sCtx, rootLogger.F(log.Ctx{"database": dbName}))
 		tenantID = strings.TrimPrefix(tenantID, "-")
 		legacyDB := dbClient.Database(dbName,
 			options.Database().
 				SetRegistry(registry))
-		if ctx.Err() != nil {
+		if sCtx.Err() != nil {
 			break
 		}
 		g.Go(func() error {
@@ -393,7 +414,22 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 			return nil
 		})
 	}
-	return g.Wait()
+	err = g.Wait()
+	if err != nil {
+		return err
+	}
+	// Create remainder of secnodary indexes
+	for _, coll := range m.dstColls() {
+		if indexModels := m.indexes(coll, false); len(indexModels) > 0 {
+			_, err = db.Collection(coll).
+				Indexes().
+				CreateMany(ctx, indexModels)
+			if err != nil {
+				return fmt.Errorf("failed to create indexes [%s.%s]: %w", db.Name(), coll, err)
+			}
+		}
+	}
+	return nil
 }
 
 func (m migration_2_0_0) MigrateDatabase(
