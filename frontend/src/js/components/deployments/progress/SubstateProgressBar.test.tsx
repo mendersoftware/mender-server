@@ -12,12 +12,12 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
-import { DEPLOYMENT_STATES } from '@northern.tech/store/constants';
+import { DEPLOYMENT_STATES, deploymentSubstates } from '@northern.tech/store/constants';
 import { undefineds } from '@northern.tech/testing/mockData';
 import { screen } from '@testing-library/react';
 import { vi } from 'vitest';
 
-import { SubstateProgressBar } from './SubstateProgressBar';
+import { SubstateProgressBar, getDisplayableSubstatePhases } from './SubstateProgressBar';
 
 describe('SubstateProgressBar Component', () => {
   const deployment = defaultState.deployments.byId.d1;
@@ -34,5 +34,18 @@ describe('SubstateProgressBar Component', () => {
     const abortedDeployment = { ...deployment, status: DEPLOYMENT_STATES.finished, statistics: { status: { aborted: 1, failure: 1, success: 1 } } };
     render(<SubstateProgressBar deployment={abortedDeployment} onAbort={onAbort} onUpdateControlChange={onUpdateControlChange} />);
     expect(screen.getByText(/with 1 failure$/)).toBeInTheDocument();
+  });
+  it('marks the phase before an active pause as paused', () => {
+    const pausedDeployment = { ...deployment, statistics: { status: { [deploymentSubstates.pause_before_rebooting]: 2 } } };
+    const phases = getDisplayableSubstatePhases({ deployment: pausedDeployment, totalDeviceCount: 10 });
+    expect(phases.map(({ status }) => status)).toEqual(['inprogress', 'paused', undefined, undefined]);
+  });
+  it('does not double count short-circuited devices in the commit phase', () => {
+    const shortCircuitedDeployment = {
+      ...deployment,
+      statistics: { status: { [deploymentSubstates.success]: 3, [deploymentSubstates.alreadyInstalled]: 2 } }
+    };
+    const phases = getDisplayableSubstatePhases({ deployment: shortCircuitedDeployment, totalDeviceCount: 10 });
+    expect(phases.map(({ successes }) => successes)).toEqual([5, 5, 5, 5]);
   });
 });
