@@ -30,7 +30,6 @@ import (
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 	"go.mongodb.org/mongo-driver/v2/mongo/options"
-	"go.mongodb.org/mongo-driver/v2/mongo/readpref"
 
 	"github.com/mendersoftware/mender-server/pkg/log"
 	pkgmongo "github.com/mendersoftware/mender-server/pkg/mongo/v2"
@@ -382,7 +381,6 @@ func (m migration_2_0_0) Up(ctx context.Context, db *mongo.Database, from migrat
 		tenantID = strings.TrimPrefix(tenantID, "-")
 		legacyDB := dbClient.Database(dbName,
 			options.Database().
-				SetReadPreference(readpref.Nearest()).
 				SetRegistry(registry))
 		if ctx.Err() != nil {
 			break
