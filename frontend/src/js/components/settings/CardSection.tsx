@@ -75,7 +75,7 @@ export const CardSection = ({ disabled, isSignUp, onClose, organization, onSubmi
       if (result.error) {
         setSnackbarMessage(`Error while confirming card: ${result.error.message}`, true);
       } else {
-        setSnackbarMessage(`Card confirmed. Updating your account...`);
+        dispatch(setSnackbar({ message: 'Card confirmed. Updating your account...', autoHideDuration: null }));
         onCardConfirmed();
       }
     } catch (error) {
