@@ -18,7 +18,7 @@ import { Button } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
 import { ConfirmModal } from '@northern.tech/common-ui/ConfirmModal';
-import { deploymentDisplayStates, deploymentSubstates, installationSubstatesMap, pauseMap } from '@northern.tech/store/constants';
+import { deploymentDisplayStates, installationSubstatesMap, pauseMap, shortCircuitIndicators } from '@northern.tech/store/constants';
 import type { Deployment } from '@northern.tech/store/deploymentsSlice';
 import { getDeploymentState, groupDeploymentStats, statCollector } from '@northern.tech/store/utils';
 import pluralize from 'pluralize';
@@ -77,13 +77,6 @@ const useStyles = makeStyles()(theme => ({
   phaseInfo: { marginBottom: theme.spacing() }
 }));
 
-const shortCircuitIndicators = [
-  deploymentSubstates.alreadyInstalled,
-  deploymentSubstates.noartifact,
-  deploymentSubstates.incompatible_tier,
-  deploymentSubstates.artifact_too_big
-];
-
 interface SubstatePhase {
   failures: number;
   failureWidth: number;
@@ -91,8 +84,7 @@ interface SubstatePhase {
   status?: string;
   substate: {
     failureIndicators: string[];
-    pauseConfigurationIndicator: string;
-    pauseIndicator: string;
+    pauseConfigurationIndicator?: string;
     successIndicators: string[];
     title: string;
   };
@@ -103,12 +95,12 @@ interface SubstatePhase {
 
 const determineSubstateStatus = (successes: number, failures: number, totalDeviceCount: number, pauseIndicator: boolean, hasPauseDefined: boolean) => {
   let status;
-  if (successes === totalDeviceCount) {
+  if (pauseIndicator) {
+    status = substateIconMap.paused.state;
+  } else if (successes === totalDeviceCount) {
     status = substateIconMap.finished.state;
   } else if (failures === totalDeviceCount) {
     status = substateIconMap.failed.state;
-  } else if (pauseIndicator) {
-    status = substateIconMap.paused.state;
   } else if (successes || failures) {
     status = substateIconMap.inprogress.state;
   } else if (hasPauseDefined) {
@@ -120,32 +112,32 @@ const determineSubstateStatus = (successes: number, failures: number, totalDevic
 export const getDisplayableSubstatePhases = ({ deployment, totalDeviceCount }: { deployment: Deployment; totalDeviceCount: number }): SubstatePhase[] => {
   const { statistics = {}, update_control_map = {} } = deployment;
   const { status: stats = {} } = statistics;
-  const currentPauseState = Object.keys(pauseMap)
-    .reverse()
-    .find(key => stats[key] > 0);
-  return Object.values(installationSubstatesMap).reduce(
+  const pauseStates = Object.keys(pauseMap);
+  const currentPauseState = [...pauseStates].reverse().find(key => stats[key] > 0);
+  return Object.values<SubstatePhase['substate']>(installationSubstatesMap).reduce(
     (accu, substate, index) => {
-      let successes = statCollector(substate.successIndicators, stats);
+      const successIndicators = new Set<string>([...substate.successIndicators, ...shortCircuitIndicators]);
+      let successes = statCollector([...successIndicators], stats);
       let failures = statCollector(substate.failureIndicators, stats);
       if (
         !currentPauseState ||
-        index <= Object.keys(pauseMap).indexOf(currentPauseState) ||
+        index <= pauseStates.indexOf(currentPauseState) ||
         (index && accu.displayablePhases[index - 1].failures + accu.displayablePhases[index - 1].successes === totalDeviceCount)
       ) {
         failures = accu.displayablePhases[index - 1]?.failures || failures;
-        successes = successes + accu.shortCutSuccesses;
       }
       successes = Math.min(totalDeviceCount, successes);
       failures = Math.min(totalDeviceCount - successes, failures);
       const successWidth = (successes / totalDeviceCount) * 100 || 0;
       const failureWidth = (failures / totalDeviceCount) * 100 || 0;
       const { states = {} } = update_control_map;
-      const hasPauseDefined = states[substate.pauseConfigurationIndicator]?.action === 'pause';
-      const status = determineSubstateStatus(successes, failures, totalDeviceCount, !!stats[substate.pauseIndicator], hasPauseDefined);
+      const hasPauseDefined = !!substate.pauseConfigurationIndicator && states[substate.pauseConfigurationIndicator]?.action === 'pause';
+      const isPaused = !!pauseStates[index] && stats[pauseStates[index]] > 0;
+      const status = determineSubstateStatus(successes, failures, totalDeviceCount, isPaused, hasPauseDefined);
       accu.displayablePhases.push({ substate, successes, failures, offset: stepTotalWidth * index, width: stepTotalWidth, successWidth, failureWidth, status });
       return accu;
     },
-    { displayablePhases: [] as SubstatePhase[], shortCutSuccesses: statCollector(shortCircuitIndicators, stats) }
+    { displayablePhases: [] as SubstatePhase[] }
   ).displayablePhases;
 };
 
@@ -205,7 +197,7 @@ export const SubstateProgressBar = ({ className = '', deployment, onAbort, onUpd
   const [shouldAbort, setShouldAbort] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const { id, device_count, max_devices, statistics = {}, update_control_map = {} } = deployment;
+  const { id, device_count, max_devices = 0, statistics = {}, update_control_map = {} } = deployment;
   const { status: stats = {} } = statistics;
   const { states = {} } = update_control_map;
   const { failures: totalFailureCount, paused: totalPausedCount } = groupDeploymentStats(deployment, true);
