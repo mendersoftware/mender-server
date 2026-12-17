@@ -155,7 +155,7 @@ export const Signup = () => {
 
   const handleSignup = (formData: OrgData) => {
     if (recaptchaSiteKey !== '' && formData.captcha === '') {
-      return setSnackbar('Please complete the reCAPTCHA test before proceeding!');
+      return dispatchedSetSnackbar('Please complete the reCAPTCHA test before proceeding!');
     }
     setLoading(true);
     const { name, captcha, tos: _tos, ...remainder } = formData;
