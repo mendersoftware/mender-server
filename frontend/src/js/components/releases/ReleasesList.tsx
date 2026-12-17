@@ -166,7 +166,7 @@ export const ReleasesList = ({ className = '', onFileUploadClick }) => {
       onFileUploadClick(acceptedFiles[0]);
     }
     if (rejectedFiles.length) {
-      dispatch(setSnackbar(`File '${rejectedFiles[0].name}' was rejected. File should be of type .mender`));
+      dispatch(setSnackbar({ message: `File '${rejectedFiles[0].name}' was rejected. File should be of type .mender`, severity: 'error' }));
     }
   };
 

@@ -45,7 +45,7 @@ export const CardSection = ({ disabled, isSignUp, onClose, organization, onSubmi
   const [loading, setLoading] = useState(false);
   const [empty, setEmpty] = useState(true);
   const dispatch = useAppDispatch();
-  const setSnackbarMessage = (message: string) => dispatch(setSnackbar(message));
+  const setSnackbarMessage = (message: string, isError = false) => dispatch(setSnackbar({ message, severity: isError ? 'error' : undefined }));
   const onCancel = () => {
     dispatch(cancelUpgrade(organization.id));
     if (onClose) {
@@ -73,14 +73,14 @@ export const CardSection = ({ disabled, isSignUp, onClose, organization, onSubmi
       });
 
       if (result.error) {
-        setSnackbarMessage(`Error while confirming card: ${result.error.message}`);
+        setSnackbarMessage(`Error while confirming card: ${result.error.message}`, true);
       } else {
         setSnackbarMessage(`Card confirmed. Updating your account...`);
         onCardConfirmed();
       }
     } catch (error) {
       console.error(error);
-      setSnackbarMessage(`Something went wrong while submitting the form. Please contact support.`);
+      setSnackbarMessage(`Something went wrong while submitting the form. Please contact support.`, true);
       onCancel();
     }
   };

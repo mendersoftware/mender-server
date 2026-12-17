@@ -118,14 +118,14 @@ export const TroubleshootContent = ({ device, onDownload, setSocketClosed, setUp
   }, []);
 
   const onNotify = useCallback(
-    content => {
+    (content: string, isError = true) => {
       if (snackbarAlreadySet) {
         return;
       }
       setSnackbarAlreadySet(true);
-      setSnackbar({ message: content, autoHideDuration: TIMEOUTS.threeSeconds });
+      setSnackbar(isError ? { message: content, severity: 'error' } : content);
       clearTimeout(timers.current.snack);
-      timers.current.snack = setTimeout(() => setSnackbarAlreadySet(false), TIMEOUTS.threeSeconds + TIMEOUTS.debounceShort);
+      timers.current.snack = setTimeout(() => setSnackbarAlreadySet(false), TIMEOUTS.fiveSeconds + TIMEOUTS.debounceShort);
     },
     [setSnackbar, snackbarAlreadySet]
   );
@@ -150,7 +150,7 @@ export const TroubleshootContent = ({ device, onDownload, setSocketClosed, setUp
         return;
       }
       if (event.wasClean) {
-        onNotify(`Connection with the device closed.`);
+        onNotify(`Connection with the device closed.`, false);
       } else {
         onNotify('Connection with the device died.');
       }
