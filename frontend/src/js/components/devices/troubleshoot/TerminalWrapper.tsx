@@ -175,7 +175,7 @@ export const TroubleshootContent = ({ device, onDownload, setSocketClosed, setUp
     }
     if (socketInitialized) {
       setStartTime(new Date());
-      setSnackbar({ message: 'Connection with the device established.', autoHideDuration: TIMEOUTS.fiveSeconds });
+      setSnackbar('Connection with the device established.');
     } else {
       close();
     }

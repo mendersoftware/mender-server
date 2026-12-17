@@ -22,7 +22,6 @@ import { DOCSTIPS, DocsTextLink } from '@northern.tech/common-ui/DocsLink';
 import Loader from '@northern.tech/common-ui/Loader';
 import PageTitle from '@northern.tech/common-ui/PageTitle';
 import storeActions from '@northern.tech/store/actions';
-import { TIMEOUTS } from '@northern.tech/store/constants';
 import { getCurrentUser, getRecaptchaKey } from '@northern.tech/store/selectors';
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { createOrganizationTrial } from '@northern.tech/store/thunks';
@@ -156,7 +155,7 @@ export const Signup = () => {
 
   const handleSignup = (formData: OrgData) => {
     if (recaptchaSiteKey !== '' && formData.captcha === '') {
-      return setSnackbar({ message: 'Please complete the reCAPTCHA test before proceeding!', autoHideDuration: TIMEOUTS.fiveSeconds, action: '' });
+      return setSnackbar('Please complete the reCAPTCHA test before proceeding!');
     }
     setLoading(true);
     const { name, captcha, tos: _tos, ...remainder } = formData;

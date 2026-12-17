@@ -28,7 +28,6 @@ import {
   DEVICE_FILTERING_OPTIONS,
   DEVICE_STATES,
   SORTING_OPTIONS,
-  TIMEOUTS,
   UNGROUPED_GROUP,
   emptyFilter,
   onboardingSteps
@@ -263,7 +262,6 @@ export const DeviceGroups = () => {
                 View group
               </Button>
             ),
-            autoHideDuration: TIMEOUTS.fiveSeconds,
             message: successMessage,
             preventClickToCopy: true
           })
