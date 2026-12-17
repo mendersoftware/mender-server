@@ -112,8 +112,18 @@ func MaintenanceSyncDeviceInventory(
 					time.FixedZone("GMT", 0),
 				).Format(time.RFC1123)).
 				Execute()
-			if rsp != nil && rsp.StatusCode == http.StatusPreconditionFailed {
-				err = nil
+			if rsp != nil {
+				switch rsp.StatusCode {
+				case http.StatusPreconditionFailed:
+					logger.Warnf("skipping device %s: inventory changed "+
+						"while processing identity data",
+						dev.Id)
+					err = nil
+				case http.StatusBadRequest:
+					logger.Warnf("skipping device %s: invalid identity data: %s",
+						dev.Id, err.Error())
+					err = nil
+				}
 			}
 			if err != nil {
 				return fmt.Errorf("error updating inventory data: %w", err)
