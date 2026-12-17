@@ -55,7 +55,6 @@ import {
 import { useDebounce } from '@northern.tech/utils/debouncehook';
 import { toggle } from '@northern.tech/utils/helpers';
 import { useWindowSize } from '@northern.tech/utils/resizehook';
-import { clearAllRetryTimers, setRetryTimer } from '@northern.tech/utils/retrytimer';
 import pluralize from 'pluralize';
 
 import { getOnboardingComponentFor } from '../../utils/onboardingManager';
@@ -211,14 +210,12 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
   const { classes } = useStyles();
 
   useEffect(() => {
-    clearAllRetryTimers(dispatchedSetSnackbar);
     if (!filters.length && selectedGroup && groupFilters.length) {
       dispatch(setDeviceFilters(groupFilters));
     }
     setShowFilters(!!filters.length);
     return () => {
       clearInterval(timer.current);
-      clearAllRetryTimers(dispatchedSetSnackbar);
       dispatch(setDeviceListState({ selection: [] }));
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -284,12 +281,7 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
     [dispatch]
   );
 
-  const refreshDevices = useCallback(() => {
-    const refreshLength = deviceRefreshTimes[selectedState] ?? deviceRefreshTimes.default;
-    return dispatchDeviceListState({}, true, true).catch(err =>
-      setRetryTimer(err, 'devices', `Devices couldn't be loaded.`, refreshLength, dispatchedSetSnackbar)
-    );
-  }, [dispatchedSetSnackbar, selectedState, dispatchDeviceListState]);
+  const refreshDevices = useCallback(() => dispatchDeviceListState({}, true, true), [dispatchDeviceListState]);
 
   useEffect(() => {
     if (!devicesInitialized) {

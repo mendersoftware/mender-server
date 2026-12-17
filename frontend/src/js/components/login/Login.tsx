@@ -26,7 +26,6 @@ import { useradmApiUrl } from '@northern.tech/store/constants';
 import { getCurrentUser, getFeatures, getIsEnterprise } from '@northern.tech/store/selectors';
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { loginUser, logoutUser } from '@northern.tech/store/thunks';
-import { clearAllRetryTimers } from '@northern.tech/utils/retrytimer';
 import Cookies from 'universal-cookie';
 
 import LoginLogo from '../../../assets/img/loginlogo.svg';
@@ -139,7 +138,6 @@ export const Login = () => {
   const { classes } = useStyles();
 
   useEffect(() => {
-    clearAllRetryTimers(message => dispatch(setSnackbar(message)));
     if (getToken()) {
       dispatch(logoutUser());
     }

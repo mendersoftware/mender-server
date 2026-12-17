@@ -36,7 +36,6 @@ import { advanceOnboarding, getDeploymentsByStatus, setDeploymentsState } from '
 import { statCollector } from '@northern.tech/store/utils';
 import { dateRangeToUnix, getISOStringBoundaries } from '@northern.tech/utils/helpers';
 import { useWindowSize } from '@northern.tech/utils/resizehook';
-import { clearAllRetryTimers, clearRetryTimer, setRetryTimer } from '@northern.tech/utils/retrytimer';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 
@@ -118,18 +117,18 @@ export const Past = props => {
           group: currentDeviceGroup,
           type: currentType
         })
-      )
-        .then(({ payload }) => {
-          setLoading(false);
-          clearRetryTimer(type, dispatchedSetSnackbar);
-          const { total, deploymentIds } = payload[payload.length - 1];
-          if (total && !deploymentIds.length) {
-            // TODO: check if https://github.com/facebook/react/issues/34888 gets addressed and adjust
-            // eslint-disable-next-line react-hooks/immutability
-            return refreshPast(currentPage, currentPerPage, currentStartDate, currentEndDate, currentDeviceGroup);
-          }
-        })
-        .catch(err => setRetryTimer(err, 'deployments', `Couldn't load deployments.`, refreshDeploymentsLength, dispatchedSetSnackbar));
+      ).then(({ payload }) => {
+        setLoading(false);
+        if (!payload) {
+          return;
+        }
+        const { total, deploymentIds } = payload[payload.length - 1];
+        if (total && !deploymentIds.length) {
+          // TODO: check if https://github.com/facebook/react/issues/34888 gets addressed and adjust
+          // eslint-disable-next-line react-hooks/immutability
+          return refreshPast(currentPage, currentPerPage, currentStartDate, currentEndDate, currentDeviceGroup);
+        }
+      });
     },
     [deploymentType, deviceGroup, dispatch, dispatchedSetSnackbar, endDate, page, perPage, startDate]
   );
@@ -150,9 +149,6 @@ export const Past = props => {
         }
       })
       .finally(() => setLoading(false));
-    return () => {
-      clearAllRetryTimers(dispatchedSetSnackbar);
-    };
   }, [deploymentType, deviceGroup, dispatch, dispatchedSetSnackbar, endDate, page, perPage, startDate]);
 
   useEffect(() => {
