@@ -2393,6 +2393,13 @@ func (db *DataStoreMongo) DeleteDeployment(ctx context.Context, id string) error
 	return nil
 }
 
+// FindDeploymentByID returns the deployment with the given ID, or nil if it
+// does not exist.
+//
+// The device_list field is not loaded: it lists every device targeted by the
+// deployment (up to ~16 MB) and no caller needs it. Reading it on every device
+// poll and status report made these calls transfer the whole list from
+// MongoDB.
 func (db *DataStoreMongo) FindDeploymentByID(
 	ctx context.Context,
 	id string,
@@ -2406,7 +2413,10 @@ func (db *DataStoreMongo) FindDeploymentByID(
 	collDpl := database.Collection(CollectionDeployments)
 
 	deployment := new(model.Deployment)
-	if err := collDpl.FindOne(ctx, bson.M{"_id": id}).
+	findOpts := mopts.FindOne().SetProjection(bson.M{
+		StorageKeyDeploymentDeviceList: 0,
+	})
+	if err := collDpl.FindOne(ctx, bson.M{"_id": id}, findOpts).
 		Decode(deployment); err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, nil

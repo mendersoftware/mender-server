@@ -409,6 +409,41 @@ func TestDeploymentStorageFindByID(t *testing.T) {
 	}
 }
 
+func TestDeploymentStorageFindByIDSkipsDeviceList(t *testing.T) {
+	if testing.Short() {
+		t.Skip("skipping TestDeploymentStorageFindByIDSkipsDeviceList in short mode.")
+	}
+
+	db.Wipe()
+	store := NewDataStoreMongoWithClient(db.Client())
+	ctx := context.Background()
+
+	const deploymentID = "a108ae14-bb4e-455f-9b40-2ef4bab97bb7"
+	now := time.Now()
+	err := store.InsertDeployment(ctx, &model.Deployment{
+		Created: &now,
+		DeploymentConstructor: &model.DeploymentConstructor{
+			Name:         "NYC Production",
+			ArtifactName: "App 123",
+		},
+		Id:         deploymentID,
+		DeviceList: []string{"device-1", "device-2", "device-3"},
+		Groups:     []string{"group-1"},
+		Stats:      model.Stats{},
+	})
+	if !assert.NoError(t, err) {
+		return
+	}
+
+	deployment, err := store.FindDeploymentByID(ctx, deploymentID)
+	if assert.NoError(t, err) && assert.NotNil(t, deployment) {
+		assert.Nil(t, deployment.DeviceList)
+		assert.Equal(t, deploymentID, deployment.Id)
+		assert.Equal(t, "NYC Production", deployment.Name)
+		assert.Equal(t, []string{"group-1"}, deployment.Groups)
+	}
+}
+
 func TestDeploymentStorageFindUnfinishedByID(t *testing.T) {
 
 	if testing.Short() {
