@@ -158,6 +158,12 @@ func (a *DeviceConnectManagementAPIAPIService) DeviceConnectManagementCheckUpdat
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return nil, reportError("id must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -326,6 +332,12 @@ func (a *DeviceConnectManagementAPIAPIService) DeviceConnectManagementConnectExe
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return nil, reportError("id must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -476,6 +488,12 @@ func (a *DeviceConnectManagementAPIAPIService) DeviceConnectManagementDownloadEx
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return localVarReturnValue, nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return localVarReturnValue, nil, reportError("id must have less than 36 elements")
+	}
 	if r.path == nil {
 		return localVarReturnValue, nil, reportError("path is required and must be specified")
 	}
@@ -631,6 +649,12 @@ func (a *DeviceConnectManagementAPIAPIService) DeviceConnectManagementGetDeviceE
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return localVarReturnValue, nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return localVarReturnValue, nil, reportError("id must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -948,6 +972,12 @@ func (a *DeviceConnectManagementAPIAPIService) DeviceConnectManagementSendInvent
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return nil, reportError("id must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1122,6 +1152,12 @@ func (a *DeviceConnectManagementAPIAPIService) DeviceConnectManagementUploadExec
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return nil, reportError("id must have less than 36 elements")
+	}
 	if r.path == nil {
 		return nil, reportError("path is required and must be specified")
 	}
