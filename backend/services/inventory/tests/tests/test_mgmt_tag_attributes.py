@@ -22,6 +22,7 @@ from common import (
 import mender_client
 import pytest
 import requests
+import uuid
 
 from client import DEFAULT_AUTH
 
@@ -33,7 +34,7 @@ class TestTagAttributes:
     def test_set_tag_attributes_without_etag(
         self, management_client, internal_client, inventory_attributes
     ):
-        did = "some-device-id"
+        did = str(uuid.uuid4())
         internal_client.create_device(did, inventory_attributes)
         tags = {"n_1": {"name": "n_1", "value": "v_1", "description": "desc_1"}}
         tags_body = [tags["n_1"]]
@@ -50,7 +51,7 @@ class TestTagAttributes:
     def test_update_tag_attributes_without_etag(
         self, management_client, internal_client, inventory_attributes
     ):
-        did = "some-device-id"
+        did = str(uuid.uuid4())
         internal_client.create_device(did, inventory_attributes)
         tags = {
             "n_1": {"name": "n_1", "value": "v_1", "description": "desc_1"},
@@ -70,7 +71,7 @@ class TestTagAttributes:
     def test_replace_tag_attributes_without_etag(
         self, management_client, internal_client, inventory_attributes
     ):
-        did = "some-device-id"
+        did = str(uuid.uuid4())
         internal_client.create_device(did, inventory_attributes)
         tags = {"n_3": {"name": "n_3", "value": "v_3", "description": "desc_3"}}
         tags_body = [tags["n_3"]]
@@ -87,7 +88,7 @@ class TestTagAttributes:
     def test_update_tag_attributes_with_etag(
         self, management_client, internal_client, inventory_attributes
     ):
-        did = "some-device-id"
+        did = str(uuid.uuid4())
         tags = {"n_4": {"name": "n_4", "value": "v_4", "description": "desc_4"}}
         tags_body = [tags["n_4"]]
         internal_client.create_device(did, inventory_attributes)
@@ -121,7 +122,7 @@ class TestTagAttributes:
     def test_replace_tag_attributes_with_etag(
         self, management_client, internal_client, inventory_attributes
     ):
-        did = "some-device-id"
+        did = str(uuid.uuid4())
         tags = {"n_4": {"name": "n_4", "value": "v_4", "description": "desc_4"}}
         tags_body = [tags["n_4"]]
         internal_client.create_device(did, inventory_attributes)
@@ -155,7 +156,7 @@ class TestTagAttributes:
     def test_update_tag_attributes_with_wrong_etag(
         self, management_client, internal_client, inventory_attributes
     ):
-        did = "some-device-id"
+        did = str(uuid.uuid4())
         tags = {"n_5": {"name": "n_5", "value": "v_5", "description": "desc_5"}}
         tags_body = [tags["n_5"]]
         internal_client.create_device(did, inventory_attributes)
@@ -172,7 +173,7 @@ class TestTagAttributes:
     def test_replace_tag_attributes_with_wrong_etag(
         self, management_client, internal_client, inventory_attributes
     ):
-        did = "some-device-id"
+        did = str(uuid.uuid4())
         tags = {"n_6": {"name": "n_6", "value": "v_6", "description": "desc_6"}}
         tags_body = [tags["n_6"]]
         internal_client.create_device(did, inventory_attributes)
@@ -189,7 +190,7 @@ class TestTagAttributes:
     def test_set_tags_fails_because_of_limits(
         self, management_client, internal_client, inventory_attributes
     ):
-        did = "some-device-id"
+        did = str(uuid.uuid4())
         internal_client.create_device(did, inventory_attributes)
         tags_body = [
             {"name": "n_%d" % i, "value": "v_%d" % i} for i in range(LIMIT_TAGS + 1)

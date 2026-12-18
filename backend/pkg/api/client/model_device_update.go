@@ -22,7 +22,7 @@ var _ MappedNullable = &DeviceUpdate{}
 // DeviceUpdate Object containing device id and device revision of the device to update.
 type DeviceUpdate struct {
 	// Device identifier.
-	Id string `json:"id"`
+	Id string `json:"id" validate:"regexp=^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-fA-F]{24})$"`
 	// Device object revision.
 	Revision int32 `json:"revision"`
 	AdditionalProperties map[string]interface{}
