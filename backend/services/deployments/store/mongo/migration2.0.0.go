@@ -180,13 +180,6 @@ func (migration_2_0_0) indexes(collName string, preMigration bool) []mongo.Index
 			{
 				Keys: bson.D{
 					{Key: StorageKeyTenantId, Value: 1},
-					{Key: StorageKeyDeploymentStats + ".$**", Value: 1},
-					{Key: StorageKeyDeploymentCreated, Value: -1},
-				},
-			},
-			{
-				Keys: bson.D{
-					{Key: StorageKeyTenantId, Value: 1},
 					{Key: StorageKeyDeploymentFinished, Value: 1},
 					{Key: StorageKeyDeploymentCreated, Value: -1},
 				},
