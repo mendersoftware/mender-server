@@ -1111,23 +1111,23 @@ func (_c *App_GetDeploymentForDeviceWithCurrent_Call) RunAndReturn(run func(ctx 
 }
 
 // GetDeploymentStats provides a mock function for the type App
-func (_mock *App) GetDeploymentStats(ctx context.Context, deploymentID string) (model.Stats, error) {
+func (_mock *App) GetDeploymentStats(ctx context.Context, deploymentID string) (*model.Stats, error) {
 	ret := _mock.Called(ctx, deploymentID)
 
 	if len(ret) == 0 {
 		panic("no return value specified for GetDeploymentStats")
 	}
 
-	var r0 model.Stats
+	var r0 *model.Stats
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (model.Stats, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*model.Stats, error)); ok {
 		return returnFunc(ctx, deploymentID)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) model.Stats); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *model.Stats); ok {
 		r0 = returnFunc(ctx, deploymentID)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(model.Stats)
+			r0 = ret.Get(0).(*model.Stats)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
@@ -1168,12 +1168,12 @@ func (_c *App_GetDeploymentStats_Call) Run(run func(ctx context.Context, deploym
 	return _c
 }
 
-func (_c *App_GetDeploymentStats_Call) Return(stats model.Stats, err error) *App_GetDeploymentStats_Call {
+func (_c *App_GetDeploymentStats_Call) Return(stats *model.Stats, err error) *App_GetDeploymentStats_Call {
 	_c.Call.Return(stats, err)
 	return _c
 }
 
-func (_c *App_GetDeploymentStats_Call) RunAndReturn(run func(ctx context.Context, deploymentID string) (model.Stats, error)) *App_GetDeploymentStats_Call {
+func (_c *App_GetDeploymentStats_Call) RunAndReturn(run func(ctx context.Context, deploymentID string) (*model.Stats, error)) *App_GetDeploymentStats_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -1935,78 +1935,6 @@ func (_c *App_GetStorageSettings_Call) Return(storageSettings *model.StorageSett
 }
 
 func (_c *App_GetStorageSettings_Call) RunAndReturn(run func(ctx context.Context) (*model.StorageSettings, error)) *App_GetStorageSettings_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// HasDeploymentForDevice provides a mock function for the type App
-func (_mock *App) HasDeploymentForDevice(ctx context.Context, deploymentID string, deviceID string) (bool, error) {
-	ret := _mock.Called(ctx, deploymentID, deviceID)
-
-	if len(ret) == 0 {
-		panic("no return value specified for HasDeploymentForDevice")
-	}
-
-	var r0 bool
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) (bool, error)); ok {
-		return returnFunc(ctx, deploymentID, deviceID)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) bool); ok {
-		r0 = returnFunc(ctx, deploymentID, deviceID)
-	} else {
-		r0 = ret.Get(0).(bool)
-	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string) error); ok {
-		r1 = returnFunc(ctx, deploymentID, deviceID)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
-}
-
-// App_HasDeploymentForDevice_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'HasDeploymentForDevice'
-type App_HasDeploymentForDevice_Call struct {
-	*mock.Call
-}
-
-// HasDeploymentForDevice is a helper method to define mock.On call
-//   - ctx context.Context
-//   - deploymentID string
-//   - deviceID string
-func (_e *App_Expecter) HasDeploymentForDevice(ctx any, deploymentID any, deviceID any) *App_HasDeploymentForDevice_Call {
-	return &App_HasDeploymentForDevice_Call{Call: _e.mock.On("HasDeploymentForDevice", ctx, deploymentID, deviceID)}
-}
-
-func (_c *App_HasDeploymentForDevice_Call) Run(run func(ctx context.Context, deploymentID string, deviceID string)) *App_HasDeploymentForDevice_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		var arg1 string
-		if args[1] != nil {
-			arg1 = args[1].(string)
-		}
-		var arg2 string
-		if args[2] != nil {
-			arg2 = args[2].(string)
-		}
-		run(
-			arg0,
-			arg1,
-			arg2,
-		)
-	})
-	return _c
-}
-
-func (_c *App_HasDeploymentForDevice_Call) Return(b bool, err error) *App_HasDeploymentForDevice_Call {
-	_c.Call.Return(b, err)
-	return _c
-}
-
-func (_c *App_HasDeploymentForDevice_Call) RunAndReturn(run func(ctx context.Context, deploymentID string, deviceID string) (bool, error)) *App_HasDeploymentForDevice_Call {
 	_c.Call.Return(run)
 	return _c
 }
