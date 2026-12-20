@@ -46,7 +46,7 @@ services:
           - deployments
 
   opensearch:
-    image: opensearchproject/opensearch:2.19.7
+    image: opensearchproject/opensearch:2.19.9
     networks:
       - default
     environment:
