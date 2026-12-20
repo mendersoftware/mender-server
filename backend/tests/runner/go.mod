@@ -5,14 +5,14 @@ go 1.26.11
 replace github.com/mendersoftware/mender-server => ../../
 
 require (
-	github.com/compose-spec/compose-go/v2 v2.17.0
-	github.com/docker/cli v29.10.1+incompatible
+	github.com/compose-spec/compose-go/v2 v2.18.0
+	github.com/docker/cli v29.10.2+incompatible
 	github.com/docker/compose/v5 v5.8.1
 	github.com/google/uuid v1.6.0
 	github.com/mendersoftware/mender-artifact v0.0.0-20261202091842-7a449d50cae3
 	github.com/mendersoftware/mender-server v0.0.0-00010101000000-000000000000
-	github.com/moby/moby/api v1.57.0
-	github.com/moby/moby/client v0.6.3
+	github.com/moby/moby/api v1.57.1
+	github.com/moby/moby/client v0.6.4
 	github.com/pkg/errors v0.9.1
 	github.com/stretchr/testify v1.12.1
 )
