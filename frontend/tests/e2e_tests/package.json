@@ -32,7 +32,7 @@
     "express": "^5.3.0",
     "google-auth-library": "^11.0.0",
     "googleapis": "^191.0.0",
-    "inquirer": "^14.0.2",
+    "inquirer": "^16.0.0",
     "jsqr": "1.4.0",
     "jwt-decode": "^4.0.0",
     "md5": "^2.3.0",
@@ -42,7 +42,7 @@
     "pixelmatch": "^8.0.0",
     "pngjs": "7.0.0",
     "samlp": "^8.0.0",
-    "typescript": "^6.0.3",
+    "typescript": "^7.0.0",
     "uuid": "^14.0.0",
     "validator": "^13.15.35",
     "yaml": "^2.9.0"
