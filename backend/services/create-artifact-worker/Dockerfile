@@ -1,5 +1,5 @@
 ARG REGISTRY=docker.io
-FROM --platform=$BUILDPLATFORM ${REGISTRY}/library/golang:1.27.4 as builder
+FROM --platform=$BUILDPLATFORM ${REGISTRY}/library/golang:1.27.5 as builder
 ARG TARGETARCH
 ARG TARGETOS
 ARG BUILDFLAGS="-trimpath"
@@ -44,7 +44,7 @@ RUN \
   BUILDFLAGS="${BUILDFLAGS}" && \
   mkdir /var/cache/create-artifact-worker
 
-FROM ${REGISTRY}/library/alpine:3.25.0
+FROM ${REGISTRY}/library/alpine:3.25.1
 ARG TARGETARCH
 ARG TARGETOS
 ARG USER=65534:65534
