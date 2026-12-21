@@ -220,11 +220,11 @@
     {
       "matchManagers": ["npm"],
       "matchDepTypes": ["dependencies"],
-      "matchPackageNames": ["!/^@emotion/", "!/^@mui/"],
+      "matchPackageNames": ["!/^@base-ui/", "!/^@emotion/", "!/^@mui/"],
       "groupName": "npm-prod-dependencies"
     },
     {
-      "matchPackageNames": ["/^@emotion/", "/^@mui/"],
+      "matchPackageNames": ["/^@base-ui/", "/^@emotion/", "/^@mui/"],
       "groupName": "npm-mui"
     },
     {
