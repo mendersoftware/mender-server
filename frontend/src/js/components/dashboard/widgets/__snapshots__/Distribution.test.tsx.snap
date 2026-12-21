@@ -426,7 +426,7 @@ exports[`Distribution Component > renders correctly 1`] = `
             class="clickable emotion-10"
           >
             <div
-              class="MuiChartsSurface-root MuiChartsSurface-root emotion-11"
+              class="MuiChartsLayerContainer-root MuiChartsSurface-root emotion-11"
               role="none"
             >
               <div
