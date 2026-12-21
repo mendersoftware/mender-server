@@ -77,7 +77,15 @@ type DeviceAttribute struct {
 	Timestamp   *time.Time  `json:"timestamp,omitempty" bson:",omitempty"`
 }
 
-func (da DeviceAttribute) Validate() error {
+func (da DeviceAttribute) Validate(internal bool) error {
+	if internal {
+		return validation.ValidateStruct(&da,
+			validation.Field(&da.Name, validation.Required, validation.Length(1, 1024)),
+			validation.Field(&da.Scope, validation.Required, validation.Length(1, 1024)),
+			validation.Field(&da.Value, validation.By(validateDeviceAttrVal)),
+			validation.Field(&da.Timestamp, validation.Date(time.RFC3339)),
+		)
+	}
 	return validation.ValidateStruct(&da,
 		validation.Field(&da.Name, validation.Required, validation.By(rules.Name)),
 		validation.Field(&da.Description, validation.By(rules.Text)),
@@ -276,9 +284,9 @@ func (d DeviceAttributes) MarshalJSON() ([]byte, error) {
 	return json.Marshal([]DeviceAttribute(d))
 }
 
-func (d DeviceAttributes) Validate() error {
+func (d DeviceAttributes) Validate(internal bool) error {
 	for _, a := range d {
-		if err := a.Validate(); err != nil {
+		if err := a.Validate(internal); err != nil {
 			return err
 		}
 	}
