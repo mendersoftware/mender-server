@@ -150,7 +150,7 @@ class _TestAccessBase:
         devconn = mender_client.DeviceConnectManagementAPIApi(api_client=api_client)
 
         rsp = devconn.device_connect_management_playback_without_preload_content(
-            session_id="foo"
+            session_id=str(uuid.uuid4())
         )
 
         if forbid:

@@ -167,6 +167,9 @@ func (a *DeviceConnectInternalAPIAPIService) DeleteTenantExecute(r ApiDeleteTena
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tenantId) > 24 {
+		return nil, reportError("tenantId must have less than 24 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -495,6 +498,15 @@ func (a *DeviceConnectInternalAPIAPIService) DeviceConnectInternalCheckUpdateExe
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tenantId) > 24 {
+		return nil, reportError("tenantId must have less than 24 elements")
+	}
+	if strlen(r.deviceId) < 24 {
+		return nil, reportError("deviceId must have at least 24 elements")
+	}
+	if strlen(r.deviceId) > 36 {
+		return nil, reportError("deviceId must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -639,6 +651,15 @@ func (a *DeviceConnectInternalAPIAPIService) DeviceConnectInternalDecomissionDev
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tenantId) > 24 {
+		return nil, reportError("tenantId must have less than 24 elements")
+	}
+	if strlen(r.deviceId) < 24 {
+		return nil, reportError("deviceId must have at least 24 elements")
+	}
+	if strlen(r.deviceId) > 36 {
+		return nil, reportError("deviceId must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -752,6 +773,9 @@ func (a *DeviceConnectInternalAPIAPIService) DeviceConnectInternalProvisionDevic
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tenantId) > 24 {
+		return nil, reportError("tenantId must have less than 24 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{"application/json"}
@@ -876,6 +900,15 @@ func (a *DeviceConnectInternalAPIAPIService) DeviceConnectInternalSendInventoryE
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.tenantId) > 24 {
+		return nil, reportError("tenantId must have less than 24 elements")
+	}
+	if strlen(r.deviceId) < 24 {
+		return nil, reportError("deviceId must have at least 24 elements")
+	}
+	if strlen(r.deviceId) > 36 {
+		return nil, reportError("deviceId must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}

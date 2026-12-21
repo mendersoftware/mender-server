@@ -27,6 +27,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	validation "github.com/go-ozzo/ozzo-validation/v4"
 	"github.com/pkg/errors"
 	"github.com/vmihailenco/msgpack/v5"
 
@@ -34,6 +35,7 @@ import (
 	"github.com/mendersoftware/mender-server/pkg/identity"
 	"github.com/mendersoftware/mender-server/pkg/log"
 	"github.com/mendersoftware/mender-server/pkg/rest.utils"
+	"github.com/mendersoftware/mender-server/pkg/rules"
 	"github.com/mendersoftware/mender-server/pkg/stream"
 	"github.com/mendersoftware/mender-server/pkg/ws"
 	wsft "github.com/mendersoftware/mender-server/pkg/ws/filetransfer"
@@ -598,6 +600,11 @@ func (h ManagementController) DownloadFile(c *gin.Context) {
 		rest.RenderError(c, http.StatusUnauthorized, ErrMissingUserAuthentication)
 		return
 	}
+	deviceID, err := rest.PathParam(c, "deviceId", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	path := c.Request.URL.Query().Get(paramDownloadPath)
 	request := &model.DownloadFileRequest{
@@ -609,7 +616,7 @@ func (h ManagementController) DownloadFile(c *gin.Context) {
 		return
 	}
 
-	sess := model.NewSession(idata.Tenant, idata.Subject, c.Param("deviceId"))
+	sess := model.NewSession(idata.Tenant, idata.Subject, deviceID)
 
 	srcAddr := fmt.Sprintf("%s:%s", sess.TenantID, sess.ID)
 	ctxWithTimeout, cancel := context.WithTimeout(ctx, fileTransferTimeout)
@@ -1172,6 +1179,12 @@ func (h ManagementController) UploadFile(c *gin.Context) {
 		rest.RenderError(c, http.StatusUnauthorized, ErrMissingUserAuthentication)
 		return
 	}
+	deviceID, err := rest.PathParam(c, "deviceId", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
 	request, err := h.parseUploadFileRequest(c)
 	if err != nil {
 		rest.RenderError(c, http.StatusBadRequest, err)
@@ -1184,7 +1197,7 @@ func (h ManagementController) UploadFile(c *gin.Context) {
 
 	defer request.File.Close()
 
-	sess := model.NewSession(idata.Tenant, idata.Subject, c.Param("deviceId"))
+	sess := model.NewSession(idata.Tenant, idata.Subject, deviceID)
 
 	srcAddr := fmt.Sprintf("%s:%s", sess.TenantID, sess.ID)
 	ctxWithTimeout, cancel := context.WithTimeout(ctx, fileTransferTimeout)

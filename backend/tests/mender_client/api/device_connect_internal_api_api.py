@@ -16,7 +16,7 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictStr
+from pydantic import Field, field_validator
 from typing import Optional
 from typing_extensions import Annotated
 from mender_client.models.provision_device import ProvisionDevice
@@ -42,7 +42,7 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def delete_tenant(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -109,7 +109,7 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def delete_tenant_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -176,7 +176,7 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def delete_tenant_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -795,8 +795,8 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def device_connect_internal_check_update(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant the device belongs to.")],
-        device_id: Annotated[StrictStr, Field(description="ID for the target device.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant the device belongs to.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID for the target device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -869,8 +869,8 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def device_connect_internal_check_update_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant the device belongs to.")],
-        device_id: Annotated[StrictStr, Field(description="ID for the target device.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant the device belongs to.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID for the target device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -943,8 +943,8 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def device_connect_internal_check_update_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant the device belongs to.")],
-        device_id: Annotated[StrictStr, Field(description="ID for the target device.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant the device belongs to.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID for the target device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1079,8 +1079,8 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def device_connect_internal_decomission_device(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant the device belongs to.")],
-        device_id: Annotated[StrictStr, Field(description="ID of the target device.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant the device belongs to.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the target device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1150,8 +1150,8 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def device_connect_internal_decomission_device_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant the device belongs to.")],
-        device_id: Annotated[StrictStr, Field(description="ID of the target device.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant the device belongs to.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the target device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1221,8 +1221,8 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def device_connect_internal_decomission_device_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant the device belongs to.")],
-        device_id: Annotated[StrictStr, Field(description="ID of the target device.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant the device belongs to.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID of the target device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1354,7 +1354,7 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def device_connect_internal_provision_device(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant the device belongs to.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant the device belongs to.")],
         provision_device: Optional[ProvisionDevice] = None,
         _request_timeout: Union[
             None,
@@ -1426,7 +1426,7 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def device_connect_internal_provision_device_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant the device belongs to.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant the device belongs to.")],
         provision_device: Optional[ProvisionDevice] = None,
         _request_timeout: Union[
             None,
@@ -1498,7 +1498,7 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def device_connect_internal_provision_device_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant the device belongs to.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant the device belongs to.")],
         provision_device: Optional[ProvisionDevice] = None,
         _request_timeout: Union[
             None,
@@ -1645,8 +1645,8 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def device_connect_internal_send_inventory(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant the device belongs to.")],
-        device_id: Annotated[StrictStr, Field(description="ID for the target device.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant the device belongs to.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID for the target device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1719,8 +1719,8 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def device_connect_internal_send_inventory_with_http_info(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant the device belongs to.")],
-        device_id: Annotated[StrictStr, Field(description="ID for the target device.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant the device belongs to.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID for the target device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1793,8 +1793,8 @@ class DeviceConnectInternalAPIApi:
     @validate_call
     def device_connect_internal_send_inventory_without_preload_content(
         self,
-        tenant_id: Annotated[StrictStr, Field(description="ID of tenant the device belongs to.")],
-        device_id: Annotated[StrictStr, Field(description="ID for the target device.")],
+        tenant_id: Annotated[str, Field(strict=True, max_length=24, description="ID of tenant the device belongs to.")],
+        device_id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="ID for the target device.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
