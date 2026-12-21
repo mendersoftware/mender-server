@@ -262,8 +262,7 @@ export const DeviceGroups = () => {
                 View group
               </Button>
             ),
-            message: successMessage,
-            preventClickToCopy: true
+            message: successMessage
           })
         );
       }
