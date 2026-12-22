@@ -117,20 +117,19 @@ export const Past = props => {
           group: currentDeviceGroup,
           type: currentType
         })
-      ).then(({ payload }) => {
-        setLoading(false);
-        if (!payload) {
-          return;
-        }
-        const { total, deploymentIds } = payload[payload.length - 1];
-        if (total && !deploymentIds.length) {
-          // TODO: check if https://github.com/facebook/react/issues/34888 gets addressed and adjust
-          // eslint-disable-next-line react-hooks/immutability
-          return refreshPast(currentPage, currentPerPage, currentStartDate, currentEndDate, currentDeviceGroup);
-        }
-      });
+      )
+        .unwrap()
+        .then(({ total, deploymentIds }) => {
+          if (total && !deploymentIds.length) {
+            // TODO: check if https://github.com/facebook/react/issues/34888 gets addressed and adjust
+            // eslint-disable-next-line react-hooks/immutability
+            return refreshPast(currentPage, currentPerPage, currentStartDate, currentEndDate, currentDeviceGroup, currentType);
+          }
+        })
+        .catch(() => undefined)
+        .finally(() => setLoading(false));
     },
-    [deploymentType, deviceGroup, dispatch, dispatchedSetSnackbar, endDate, page, perPage, startDate]
+    [deploymentType, deviceGroup, dispatch, endDate, page, perPage, startDate]
   );
 
   useEffect(() => {
@@ -140,8 +139,8 @@ export const Past = props => {
       getDeploymentsByStatus({ status: type, page, perPage, startDate: roundedStartDate, endDate: roundedEndDate, group: deviceGroup, type: deploymentType })
     )
       .unwrap()
-      .then(deploymentsAction => {
-        const deploymentsList = deploymentsAction ? Object.values(deploymentsAction[0].payload) : [];
+      .then(({ deployments }) => {
+        const deploymentsList = Object.values(deployments);
         if (deploymentsList.length) {
           const newStartDate = new Date(deploymentsList[deploymentsList.length - 1].created);
           const { start } = getISOStringBoundaries(newStartDate);
