@@ -21,7 +21,7 @@ describe('DeploymentsList Component', () => {
     const { baseElement } = render(
       <DeploymentsList items={Object.values(defaultState.deployments.byId)} refreshItems={() => {}} type="pending" title="pending" />
     );
-    const view = baseElement.firstChild.firstChild;
+    const view = baseElement.firstChild?.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });

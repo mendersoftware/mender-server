@@ -11,10 +11,12 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // material ui
 import { Block as BlockIcon, CheckCircleOutlined as CheckCircleOutlineIcon, Refresh as RefreshIcon } from '@mui/icons-material';
+import type { AlertColor } from '@mui/material';
 import { Alert, Button, Tooltip, Typography } from '@mui/material';
 
 import BaseDrawer from '@northern.tech/common-ui/BaseDrawer';
@@ -25,6 +27,7 @@ import { ColumnWidthProvider, TwoColumnData } from '@northern.tech/common-ui/Two
 import LogDialog from '@northern.tech/common-ui/dialogs/Log';
 import storeActions from '@northern.tech/store/actions';
 import { AUDIT_LOGS_TYPES, DEPLOYMENT_STATES, DEPLOYMENT_TYPES, TIMEOUTS, deploymentStatesToSubstates, onboardingSteps } from '@northern.tech/store/constants';
+import type { Deployment } from '@northern.tech/store/deploymentsSlice';
 import {
   getDevicesById,
   getFeatures,
@@ -40,6 +43,7 @@ import {
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getAuditLogs, getDeploymentDevices, getDeviceLog, getSingleDeployment, getSoftware, updateDeploymentControlMap } from '@northern.tech/store/thunks';
 import { getDeploymentState, groupDeploymentStats, statCollector } from '@northern.tech/store/utils';
+import type { UpdateControlMap } from '@northern.tech/types/MenderTypes';
 import { formatTime } from '@northern.tech/utils/helpers';
 import copy from 'copy-to-clipboard';
 import pluralize from 'pluralize';
@@ -53,7 +57,12 @@ import RolloutSchedule from './deployment-report/RolloutSchedule';
 
 const { setSnackbar } = storeActions;
 
-export const DeploymentAbortButton = ({ deployment, setAborting }) => (
+interface DeploymentAbortButtonProps {
+  deployment: Deployment;
+  setAborting: (aborting: boolean) => void;
+}
+
+export const DeploymentAbortButton = ({ deployment, setAborting }: DeploymentAbortButtonProps) => (
   <Tooltip
     title="Devices that have not yet started the deployment will not start the deployment.&#10;Devices that have already completed the deployment are not affected by the abort.&#10;Devices that are in the middle of the deployment at the time of abort will finish deployment normally, but will perform a rollback."
     placement="bottom"
@@ -64,11 +73,16 @@ export const DeploymentAbortButton = ({ deployment, setAborting }) => (
   </Tooltip>
 );
 
-export const DeploymentStateNotification = ({ deployment, totalDeviceCount }) => {
+interface DeploymentStateNotificationProps {
+  deployment: Deployment;
+  totalDeviceCount: number;
+}
+
+export const DeploymentStateNotification = ({ deployment, totalDeviceCount }: DeploymentStateNotificationProps) => {
   const finished = deployment.finished || deployment.status === DEPLOYMENT_STATES.finished;
   const { failures, skipped, successes } = groupDeploymentStats(deployment, true);
   let content = getDeploymentState(deployment);
-  let color = 'info';
+  let color: AlertColor = 'info';
   if (finished) {
     const skippedNote = `${skipped} ${pluralize('devices', skipped)} skipped`;
     if (failures) {
@@ -90,12 +104,21 @@ export const DeploymentStateNotification = ({ deployment, totalDeviceCount }) =>
   );
 };
 
-export const DeploymentReport = ({ abort, onClose, past, retry, type, open }) => {
+interface DeploymentReportProps {
+  abort: (id: string) => void;
+  onClose: () => void;
+  open: boolean;
+  past?: boolean;
+  retry: (deployment: Deployment, deviceIds: string[]) => void;
+  type?: string | null;
+}
+
+export const DeploymentReport = ({ abort, onClose, past, retry, type, open }: DeploymentReportProps) => {
   const [aborting, setAborting] = useState(false);
   const [deviceId, setDeviceId] = useState('');
-  const rolloutSchedule = useRef();
-  const timer = useRef();
-  const onboardingTooltipAnchor = useRef();
+  const rolloutSchedule = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const onboardingTooltipAnchor = useRef<HTMLDivElement>(null);
   const dispatch = useAppDispatch();
   const { deployment, selectedDevices } = useAppSelector(getSelectedDeploymentData);
   const devicesById = useAppSelector(getDevicesById);
@@ -112,8 +135,8 @@ export const DeploymentReport = ({ abort, onClose, past, retry, type, open }) =>
 
   const { canAuditlog } = userCapabilities;
   const { hasAuditlogs } = tenantCapabilities;
-  const { devices = {}, device_count = 0, totalDeviceCount: totalDevices, statistics = {}, type: deploymentType } = deployment;
-  const { status: stats = {} } = statistics;
+  const { devices = {}, device_count = 0, totalDeviceCount: totalDevices, type: deploymentType } = deployment;
+  const stats: Record<string, number> = deployment.statistics?.status ?? {};
   const totalDeviceCount = totalDevices ?? device_count;
   const canAi = isHosted && (isPreview || hasAiEnabled);
 
@@ -132,7 +155,7 @@ export const DeploymentReport = ({ abort, onClose, past, retry, type, open }) =>
     const now = new Date();
     now.setSeconds(now.getSeconds() + TIMEOUTS.refreshDefault / TIMEOUTS.oneSecond);
     if (!deployment.finished || new Date(deployment.finished) > now) {
-      timer.current = past ? null : setInterval(refreshDeployment, TIMEOUTS.fiveSeconds);
+      timer.current = past ? undefined : setInterval(refreshDeployment, TIMEOUTS.fiveSeconds);
     }
     if ((deployment.type === DEPLOYMENT_TYPES.software || !software.compatible_types?.length) && deployment.artifact_name) {
       dispatch(getSoftware({ name: deployment.artifact_name, page: 1, perPage: 1 }));
@@ -188,7 +211,7 @@ export const DeploymentReport = ({ abort, onClose, past, retry, type, open }) =>
   const scrollToBottom = () => rolloutSchedule.current?.scrollIntoView({ behavior: 'smooth' });
 
   const viewLog = useCallback(
-    id => dispatch(getDeviceLog({ deploymentId: deployment.id, deviceId: id })).then(() => setDeviceId(id)),
+    (id: string) => dispatch(getDeviceLog({ deploymentId: deployment.id, deviceId: id })).then(() => setDeviceId(id)),
     [deployment.id, dispatch]
   );
 
@@ -201,7 +224,7 @@ export const DeploymentReport = ({ abort, onClose, past, retry, type, open }) =>
   const finished = deployment.finished || deployment.status === DEPLOYMENT_STATES.finished;
   const isConfigurationDeployment = deploymentType === DEPLOYMENT_TYPES.configuration;
   let config = {};
-  if (isConfigurationDeployment) {
+  if (isConfigurationDeployment && deployment.configuration) {
     try {
       config = JSON.parse(atob(deployment.configuration));
     } catch {
@@ -209,7 +232,7 @@ export const DeploymentReport = ({ abort, onClose, past, retry, type, open }) =>
     }
   }
 
-  const onUpdateControlChange = (updatedMap = {}) => {
+  const onUpdateControlChange = (updatedMap: UpdateControlMap) => {
     const { id, update_control_map = {} } = deployment;
     const { states } = update_control_map;
     const { states: updatedStates } = updatedMap;
@@ -219,14 +242,14 @@ export const DeploymentReport = ({ abort, onClose, past, retry, type, open }) =>
   const props = {
     canAi,
     deployment,
-    getDeploymentDevices: useCallback((...args) => dispatch(getDeploymentDevices(...args)), [dispatch]),
+    getDeploymentDevices: useCallback((options: Parameters<typeof getDeploymentDevices>[0]) => dispatch(getDeploymentDevices(options)), [dispatch]),
     idAttribute,
     selectedDevices,
     userCapabilities,
     totalDeviceCount,
     viewLog
   };
-  let onboardingComponent = null;
+  let onboardingComponent: ReactNode = null;
   if (!onboardingState.complete && onboardingTooltipAnchor.current && finished) {
     const anchor = {
       left: onboardingTooltipAnchor.current.offsetLeft + onboardingTooltipAnchor.current.offsetWidth + 55,

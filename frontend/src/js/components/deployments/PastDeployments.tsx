@@ -12,8 +12,10 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { FieldValues } from 'react-hook-form';
 
 // material ui
+import type { AutocompleteRenderInputParams } from '@mui/material';
 import { TextField, Typography, useMediaQuery, useTheme } from '@mui/material';
 
 import { Link } from '@northern.tech/common-ui/Link';
@@ -42,7 +44,7 @@ import utc from 'dayjs/plugin/utc';
 import historyImage from '../../../assets/img/history.png';
 import { getOnboardingComponentFor } from '../../utils/onboardingManager';
 import { DeploymentSize, DeploymentStatus } from './DeploymentItem';
-import type { ColumnHeader } from './DeploymentsList';
+import type { ColumnHeader, DeploymentsViewProps } from './DeploymentsList';
 import DeploymentsList, { defaultHeaders } from './DeploymentsList';
 import { defaultRefreshDeploymentsLength as refreshDeploymentsLength } from './constants';
 
@@ -69,19 +71,18 @@ const failureIndicators = [
   deploymentSubstates.incompatible_tier
 ];
 
-export const Past = props => {
-  const { createClick, isShowingDetails } = props;
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const size = useWindowSize();
+export const Past = ({ createClick, isShowingDetails, openReport }: DeploymentsViewProps) => {
+  // re-render on resize to reposition the onboarding tooltip anchored to the list
+  useWindowSize();
   const [tonight] = useState(getISOStringBoundaries(new Date()).end);
   const [loading, setLoading] = useState(false);
-  const deploymentsRef = useRef<HTMLElement>();
-  const timer = useRef();
+  const deploymentsRef = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
   const theme = useTheme();
   const isCompact = useMediaQuery(theme.breakpoints.down(1600));
 
   const dispatch = useAppDispatch();
-  const dispatchedSetSnackbar = useCallback((...args) => dispatch(setSnackbar(...args)), [dispatch]);
+  const dispatchedSetSnackbar = useCallback((...args: Parameters<typeof setSnackbar>) => dispatch(setSnackbar(...args)), [dispatch]);
 
   const { finished: pastSelectionState } = useAppSelector(getDeploymentsSelectionState);
   const past = useAppSelector(state => getMappedDeploymentSelection(state, type));
@@ -90,7 +91,7 @@ export const Past = props => {
   const devices = useAppSelector(getDevicesById);
   const groupNames = useAppSelector(getGroupNames);
 
-  const { endDate, page, perPage, search: deviceGroup, startDate, total: count, type: deploymentType } = pastSelectionState;
+  const { endDate, page, perPage, search: deviceGroup, startDate, total: count = 0, type: deploymentType } = pastSelectionState;
 
   /*
   / refresh only finished deployments
@@ -104,7 +105,7 @@ export const Past = props => {
       currentEndDate = endDate,
       currentDeviceGroup = deviceGroup,
       currentType = deploymentType
-    ) => {
+    ): Promise<void> => {
       const { start: roundedStartDate, end: roundedEndDate } = dateRangeToUnix(currentStartDate, currentEndDate);
       setLoading(true);
       return dispatch(
@@ -190,7 +191,7 @@ export const Past = props => {
   }
 
   const onFiltersChange = useCallback(
-    ({ endDate, group, startDate, type }) =>
+    ({ endDate, group, startDate, type }: FieldValues) =>
       dispatch(setDeploymentsState({ [DEPLOYMENT_STATES.finished]: { page: 1, search: group, type, startDate, endDate } })),
     [dispatch]
   );
@@ -209,7 +210,7 @@ export const Past = props => {
             componentProps: {
               ...autoCompleteProps,
               options: groupNames,
-              renderInput: params => <TextField {...params} placeholder="Group or device" />
+              renderInput: (params: AutocompleteRenderInputParams) => <TextField {...params} placeholder="Group or device" />
             }
           },
           {
@@ -237,8 +238,6 @@ export const Past = props => {
         {!loading && !!past.length && !!onboardingComponent && !isShowingDetails && onboardingComponent}
         {!!past.length && (
           <DeploymentsList
-            {...props}
-            componentClass="margin-left-small"
             count={count}
             devices={devices}
             headers={headers}
@@ -247,6 +246,7 @@ export const Past = props => {
             loading={loading}
             onChangePage={page => dispatch(setDeploymentsState({ [DEPLOYMENT_STATES.finished]: { page } }))}
             onChangeRowsPerPage={perPage => dispatch(setDeploymentsState({ [DEPLOYMENT_STATES.finished]: { page: 1, perPage } }))}
+            openReport={openReport}
             page={page}
             pageSize={perPage}
             rootRef={deploymentsRef}

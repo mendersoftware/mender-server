@@ -12,7 +12,9 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { render } from '@/testUtils';
+import { DEPLOYMENT_STATES, defaultStats } from '@northern.tech/store/constants';
 import { undefineds } from '@northern.tech/testing/mockData';
+import { vi } from 'vitest';
 
 import DeploymentItem from './DeploymentItem';
 import { defaultHeaders as columnHeaders } from './DeploymentsList';
@@ -26,22 +28,12 @@ describe('DeploymentItem Component', () => {
       created: '2019-01-01T13:30:00.000Z',
       artifacts: ['123'],
       device_count: 1,
-      statistics: {
-        status: {
-          downloading: 0,
-          decommissioned: 0,
-          failure: 0,
-          installing: 1,
-          noartifact: 0,
-          pending: 0,
-          rebooting: 0,
-          success: 0,
-          'already-installed': 0
-        }
-      }
+      devices: {},
+      statistics: { status: { ...defaultStats, installing: 1 } },
+      status: DEPLOYMENT_STATES.pending
     };
-    const { container } = render(<DeploymentItem columnHeaders={columnHeaders} deployment={deployment} type="progress" />);
-    expect(container.firstChild.firstChild).toMatchSnapshot();
+    const { container } = render(<DeploymentItem columnHeaders={columnHeaders} deployment={deployment} devices={{}} openReport={vi.fn()} type="progress" />);
+    expect(container.firstChild?.firstChild).toMatchSnapshot();
     expect(container).toEqual(expect.not.stringMatching(undefineds));
   });
 });
