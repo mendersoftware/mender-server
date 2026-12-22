@@ -35,7 +35,8 @@ const deploymentsState = {
         ...defaultState.deployments.byId.d1.devices,
         [defaultDeviceId]: {
           ...defaultState.deployments.byId.d1.devices[defaultDeviceId],
-          log: 'Sample deployment log content'
+          log: true,
+          logContent: 'Sample deployment log content'
         }
       }
     }
