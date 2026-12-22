@@ -97,13 +97,6 @@ const useStyles = makeStyles()(theme => ({
     '.filters-defined': {
       backgroundColor: alpha(theme.palette.primary.main, theme.palette.action.hoverOpacity)
     }
-  },
-  filterCommon: {
-    borderStyle: 'solid',
-    borderWidth: 1,
-    borderRadius: theme.shape.borderRadius,
-    borderColor: theme.palette.divider,
-    marginBottom: 10
   }
 }));
 
@@ -198,6 +191,7 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
   const [isInitialized, setIsInitialized] = useState(false);
   const [devicesInitialized, setDevicesInitialized] = useState(!!devices.length);
   const [showFilters, setShowFilters] = useState(false);
+  const filterButtonRef = useRef<HTMLButtonElement | null>(null);
   const [showCustomization, setShowCustomization] = useState(false);
   const [pendingTestDevice, setPendingTestDevice] = useState(null);
   const deviceListRef = useRef();
@@ -213,7 +207,6 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
     if (!filters.length && selectedGroup && groupFilters.length) {
       dispatch(setDeviceFilters(groupFilters));
     }
-    setShowFilters(!!filters.length);
     return () => {
       clearInterval(timer.current);
       dispatch(setDeviceListState({ selection: [] }));
@@ -436,6 +429,7 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
                 <Button
                   className={filters.length ? 'filters-defined' : ''}
                   onClick={() => setShowFilters(toggle)}
+                  ref={filterButtonRef}
                   startIcon={
                     <Badge color="primary" invisible={!hasHiddenFilterChanges} variant="dot">
                       <FilterListIcon />
@@ -451,7 +445,7 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
         </div>
         <ListOptions className={classes.filterButton} options={listOptionHandlers} title="Table options" />
       </div>
-      <Filters className={classes.filterCommon} onGroupClick={onGroupClick} open={showFilters} />
+      <Filters anchorEl={filterButtonRef.current} onClose={() => setShowFilters(false)} onGroupClick={onGroupClick} open={showFilters} />
       <Loader show={!isInitialized} />
       <div className="padding-bottom" ref={deviceListRef}>
         {devices.length > 0 ? (

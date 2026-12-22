@@ -24,10 +24,12 @@ const fileName = `${expectedArtifactName}.mender`;
 const rootfs = 'rootfs-image.version';
 const macPattern = /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/i;
 
-// rely on `.MuiCollapse-entered` as signal for animation completion to ensure the filters are actionable to prevent flakiness in slower CI browsers
+// the filters open in a popover - wait for it to be fully shown (incl. the grow transition) to ensure the filters are actionable in slower CI browsers
 const openFilters = async (page: Page) => {
   await page.getByRole('button', { name: /filters/i }).click();
-  await expect(page.locator('.MuiCollapse-root', { hasText: 'Device matching:' })).toHaveClass(/MuiCollapse-entered/);
+  const filterPopover = page.locator('.MuiPopover-paper', { hasText: 'Device matching:' });
+  await expect(filterPopover).toBeVisible();
+  await expect(filterPopover).toHaveCSS('opacity', '1');
 };
 
 const openDeviceDetails = (page: Page) => page.locator(`css=${selectors.deviceListItem} div:last-child`).last().click();

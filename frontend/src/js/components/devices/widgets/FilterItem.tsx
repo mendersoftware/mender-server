@@ -17,8 +17,8 @@ import type { FieldValues } from 'react-hook-form';
 import { useController, useFormContext, useWatch } from 'react-hook-form';
 
 // material ui
-import { CalendarMonth as CalendarIcon, Close as CloseIcon } from '@mui/icons-material';
-import { IconButton, InputAdornment, Popover, TextField } from '@mui/material';
+import { CalendarMonth as CalendarIcon } from '@mui/icons-material';
+import { IconButton, InputAdornment, Popover, TextField, inputBaseClasses } from '@mui/material';
 import type { DateView } from '@mui/x-date-pickers';
 import { DateCalendar } from '@mui/x-date-pickers';
 import { makeStyles } from 'tss-react/mui';
@@ -218,27 +218,23 @@ const filterNotifications = {
   name: <MenderHelpTooltip id={HELPTOOLTIPS.nameFilterTip.id} style={{ position: 'absolute', left: -50 }} />
 };
 
+// the inputs share a single row on wider screens, but stack and take up the full width on smaller ones
 const useStyles = makeStyles()(theme => ({
-  filter: {
-    flexWrap: 'wrap',
-    gap: theme.spacing(1.5),
-    [theme.breakpoints.down('xl')]: {
-      width: '100%'
-    }
-  },
-  filterItem: {
-    minWidth: 240
-  },
-  operator: {
-    minWidth: 0
-  },
-  valueFilter: {
+  root: {
     flexGrow: 1,
-    minWidth: 240,
-    [theme.breakpoints.up('xl')]: {
-      flexGrow: 0
-    }
-  }
+    [theme.breakpoints.down('md')]: { flexBasis: '100%' }
+  },
+  filter: {
+    display: 'grid',
+    flexGrow: 1,
+    gap: theme.spacing(1),
+    gridTemplateColumns: 'minmax(240px, 2fr) minmax(120px, 1fr) minmax(240px, 2fr)',
+    [theme.breakpoints.down('sm')]: { gridTemplateColumns: '1fr' },
+    [`& .${inputBaseClasses.root}`]: { minWidth: 0 }
+  },
+  // to enable the chip overflow
+  filterItem: { minWidth: 0 },
+  valueFilter: { minWidth: 0 }
 }));
 
 export const FilterItem = ({ attributes, enabledTiers, onSave, onSelect }) => {
@@ -318,9 +314,9 @@ export const FilterItem = ({ attributes, enabledTiers, onSave, onSelect }) => {
   };
 
   return (
-    <div className="flexbox align-items-start relative">
+    <div className={`flexbox align-items-start relative ${classes.root}`}>
       {filterNotifications[key]}
-      <div className={`flexbox margin-right-small ${classes.filter}`}>
+      <div className={classes.filter}>
         <AttributeAutoComplete
           attributes={attributes}
           className={classes.filterItem}
@@ -332,22 +328,16 @@ export const FilterItem = ({ attributes, enabledTiers, onSave, onSelect }) => {
           onSelect={updateFilterKey}
         />
         <ControlledSelect
-          className={classes.operator}
           // the helptext goes under the value input, so give way to the value error there
           helperText={!valueError && operatorHelpMessage && <span className="nowrap">{operatorHelpMessage}</span>}
           name="operator"
           onChange={() => isSubmitted && trigger('value')}
           options={Object.values(filterOptions)}
           selectionAttribute="key"
-          width={120}
+          width="100%"
         />
         {showValue && ValueInput && <ValueInput classes={classes} onKeyDown={onKeyDown} options={valueOptions} placeholder={valuePlaceholder} />}
       </div>
-      {isFilterDefined && (
-        <IconButton onClick={removeFilter} size="small">
-          <CloseIcon />
-        </IconButton>
-      )}
     </div>
   );
 };
