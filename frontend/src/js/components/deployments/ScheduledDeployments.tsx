@@ -11,6 +11,7 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { MouseEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Calendar, dayjsLocalizer } from 'react-big-calendar';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
@@ -133,10 +134,24 @@ const tabs = {
 
 const type = DEPLOYMENT_STATES.scheduled;
 
-export const Scheduled = ({ createClick, openReport, ...remainder }) => {
-  const [calendarEvents, setCalendarEvents] = useState([]);
+interface CalendarEvent {
+  allDay: boolean;
+  end: Date;
+  id: string;
+  start: Date;
+  title: string;
+}
+
+interface ScheduledProps {
+  createClick: () => void;
+  isShowingDetails?: boolean;
+  openReport: (type: string, id: string) => void;
+}
+
+export const Scheduled = ({ createClick, openReport }: ScheduledProps) => {
+  const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>([]);
   const [tabIndex, setTabIndex] = useState(tabs.list.index);
-  const timer = useRef();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { canDeploy } = useAppSelector(getUserCapabilities);
   const {
     scheduled: { total: count }
@@ -204,11 +219,10 @@ export const Scheduled = ({ createClick, openReport, ...remainder }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(items), tabIndex]);
 
-  const handleToggleChange = (_, newMode: string) => {
+  const handleToggleChange = (_: MouseEvent<HTMLElement>, newMode: string) => {
     setTabIndex(newMode);
   };
   const props = {
-    ...remainder,
     count,
     devices,
     idAttribute,

@@ -26,6 +26,7 @@ import type { SvgIconOwnProps } from '@mui/material';
 import { Button, LinearProgress, Typography } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
+import type { ColumnDefinition } from '@northern.tech/common-ui/DetailsTable';
 import DetailsTable from '@northern.tech/common-ui/DetailsTable';
 import DeviceIdentityDisplay from '@northern.tech/common-ui/DeviceIdentity';
 import FileSize from '@northern.tech/common-ui/FileSize';
@@ -35,12 +36,15 @@ import Pagination from '@northern.tech/common-ui/Pagination';
 import Time from '@northern.tech/common-ui/Time';
 import { TwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
 import MenderTooltip from '@northern.tech/common-ui/helptips/MenderTooltip';
+import type { IdAttribute } from '@northern.tech/store/constants';
 import {
   DEVICE_LIST_DEFAULTS,
   canAccess as canShow,
   deploymentStatesToSubstates,
   rootfsImageVersion as rootfsImageVersionAttribute
 } from '@northern.tech/store/constants';
+import type { Deployment, DeploymentDevice } from '@northern.tech/store/deploymentsSlice';
+import type { Device } from '@northern.tech/store/devicesSlice';
 import { generateReleasesPath } from '@northern.tech/store/locationutils';
 import { formatTime } from '@northern.tech/utils/helpers';
 
@@ -81,7 +85,25 @@ const stateInfoMap: Record<string, StateInfoEntry> = {
   success: { title: 'Success', color: statusColorMap.success, icon: CheckIcon }
 };
 
-const SoftwareLink = ({ canReadReleases, softwareName }) =>
+// the deployment's view of a device, merged with the inventory data of the device if it is known (see getSelectedDeploymentData)
+type ReportDevice = DeploymentDevice & Partial<Pick<Device, 'attributes'>>;
+
+type UserCapabilities = { canReadReleases: boolean };
+
+interface DeviceListItem {
+  canAi?: boolean;
+  device: ReportDevice;
+  id: string;
+  idAttribute: IdAttribute;
+  userCapabilities: UserCapabilities;
+  viewLog?: (id: string) => void;
+}
+
+type DeviceListColumn = ColumnDefinition<DeviceListItem, { idAttribute: IdAttribute }> & {
+  canShow: (options: { deployment: Partial<Deployment> }) => boolean;
+};
+
+const SoftwareLink = ({ canReadReleases, softwareName }: { canReadReleases: boolean; softwareName?: string }) =>
   softwareName ? (
     canReadReleases ? (
       <Link style={{ fontWeight: 'initial' }} to={generateReleasesPath({ pageState: { selectedRelease: softwareName } })}>
@@ -94,11 +116,11 @@ const SoftwareLink = ({ canReadReleases, softwareName }) =>
     '-'
   );
 
-const deviceListColumns = [
+const deviceListColumns: DeviceListColumn[] = [
   {
     key: 'idAttribute',
     title: 'id',
-    renderTitle: ({ idAttribute }) => idAttribute.attribute,
+    renderTitle: extras => extras?.idAttribute.attribute,
     render: ({ device }) => (
       <Link to={`/devices?id=${device.id}`}>
         <DeviceIdentityDisplay device={device} isEditable={false} />
@@ -109,9 +131,8 @@ const deviceListColumns = [
   {
     key: 'device-type',
     title: 'Device Type',
-    render: ({ device }) => {
-      const { attributes = {} } = device;
-      const { device_type: deviceTypes = [] } = attributes;
+    render: ({ device: { attributes } }) => {
+      const deviceTypes = attributes?.device_type ?? [];
       return deviceTypes.length ? deviceTypes.join(',') : '-';
     },
     canShow
@@ -119,20 +140,17 @@ const deviceListColumns = [
   {
     key: 'current-artifact',
     title: 'Current artifact',
-    render: ({ device: { attributes = {} }, userCapabilities: { canReadReleases } }) => {
-      const { artifact_name: softwareName } = attributes;
-      return <SoftwareLink canReadReleases={canReadReleases} softwareName={softwareName} />;
-    },
+    render: ({ device: { attributes }, userCapabilities: { canReadReleases } }) => (
+      <SoftwareLink canReadReleases={canReadReleases} softwareName={attributes?.artifact_name} />
+    ),
     canShow
   },
   {
     key: 'current-software',
     title: 'Current software',
-    render: ({ device: { attributes = {} }, userCapabilities: { canReadReleases } }) => {
-      const { [rootfsImageVersionAttribute]: rootfsImageVersion } = attributes;
-      const softwareName = rootfsImageVersion;
-      return <SoftwareLink canReadReleases={canReadReleases} softwareName={softwareName} />;
-    },
+    render: ({ device: { attributes }, userCapabilities: { canReadReleases } }) => (
+      <SoftwareLink canReadReleases={canReadReleases} softwareName={attributes?.[rootfsImageVersionAttribute] as string | undefined} />
+    ),
     canShow
   },
   { key: 'started', title: 'Started', render: ({ device: { started } }) => <Time value={formatTime(started)} />, sortable: false, canShow },
@@ -140,10 +158,7 @@ const deviceListColumns = [
   {
     key: 'artifact_size',
     title: 'Artifact size',
-    render: ({ device: { image = {} } }) => {
-      const { size } = image;
-      return <FileSize fileSize={size} />;
-    },
+    render: ({ device: { image } }) => <FileSize fileSize={image?.size ?? 0} />,
     sortable: false,
     canShow
   },
@@ -163,7 +178,7 @@ const deviceListColumns = [
   {
     key: 'attempts',
     title: 'Attempts',
-    render: ({ device: { attempts, retries } }) => `${attempts || 1} / ${retries + 1}`,
+    render: ({ device: { attempts, retries = 0 } }) => `${attempts || 1} / ${retries + 1}`,
     canShow: ({ deployment: { retries } }) => !!retries
   },
   {
@@ -194,7 +209,7 @@ const deviceListColumns = [
     title: '',
     render: ({ canAi, device: { id, log }, viewLog }) =>
       log ? (
-        <Button className="nowrap" color="info" variant="outlined" endIcon={canAi ? <AutoAwesomeIcon /> : null} onClick={() => viewLog(id)} size="small">
+        <Button className="nowrap" color="info" variant="outlined" endIcon={canAi ? <AutoAwesomeIcon /> : null} onClick={() => viewLog?.(id)} size="small">
           View log
         </Button>
       ) : null,
@@ -202,12 +217,30 @@ const deviceListColumns = [
   }
 ];
 
-export const DeploymentDeviceList = ({ canAi, deployment, getDeploymentDevices, idAttribute, selectedDevices, userCapabilities, viewLog }) => {
+interface DeploymentDeviceListProps {
+  canAi?: boolean;
+  deployment: Partial<Deployment>;
+  getDeploymentDevices: (options: { id: string; page: number; perPage: number }) => Promise<unknown>;
+  idAttribute: IdAttribute;
+  selectedDevices: ReportDevice[];
+  userCapabilities: UserCapabilities;
+  viewLog?: (id: string) => void;
+}
+
+export const DeploymentDeviceList = ({
+  canAi,
+  deployment,
+  getDeploymentDevices,
+  idAttribute,
+  selectedDevices,
+  userCapabilities,
+  viewLog
+}: DeploymentDeviceListProps) => {
   const [currentPage, setCurrentPage] = useState(defaultPage);
   const [isLoading, setIsLoading] = useState(false);
   const [perPage, setPerPage] = useState(10);
-  const { device_count = 0, totalDeviceCount: totalDevices, statistics = {} } = deployment;
-  const totalSize = statistics.total_size ?? 0;
+  const { device_count = 0, totalDeviceCount: totalDevices, statistics } = deployment;
+  const totalSize = statistics?.total_size ?? 0;
   const totalDeviceCount = totalDevices ?? device_count;
   const { classes } = useStyles();
 
@@ -222,10 +255,10 @@ export const DeploymentDeviceList = ({ canAi, deployment, getDeploymentDevices, 
     setIsLoading(true);
     getDeploymentDevices({ id: deployment.id, page: currentPage, perPage }).then(() => setIsLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPage, deployment.id, deployment.status, getDeploymentDevices, JSON.stringify(statistics.status), perPage]);
+  }, [currentPage, deployment.id, deployment.status, getDeploymentDevices, JSON.stringify(statistics?.status), perPage]);
 
   const columns = deviceListColumns.filter(column => column.canShow({ deployment })).map(column => ({ ...column, extras: { idAttribute } }));
-  const items = selectedDevices.map(device => ({ canAi, device, id: device.id, idAttribute, userCapabilities, viewLog }));
+  const items: DeviceListItem[] = selectedDevices.map(device => ({ canAi, device, id: device.id, idAttribute, userCapabilities, viewLog }));
   return (
     <>
       <DetailsTable className={classes.table} columns={columns} items={items} />
