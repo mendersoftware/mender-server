@@ -31,6 +31,7 @@ import {
   getIdAttribute,
   getIsPreview,
   getOnboardingState,
+  getSelectedDeploymentCreator,
   getSelectedDeploymentData,
   getSoftwareById,
   getTenantCapabilities,
@@ -106,15 +107,8 @@ export const DeploymentReport = ({ abort, onClose, past, retry, type, open }) =>
   const tenantCapabilities = useAppSelector(getTenantCapabilities);
   const userCapabilities = useAppSelector(getUserCapabilities);
   const onboardingState = useAppSelector(getOnboardingState);
-  // we can't filter by auditlog action via the api, so
-  // - fall back to the following filter
-  // - hope the deployment creation event is retrieved with the call to auditlogs api on report open
-  // - otherwise no creator will be shown
-  const { actor = {} } =
-    useAppSelector(state =>
-      state.organization.auditlog.events.find(event => event.object.id === state.deployments.selectionState.selectedId && event.action === 'create')
-    ) || {};
-  const creator = actor.email;
+  // relies on the deployment creation event being part of the auditlog retrieval on report open, otherwise no creator will be shown
+  const creator = useAppSelector(getSelectedDeploymentCreator);
 
   const { canAuditlog } = userCapabilities;
   const { hasAuditlogs } = tenantCapabilities;
