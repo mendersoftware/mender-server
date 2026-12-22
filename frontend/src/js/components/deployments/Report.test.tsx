@@ -55,9 +55,7 @@ describe('DeploymentReport Component', () => {
     const ui = <DeploymentReport abort={vi.fn()} onClose={vi.fn()} retry={vi.fn()} type="finished" open={true} />; // default render happens with empty version information, so it defaults to 'next' and shows the ai log button
     const { asFragment } = render(ui, { preloadedState: { ...defaultState, deployments: deploymentsState } });
     act(() => vi.advanceTimersByTime(TIMEOUTS.fiveSeconds));
-    const view = prettyDOM(asFragment().childNodes[1], 100000, { highlight: false })
-      .replace(/(:?aria-labelledby|id)=":.*:"/g, '')
-      .replace(/\\/g, '');
+    const view = prettyDOM(asFragment().childNodes[1] as Element, 100000, { highlight: false });
     expect(view).toMatchSnapshot();
   });
   it('renders correctly for phased inprogress', async () => {
@@ -73,9 +71,7 @@ describe('DeploymentReport Component', () => {
         }
       }
     });
-    const view = prettyDOM(asFragment().childNodes[1], 100000, { highlight: false })
-      .replace(/(:?aria-labelledby|id)=":.*:"/g, '')
-      .replace(/\\/g, '');
+    const view = prettyDOM(asFragment().childNodes[1] as Element, 100000, { highlight: false });
     expect(view).toMatchSnapshot();
   });
 

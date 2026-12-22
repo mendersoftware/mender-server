@@ -65,9 +65,7 @@ const getRow = (text: string) => within(screen.getByText(text).closest('.auditlo
 describe('AuditlogsList Component', () => {
   it('renders correctly', async () => {
     const { baseElement } = renderList();
-    const view = prettyDOM(baseElement.firstChild, 100000, { highlight: false })
-      .replace(/(:?aria-labelledby|id)=":.*:"/g, '')
-      .replace(/\\/g, '');
+    const view = prettyDOM(baseElement.firstChild as Element, 100000, { highlight: false });
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });
