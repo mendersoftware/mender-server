@@ -80,14 +80,15 @@ export const DeploymentStatus = ({ className = '', deployment }: { className?: s
   );
   if (finished) {
     statusDescription = <div>Finished {!!phaseStats.failures && <span className="failures">with failures</span>}</div>;
-  } else if (status === 'paused' && phaseStats.paused > 0) {
+  } else if (phaseStats.paused > 0) {
     // based on the order of the possible pause states we find the furthest possible and use that as the current pause state - if applicable
     const currentPauseState = Object.keys(pauseMap)
       .reverse()
       .find(key => stats[key] > 0);
     statusDescription = (
       <>
-        {deploymentDisplayStates[status]} ({pauseMap[currentPauseState].title})
+        {deploymentDisplayStates.paused}
+        {currentPauseState && ` (${pauseMap[currentPauseState].title})`}
       </>
     );
   }
