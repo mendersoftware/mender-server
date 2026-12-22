@@ -17,7 +17,6 @@ import { Paper, Typography } from '@mui/material';
 
 import { Link } from '@northern.tech/common-ui/Link';
 import Loader from '@northern.tech/common-ui/Loader';
-import storeActions from '@northern.tech/store/actions';
 import { DEPLOYMENT_STATES, onboardingSteps } from '@northern.tech/store/constants';
 import {
   getDeploymentsByStatus as getDeploymentsByStatusSelector,
@@ -32,13 +31,10 @@ import {
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeploymentsByStatus, setDeploymentsState } from '@northern.tech/store/thunks';
 import { useWindowSize } from '@northern.tech/utils/resizehook';
-import { clearAllRetryTimers, clearRetryTimer, setRetryTimer } from '@northern.tech/utils/retrytimer';
 
 import { getOnboardingComponentFor } from '../../utils/onboardingManager';
 import DeploymentsList from './DeploymentsList';
 import { defaultRefreshDeploymentsLength as refreshDeploymentsLength } from './constants';
-
-const { setSnackbar } = storeActions;
 
 export const minimalRefreshDeploymentsLength = 2000;
 
@@ -57,7 +53,6 @@ export const Progress = ({ createClick, ...remainder }) => {
   const selectionState = useAppSelector(getDeploymentsSelectionState);
   const devices = useAppSelector(getDevicesById);
   const dispatch = useAppDispatch();
-  const dispatchedSetSnackbar = useCallback((...args) => dispatch(setSnackbar(...args)), [dispatch]);
 
   const { page: progressPage, perPage: progressPerPage } = selectionState.inprogress;
   const { page: pendingPage, perPage: pendingPerPage } = selectionState.pending;
@@ -76,17 +71,18 @@ export const Progress = ({ createClick, ...remainder }) => {
       const { page, perPage } = selectionState[deploymentStatus];
       return dispatch(getDeploymentsByStatus({ status: deploymentStatus, page, perPage }))
         .then(({ payload }) => {
-          clearRetryTimer(deploymentStatus, dispatchedSetSnackbar);
+          if (!payload) {
+            return;
+          }
           const { total, deploymentIds } = payload[payload.length - 1];
           if (total && !deploymentIds.length) {
             return refreshDeployments(deploymentStatus);
           }
         })
-        .catch(err => setRetryTimer(err, 'deployments', `Couldn't load deployments.`, refreshDeploymentsLength, dispatchedSetSnackbar))
         .finally(() => setDoneLoading(true));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dispatch, dispatchedSetSnackbar, pendingPage, pendingPerPage, progressPage, progressPerPage]
+    [dispatch, pendingPage, pendingPerPage, progressPage, progressPerPage]
   );
 
   const setupDeploymentsRefresh = useCallback(
@@ -112,13 +108,6 @@ export const Progress = ({ createClick, ...remainder }) => {
       clearTimeout(dynamicTimer.current);
     },
     []
-  );
-
-  useEffect(
-    () => () => {
-      clearAllRetryTimers(dispatchedSetSnackbar);
-    },
-    [dispatchedSetSnackbar]
   );
 
   useEffect(() => {

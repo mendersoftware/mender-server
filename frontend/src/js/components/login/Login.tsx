@@ -22,11 +22,10 @@ import { Link } from '@northern.tech/common-ui/Link';
 import PageTitle from '@northern.tech/common-ui/PageTitle';
 import storeActions from '@northern.tech/store/actions';
 import { getToken } from '@northern.tech/store/auth';
-import { TIMEOUTS, useradmApiUrl } from '@northern.tech/store/constants';
+import { useradmApiUrl } from '@northern.tech/store/constants';
 import { getCurrentUser, getFeatures, getIsEnterprise } from '@northern.tech/store/selectors';
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { loginUser, logoutUser } from '@northern.tech/store/thunks';
-import { clearAllRetryTimers } from '@northern.tech/utils/retrytimer';
 import Cookies from 'universal-cookie';
 
 import LoginLogo from '../../../assets/img/loginlogo.svg';
@@ -139,13 +138,12 @@ export const Login = () => {
   const { classes } = useStyles();
 
   useEffect(() => {
-    clearAllRetryTimers(message => dispatch(setSnackbar(message)));
     if (getToken()) {
       dispatch(logoutUser());
     }
     const loginError = cookies.get('error');
     if (loginError) {
-      dispatch(setSnackbar({ message: loginError, autoHideDuration: TIMEOUTS.refreshDefault }));
+      dispatch(setSnackbar({ message: loginError, severity: 'error' }));
       cookies.remove('error');
     }
     return () => {

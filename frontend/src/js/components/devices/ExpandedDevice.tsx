@@ -138,7 +138,7 @@ export const ExpandedDevice = ({ actionCallbacks, deviceId, onClose, setDetailsT
   const copyLinkToClipboard = () => {
     const location = window.location.href.substring(0, window.location.href.indexOf('/devices') + '/devices'.length);
     copy(`${location}?id=${deviceId}`);
-    setSnackbar('Link copied to clipboard');
+    dispatch(setSnackbar('Link copied to clipboard'));
   };
 
   const scrollToMonitor = () => setDetailsTab('monitor');

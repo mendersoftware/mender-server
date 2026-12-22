@@ -65,7 +65,7 @@ export const TwoFactorAuthSetup = ({ needsVerification, setShowNotice }) => {
         if (state === twoFAStates.unverified) {
           dispatch(get2FAQRCode());
         } else if (state === twoFAStates.enabled) {
-          setSnackbar('Two Factor authentication set up successfully.');
+          dispatch(setSnackbar('Two Factor authentication set up successfully.'));
         }
       });
     },

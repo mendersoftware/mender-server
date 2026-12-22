@@ -17,7 +17,6 @@ import { Typography } from '@mui/material';
 
 import { Link } from '@northern.tech/common-ui/Link';
 import Loader from '@northern.tech/common-ui/Loader';
-import storeActions from '@northern.tech/store/actions';
 import { DEPLOYMENT_ROUTES, DEPLOYMENT_STATES, TIMEOUTS, deploymentDisplayStates, onboardingSteps } from '@northern.tech/store/constants';
 import {
   DEPLOYMENT_CUTOFF,
@@ -30,13 +29,10 @@ import {
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeploymentsByStatus } from '@northern.tech/store/thunks';
 import { useWindowSize } from '@northern.tech/utils/resizehook';
-import { clearAllRetryTimers, setRetryTimer } from '@northern.tech/utils/retrytimer';
 
 import { getOnboardingComponentFor } from '../../utils/onboardingManager';
 import { BaseDeploymentsWidget, CompletedDeployments } from './widgets/Deployments';
 import RedirectionWidget from './widgets/RedirectionWidget';
-
-const { setSnackbar } = storeActions;
 
 const refreshDeploymentsLength = 30000;
 
@@ -49,7 +45,6 @@ const stateMap = {
 
 export const Deployments = ({ className = '', clickHandle }) => {
   const dispatch = useAppDispatch();
-  const setSnackbarDispatched = useCallback(message => dispatch(setSnackbar(message)), [dispatch]);
   const { canDeploy } = useAppSelector(getUserCapabilities);
   const { total: deploymentsCount, ...deployments } = useAppSelector(getRecentDeployments);
   const onboardingState = useAppSelector(getOnboardingState);
@@ -64,22 +59,20 @@ export const Deployments = ({ className = '', clickHandle }) => {
 
   const getDeployments = useCallback(
     () =>
-      Promise.all(Object.keys(stateMap).map(status => dispatch(getDeploymentsByStatus({ status, page: 1, perPage: DEPLOYMENT_CUTOFF }))))
-        .catch(err => setRetryTimer(err, 'deployments', `Couldn't load deployments.`, refreshDeploymentsLength, setSnackbarDispatched))
-        .finally(() => setLoading(false)),
-    [dispatch, setSnackbarDispatched]
+      Promise.all(Object.keys(stateMap).map(status => dispatch(getDeploymentsByStatus({ status, page: 1, perPage: DEPLOYMENT_CUTOFF })))).finally(() =>
+        setLoading(false)
+      ),
+    [dispatch]
   );
 
   useEffect(() => {
-    clearAllRetryTimers(setSnackbarDispatched);
     clearInterval(timer.current);
     timer.current = setInterval(getDeployments, refreshDeploymentsLength);
     getDeployments();
     return () => {
       clearInterval(timer.current);
-      clearAllRetryTimers(setSnackbarDispatched);
     };
-  }, [getDeployments, setSnackbarDispatched]);
+  }, [getDeployments]);
 
   useEffect(() => {
     timeoutTimer.current = setTimeout(() => setLoading(false), TIMEOUTS.debounceDefault);

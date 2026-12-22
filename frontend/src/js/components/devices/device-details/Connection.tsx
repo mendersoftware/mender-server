@@ -161,7 +161,7 @@ export const DeviceConnection = ({ device }) => {
   const onDownloadClick = useCallback(
     path => {
       setDownloadPath(path);
-      dispatch(setSnackbar('Downloading file'));
+      dispatch(setSnackbar({ message: 'Downloading file', autoHideDuration: null }));
       dispatch(getDeviceFileDownloadLink({ deviceId: device.id, path }))
         .unwrap()
         .then(address => {

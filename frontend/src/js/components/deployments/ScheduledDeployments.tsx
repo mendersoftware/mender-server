@@ -21,7 +21,6 @@ import { makeStyles } from 'tss-react/mui';
 
 import { DefaultUpgradeNotification } from '@northern.tech/common-ui/EnterpriseNotification';
 import { Link } from '@northern.tech/common-ui/Link';
-import storeActions from '@northern.tech/store/actions';
 import { DEPLOYMENT_STATES } from '@northern.tech/store/constants';
 import {
   getDeploymentsByStatus as getDeploymentsByStatusSelector,
@@ -35,15 +34,12 @@ import {
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeploymentsByStatus, setDeploymentsState } from '@northern.tech/store/thunks';
 import { isDarkMode } from '@northern.tech/store/utils';
-import { clearAllRetryTimers, clearRetryTimer, setRetryTimer } from '@northern.tech/utils/retrytimer';
 import dayjs from 'dayjs';
 
 import { DeploymentDeviceCount, DeploymentEndTime, DeploymentPhases, DeploymentStartTime } from './DeploymentItem';
 import type { ColumnHeader } from './DeploymentsList';
 import DeploymentsList, { defaultHeaders } from './DeploymentsList';
 import { defaultRefreshDeploymentsLength as refreshDeploymentsLength } from './constants';
-
-const { setSnackbar } = storeActions;
 
 const useStyles = makeStyles()(theme => {
   const greyShade = isDarkMode(theme.palette.mode) ? theme.palette.grey[300] : theme.palette.grey[500];
@@ -151,23 +147,22 @@ export const Scheduled = ({ createClick, openReport, ...remainder }) => {
   const { scheduled: scheduledState } = useAppSelector(getDeploymentsSelectionState);
   const items = useAppSelector(state => getMappedDeploymentSelection(state, type));
   const dispatch = useAppDispatch();
-  const dispatchedSetSnackbar = useCallback((...args) => dispatch(setSnackbar(...args)), [dispatch]);
   const { classes } = useStyles();
 
   const { page, perPage } = scheduledState;
 
   const refreshDeployments = useCallback(
     () =>
-      dispatch(getDeploymentsByStatus({ status: DEPLOYMENT_STATES.scheduled, page, perPage }))
-        .then(({ payload }) => {
-          clearRetryTimer(type, dispatchedSetSnackbar);
-          const { total, deploymentIds } = payload[payload.length - 1];
-          if (total && !deploymentIds.length) {
-            return refreshDeployments();
-          }
-        })
-        .catch(err => setRetryTimer(err, 'deployments', `Couldn't load deployments.`, refreshDeploymentsLength, dispatchedSetSnackbar)),
-    [dispatch, dispatchedSetSnackbar, page, perPage]
+      dispatch(getDeploymentsByStatus({ status: DEPLOYMENT_STATES.scheduled, page, perPage })).then(({ payload }) => {
+        if (!payload) {
+          return;
+        }
+        const { total, deploymentIds } = payload[payload.length - 1];
+        if (total && !deploymentIds.length) {
+          return refreshDeployments();
+        }
+      }),
+    [dispatch, page, perPage]
   );
 
   useEffect(() => {
@@ -175,10 +170,7 @@ export const Scheduled = ({ createClick, openReport, ...remainder }) => {
       return;
     }
     refreshDeployments();
-    return () => {
-      clearAllRetryTimers(dispatchedSetSnackbar);
-    };
-  }, [dispatchedSetSnackbar, isEnterprise, refreshDeployments]);
+  }, [isEnterprise, refreshDeployments]);
 
   useEffect(() => {
     if (!isEnterprise) {

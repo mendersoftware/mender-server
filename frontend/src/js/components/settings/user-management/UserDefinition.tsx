@@ -101,6 +101,7 @@ export const UserDefinition = ({ currentUser, hasMultitenancy, isEnterprise, onC
 
   const { classes } = useStyles();
   const dispatch = useAppDispatch();
+  const dispatchedSetSnackbar = useCallback((message: string) => dispatch(setSnackbar(message)), [dispatch]);
 
   const [currentEmail, setCurrentEmail] = useState('');
   const [emailInvalid, setEmailInvalid] = useState(false);
@@ -218,7 +219,7 @@ export const UserDefinition = ({ currentUser, hasMultitenancy, isEnterprise, onC
     <BaseDrawer onClose={onCancel} open={!!id} size="md" slotProps={{ header: { title: `User information for ${email}` } }}>
       {hasMultitenancy && userNotVerified && <EmailVerificationWarning className="margin-top-small" action="change another user’s email" />}
       <ContentSection title="Sign-in & security">
-        <TwoColumnData data={hasMultitenancy ? signInData : { 'User ID': id }} setSnackbar={setSnackbar} />
+        <TwoColumnData data={hasMultitenancy ? signInData : { 'User ID': id }} setSnackbar={dispatchedSetSnackbar} />
 
         {!hasMultitenancy && (
           <>
