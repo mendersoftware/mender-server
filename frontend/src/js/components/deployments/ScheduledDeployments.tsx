@@ -40,6 +40,7 @@ import { DeploymentDeviceCount, DeploymentEndTime, DeploymentPhases, DeploymentS
 import type { ColumnHeader } from './DeploymentsList';
 import DeploymentsList, { defaultHeaders } from './DeploymentsList';
 import { defaultRefreshDeploymentsLength as refreshDeploymentsLength } from './constants';
+import { getDeploymentStartTime } from './progress/utils';
 
 const useStyles = makeStyles()(theme => {
   const greyShade = isDarkMode(theme.palette.mode) ? theme.palette.grey[300] : theme.palette.grey[500];
@@ -188,14 +189,9 @@ export const Scheduled = ({ createClick, openReport, ...remainder }) => {
       return;
     }
     const calendarEvents = items.map(deployment => {
-      const start = new Date(deployment.start_ts || deployment.phases ? deployment.phases[0].start_ts : deployment.created);
-      let endDate = start;
-      if (deployment.phases && deployment.phases.length && deployment.phases[deployment.phases.length - 1].end_ts) {
-        endDate = new Date(deployment.phases[deployment.phases.length - 1].end_ts);
-      } else if (deployment.filter?.id) {
-        // calendar doesn't support never ending events so we arbitrarly set one year
-        endDate = dayjs(start).add(1, 'year').toDate();
-      }
+      const start = new Date(getDeploymentStartTime(deployment) ?? deployment.created);
+      // deployments have no end time, but calendar doesn't support never ending events, so for dynamic group deployments we arbitrarily set one year
+      const endDate = deployment.filter?.id ? dayjs(start).add(1, 'year').toDate() : start;
       return {
         allDay: !deployment.filter?.id,
         id: deployment.id,
