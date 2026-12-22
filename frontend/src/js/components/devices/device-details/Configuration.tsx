@@ -158,7 +158,7 @@ export const DeviceConfiguration = ({ defaultConfig = {}, device: { id: deviceId
   const [showConfigImport, setShowConfigImport] = useState(false);
   const [showLog, setShowLog] = useState(false);
   const [updateFailed, setUpdateFailed] = useState();
-  const [updateLog, setUpdateLog] = useState();
+  const [updateLog, setUpdateLog] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const dispatch = useAppDispatch();
   const deploymentTimer = useRef(null);
@@ -172,8 +172,9 @@ export const DeviceConfiguration = ({ defaultConfig = {}, device: { id: deviceId
   }, [JSON.stringify(config), JSON.stringify(changedConfig), isEditingConfig, isUpdatingConfig, updateFailed]);
 
   useEffect(() => {
-    if (deployment.devices && deployment.devices[device.id]?.log) {
-      setUpdateLog(deployment.devices[device.id].log);
+    const logContent = deployment.devices?.[device.id]?.logContent;
+    if (logContent) {
+      setUpdateLog(logContent);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(deployment.devices), device.id]);
@@ -337,7 +338,8 @@ export const DeviceConfiguration = ({ defaultConfig = {}, device: { id: deviceId
     );
   }
   if (isUpdatingConfig || updateFailed) {
-    const hasLog = deployment.devices && deployment.devices[device.id]?.log;
+    const deploymentDevice = deployment.devices?.[device.id];
+    const hasLog = !!(deploymentDevice?.log || deploymentDevice?.logContent);
     footer = (
       <>
         <div className="flexbox align-items-center padding-small">
