@@ -35,9 +35,7 @@ describe('DeviceList Component', () => {
       />
     );
     // special snapshot handling here to work around unstable ids in mui code...
-    const view = prettyDOM(baseElement.firstChild, 100000, { highlight: false })
-      .replace(/(:?aria-labelledby|id)=":.*:"/g, '')
-      .replace(/\\/g, '');
+    const view = prettyDOM(baseElement.firstChild as Element, 100000, { highlight: false });
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });
