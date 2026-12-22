@@ -1778,7 +1778,9 @@ exports[`App Component > is embedded in working providers 1`] = `
               <div>
                 <p
                   class="MuiTypography-root MuiTypography-body1 emotion-27"
-                />
+                >
+                  r1
+                </p>
                 <p
                   class="MuiTypography-root MuiTypography-body2 emotion-68"
                   title="Test"
@@ -1899,7 +1901,9 @@ exports[`App Component > is embedded in working providers 1`] = `
               <div>
                 <p
                   class="MuiTypography-root MuiTypography-body1 emotion-27"
-                />
+                >
+                  r1
+                </p>
                 <p
                   class="MuiTypography-root MuiTypography-body2 emotion-68"
                   title="Test"
@@ -2031,7 +2035,9 @@ exports[`App Component > is embedded in working providers 1`] = `
                   <div>
                     <p
                       class="MuiTypography-root MuiTypography-body1 emotion-27"
-                    />
+                    >
+                      r1
+                    </p>
                     <p
                       class="MuiTypography-root MuiTypography-body2 emotion-68"
                       title="Test"
