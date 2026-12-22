@@ -70,15 +70,13 @@ export const Progress = ({ createClick, ...remainder }) => {
     deploymentStatus => {
       const { page, perPage } = selectionState[deploymentStatus];
       return dispatch(getDeploymentsByStatus({ status: deploymentStatus, page, perPage }))
-        .then(({ payload }) => {
-          if (!payload) {
-            return;
-          }
-          const { total, deploymentIds } = payload[payload.length - 1];
+        .unwrap()
+        .then(({ total, deploymentIds }) => {
           if (total && !deploymentIds.length) {
             return refreshDeployments(deploymentStatus);
           }
         })
+        .catch(() => undefined)
         .finally(() => setDoneLoading(true));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -152,16 +152,16 @@ export const Scheduled = ({ createClick, openReport, ...remainder }) => {
   const { page, perPage } = scheduledState;
 
   const refreshDeployments = useCallback(
-    () =>
-      dispatch(getDeploymentsByStatus({ status: DEPLOYMENT_STATES.scheduled, page, perPage })).then(({ payload }) => {
-        if (!payload) {
-          return;
-        }
-        const { total, deploymentIds } = payload[payload.length - 1];
-        if (total && !deploymentIds.length) {
-          return refreshDeployments();
-        }
-      }),
+    (): Promise<void> =>
+      dispatch(getDeploymentsByStatus({ status: DEPLOYMENT_STATES.scheduled, page, perPage }))
+        .unwrap()
+        .then(({ total, deploymentIds }) => {
+          if (total && !deploymentIds.length) {
+            return refreshDeployments();
+          }
+        })
+        // the store already notifies about the error
+        .catch(() => undefined),
     [dispatch, page, perPage]
   );
 
