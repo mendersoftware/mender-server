@@ -34,6 +34,7 @@
 "@testing-library/react","MIT","https://github.com/testing-library/react-testing-library"
 "@testing-library/user-event","MIT","https://github.com/testing-library/user-event"
 "@types/node","MIT","https://github.com/DefinitelyTyped/DefinitelyTyped"
+"@types/react-big-calendar","MIT","https://github.com/DefinitelyTyped/DefinitelyTyped"
 "@types/react-dom","MIT","https://github.com/DefinitelyTyped/DefinitelyTyped"
 "@types/react","MIT","https://github.com/DefinitelyTyped/DefinitelyTyped"
 "@types/validator","MIT","https://github.com/DefinitelyTyped/DefinitelyTyped"
