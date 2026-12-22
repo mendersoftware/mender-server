@@ -150,8 +150,8 @@ const deviceListColumns = [
   {
     key: 'delta',
     title: '',
-    render: ({ device: { isDelta } }) =>
-      isDelta ? (
+    render: ({ device: { delta_job_id } }) =>
+      delta_job_id ? (
         <MenderTooltip placement="bottom" title="Device is enabled for delta updates">
           <DeltaIcon />
         </MenderTooltip>
