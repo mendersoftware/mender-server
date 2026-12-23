@@ -220,7 +220,7 @@ export const Deployments = ({ device }) => {
       {showsDeploymentLogForId && deployment && (
         <LogDialog
           context={{ device: device.id, releaseName: deployment.artifact_name, date: deployment.finished }}
-          logData={deployment.devices?.[device.id]?.log}
+          logData={deployment.devices?.[device.id]?.logContent}
           onClose={() => setShowsDeploymentLogForId('')}
         >
           {canAi && <AiLogAnalysis deployment={deployment} deviceId={device.id} />}

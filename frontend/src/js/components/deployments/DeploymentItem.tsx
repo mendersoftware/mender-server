@@ -11,13 +11,14 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 
 // material ui
 import { Typography } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
 import FileSize from '@northern.tech/common-ui/FileSize';
+import type { RelativeTimeProps } from '@northern.tech/common-ui/Time';
 import { RelativeTime } from '@northern.tech/common-ui/Time';
 import { TwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
 import { DEPLOYMENT_STATES, DEPLOYMENT_TYPES } from '@northern.tech/store/constants';
@@ -36,7 +37,7 @@ interface ColumnComponentProps {
   className: string;
   deployment: Deployment;
   devicesById: Record<string, unknown>;
-  direction: string;
+  direction: RelativeTimeProps['shouldCount'];
   idAttribute: IdAttribute | string;
   started: string;
   wrappingClass: string;
@@ -83,7 +84,7 @@ export const DeploymentStartTime = ({ className, direction = 'both', started }: 
 
 export const DeploymentSize = ({ deployment: { statistics } }: Pick<ColumnComponentProps, 'deployment'>) => (
   <Typography variant="body2" className="align-right">
-    {statistics.total_size ? <FileSize fileSize={statistics.total_size} component="span" /> : '-'}
+    {statistics?.total_size ? <FileSize fileSize={statistics.total_size} component="span" /> : '-'}
   </Typography>
 );
 
@@ -151,10 +152,10 @@ export const DeploymentItemCompact = ({
   const { classes } = useStyles();
 
   // Find the progress column to render it separately
-  const { renderer: ProgressColumn, props: progressProps, title: progressTitle } = columnHeaders.find(col => col.renderer === DeploymentProgress) || {};
+  const progressColumn = columnHeaders.find(col => col.renderer === DeploymentProgress);
   const otherColumns = columnHeaders.filter(col => col.renderer !== DeploymentProgress);
 
-  const deploymentInfo = otherColumns.reduce((accu, column) => {
+  const deploymentInfo = otherColumns.reduce<Record<string, ReactNode>>((accu, column) => {
     const ColumnComponent = column.renderer;
     accu[column.title] = (
       <ColumnComponent
@@ -169,7 +170,8 @@ export const DeploymentItemCompact = ({
     );
     return accu;
   }, {});
-  if (ProgressColumn) {
+  if (progressColumn) {
+    const { renderer: ProgressColumn, props: progressProps, title: progressTitle } = progressColumn;
     deploymentInfo[progressTitle] = (
       <div className={classes.compactProgress}>
         <ProgressColumn deployment={deployment} {...progressProps} />

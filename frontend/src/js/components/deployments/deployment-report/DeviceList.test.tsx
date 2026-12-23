@@ -39,9 +39,7 @@ describe('ProgressDeviceList Component', () => {
     await act(async () => vi.advanceTimersByTime(5000));
     await waitFor(() => rerender(ui));
 
-    const view = prettyDOM(asFragment().childNodes[1], 100000, { highlight: false })
-      .replace(/(:?aria-labelledby|id)=":.*:"/g, '')
-      .replace(/\\/g, '');
+    const view = prettyDOM(asFragment().childNodes[1] as Element, 100000, { highlight: false });
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });

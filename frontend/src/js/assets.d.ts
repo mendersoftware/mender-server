@@ -32,3 +32,6 @@ declare module '*.jpg' {
   const url: string;
   export default url;
 }
+
+// stylesheets are only imported for their side effects (bundled by rspack)
+declare module '*.css';

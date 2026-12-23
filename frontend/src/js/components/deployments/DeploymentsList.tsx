@@ -84,17 +84,16 @@ const useStyles = makeStyles()(theme => ({
   }
 }));
 
-interface DeploymentsListProps extends DeploymentItemProps {
+interface DeploymentsListProps extends Pick<DeploymentItemProps, 'devices' | 'idAttribute' | 'isEnterprise' | 'openReport' | 'type'> {
   count: number;
   headers?: ColumnHeader[];
   items: Deployment[];
   loading?: boolean;
-  onChangePage?: (page: number) => void;
-  onChangeRowsPerPage?: (perPage: number) => void;
-  openReport: (type: string, id: string) => void;
+  onChangePage: (page: number) => void;
+  onChangeRowsPerPage: (perPage: number) => void;
   page?: number;
   pageSize?: number;
-  rootRef?: RefObject<HTMLElement>;
+  rootRef?: RefObject<HTMLDivElement | null>;
   showPagination?: boolean;
 }
 
@@ -105,12 +104,12 @@ export const DeploymentsList = ({
   idAttribute,
   isEnterprise,
   items,
-  loading,
+  loading = false,
   openReport,
   onChangePage,
   onChangeRowsPerPage,
   page,
-  pageSize,
+  pageSize = defaultRowsPerPage,
   rootRef,
   showPagination,
   type
@@ -151,7 +150,7 @@ export const DeploymentsList = ({
       <div className="flexbox">
         {(count > items.length || items.length > defaultRowsPerPage || showPagination) && (
           <Pagination
-            classes={{ toolbar: 'padding-left-none', spacer: 'flexbox no-basis' }}
+            classes={{ toolbar: 'padding-left-none' }}
             className="margin-top-none"
             count={count}
             rowsPerPage={pageSize}

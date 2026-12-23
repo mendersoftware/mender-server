@@ -11,15 +11,19 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { ReactNode } from 'react';
+
 import { Pause as PauseIcon, ArrowDropDownCircleOutlined as ScrollDownIcon } from '@mui/icons-material';
 import { alpha, tableCellClasses, tableRowClasses } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
 import DetailsTable from '@northern.tech/common-ui/DetailsTable';
+import type { ColumnDefinition } from '@northern.tech/common-ui/DetailsTable';
 import { Link } from '@northern.tech/common-ui/Link';
 import { SynchronizedTwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
 import { deploymentDisplayStates, pauseMap } from '@northern.tech/store/constants';
 import type { Deployment } from '@northern.tech/store/deploymentsSlice';
+import type { DeploymentStats } from '@northern.tech/store/utils';
 import { groupDeploymentStats, isDarkMode } from '@northern.tech/store/utils';
 
 const useStyles = makeStyles()(theme => ({
@@ -35,17 +39,32 @@ const useStyles = makeStyles()(theme => ({
   scrollDown: { marginLeft: theme.spacing() }
 }));
 
-const nonPhaseStates = ['failure', 'finished', 'scheduled', 'success'];
+interface StatusRow {
+  deviceCount: number;
+  phaseStats: DeploymentStats;
+  statusDescription: ReactNode;
+}
 
-const statusColumns = [
+const phaseStatKeys: (keyof DeploymentStats)[] = ['skipped', 'paused', 'pending', 'inprogress', 'successes', 'failures'];
+
+const statusColumns: ColumnDefinition<StatusRow>[] = [
   { key: 'status', title: 'Status', cellProps: { style: { width: '100%' } }, render: ({ statusDescription }) => statusDescription },
   { key: 'deviceCount', title: '# devices', cellProps: { align: 'right' }, render: ({ deviceCount }) => deviceCount },
-  ...Object.entries(deploymentDisplayStates)
-    .filter(([key]) => !nonPhaseStates.includes(key))
-    .map(([key, title]) => ({ key, title, cellProps: { align: 'right' }, render: ({ phaseStats }) => phaseStats[key].toLocaleString() }))
+  ...phaseStatKeys.map<ColumnDefinition<StatusRow>>(key => ({
+    key,
+    title: deploymentDisplayStates[key],
+    cellProps: { align: 'right' },
+    render: ({ phaseStats }) => (phaseStats[key] ?? 0).toLocaleString()
+  }))
 ];
 
-export const DeploymentPhaseNotification = ({ className = '', deployment = {}, onReviewClick }) => {
+interface DeploymentPhaseNotificationProps {
+  className?: string;
+  deployment?: Partial<Deployment>;
+  onReviewClick?: () => void;
+}
+
+export const DeploymentPhaseNotification = ({ className = '', deployment = {}, onReviewClick }: DeploymentPhaseNotificationProps) => {
   const { classes } = useStyles();
   const { paused } = groupDeploymentStats(deployment);
   if (paused === 0) {
@@ -68,8 +87,8 @@ export const DeploymentPhaseNotification = ({ className = '', deployment = {}, o
 
 export const DeploymentStatus = ({ className = '', deployment }: { className?: string; deployment: Deployment }) => {
   const { classes } = useStyles();
-  const { device_count = 0, filter, finished, max_devices, retries = 0, status = 'pending', statistics = {} } = deployment;
-  const { status: stats = {} } = statistics;
+  const { device_count = 0, filter, finished, max_devices, retries = 0, status = 'pending' } = deployment;
+  const stats: Record<string, number> = deployment.statistics?.status ?? {};
   const phaseStats = groupDeploymentStats(deployment, true);
 
   let statusDescription = (
@@ -80,19 +99,20 @@ export const DeploymentStatus = ({ className = '', deployment }: { className?: s
   );
   if (finished) {
     statusDescription = <div>Finished {!!phaseStats.failures && <span className="failures">with failures</span>}</div>;
-  } else if (status === 'paused' && phaseStats.paused > 0) {
+  } else if (phaseStats.paused > 0) {
     // based on the order of the possible pause states we find the furthest possible and use that as the current pause state - if applicable
     const currentPauseState = Object.keys(pauseMap)
       .reverse()
       .find(key => stats[key] > 0);
     statusDescription = (
       <>
-        {deploymentDisplayStates[status]} ({pauseMap[currentPauseState].title})
+        {deploymentDisplayStates.paused}
+        {currentPauseState && ` (${pauseMap[currentPauseState].title})`}
       </>
     );
   }
 
-  const statsBasedDeviceCount = Object.values(phaseStats).reduce((sum, count) => sum + count, 0);
+  const statsBasedDeviceCount = Object.values(phaseStats).reduce<number>((sum, count = 0) => sum + count, 0);
 
   const maxDevices = filter?.name ? max_devices : max_devices || device_count;
 

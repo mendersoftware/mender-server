@@ -13,14 +13,13 @@
 //    limitations under the License.
 import { render } from '@/testUtils';
 import { undefineds } from '@northern.tech/testing/mockData';
-import { vi } from 'vitest';
 
 import DeploymentStatus from './DeploymentStatus';
 
 describe('DeploymentStatus Component', () => {
   it('renders correctly', async () => {
-    const { baseElement } = render(<DeploymentStatus refreshStatus={vi.fn()} />);
-    const view = baseElement.firstChild.firstChild;
+    const { baseElement } = render(<DeploymentStatus />);
+    const view = baseElement.firstChild?.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });

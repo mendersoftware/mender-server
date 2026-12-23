@@ -43,8 +43,8 @@ const preloadedState = {
 
 describe('ScheduledDeployments Component', () => {
   it('renders correctly', async () => {
-    const { baseElement } = render(<ScheduledDeployments />, { preloadedState });
-    const view = baseElement.firstChild.firstChild;
+    const { baseElement } = render(<ScheduledDeployments createClick={vi.fn()} openReport={vi.fn()} />, { preloadedState });
+    const view = baseElement.firstChild?.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });

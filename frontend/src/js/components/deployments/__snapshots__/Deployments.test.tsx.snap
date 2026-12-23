@@ -593,7 +593,10 @@ exports[`Deployments Component > renders correctly 1`] = `
           >
             <p
               class="MuiTypography-root MuiTypography-body2 text-overflow emotion-21"
-            />
+              title="r1"
+            >
+              r1
+            </p>
             <p
               class="MuiTypography-root MuiTypography-body2 text-overflow emotion-21"
               title="Test"
@@ -885,7 +888,10 @@ exports[`Deployments Component > renders correctly 1`] = `
           >
             <p
               class="MuiTypography-root MuiTypography-body2 text-overflow emotion-23"
-            />
+              title="r1"
+            >
+              r1
+            </p>
             <p
               class="MuiTypography-root MuiTypography-body2 text-overflow emotion-23"
               title="Test"
