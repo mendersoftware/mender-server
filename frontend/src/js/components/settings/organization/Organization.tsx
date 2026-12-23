@@ -50,6 +50,7 @@ import dayjs from 'dayjs';
 import { SSOConfig } from './SSOConfig';
 
 const useStyles = makeStyles()(() => ({
+  firstItem: { '&.settings-item-base': { marginTop: 0 } },
   tenantToken: { wordWrap: 'break-word' },
   widthLimit: {
     [`.${textFieldClasses.root},.${formControlClasses.root}`]: { width: settingsFieldWidths.large },
@@ -180,7 +181,12 @@ export const Organization = () => {
   return (
     <SettingsSection className={classes.widthLimit} title="Organization">
       <div className="flexbox column">
-        <SettingsItem title="Organization ID" secondary={tenantId} sideBarContent={<CopyTextToClipboard notify={false} token={tenantId} />} />
+        <SettingsItem
+          classes={{ base: classes.firstItem, content: '', main: '' }}
+          title="Organization ID"
+          secondary={tenantId}
+          sideBarContent={<CopyTextToClipboard notify={false} token={tenantId} />}
+        />
         <SettingsItem title="Organization name" secondary={orgName} sideBarContent={<CopyTextToClipboard notify={false} token={orgName} />} />
         {canAddDevices && (
           <SettingsItem

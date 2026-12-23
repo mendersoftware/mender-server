@@ -40,6 +40,7 @@ import { BillingDetails } from './BillingDetails';
 dayjs.extend(relativeTime);
 
 const useStyles = makeStyles()(theme => ({
+  firstItem: { '&.settings-item-base': { marginTop: 0 } },
   fullWidthUpgrade: {
     '&.settings-item-main-content': {
       gridTemplateColumns: '1fr'
@@ -204,6 +205,7 @@ export const Billing = () => {
   const billing = useAppSelector(getBillingProfile);
   const { addons = [], plan: currentPlan = PLANS.os.id, trial: isTrial, trial_expiration } = organization;
   const dispatch = useAppDispatch();
+  const { classes } = useStyles();
 
   const planName = PLANS[currentPlan].name;
 
@@ -234,6 +236,7 @@ export const Billing = () => {
     <SettingsSection title="Billing">
       <div className="flexbox column">
         <SettingsItem
+          classes={{ base: classes.firstItem, content: '', main: '' }}
           title="Current plan"
           secondary={<PlanDescriptor plan={planName} isTrial={isTrial} trialExpiration={trial_expiration} deviceLimits={deviceLimits} />}
         />
