@@ -39,11 +39,15 @@ exports[`MyOrganization Component > renders correctly 1`] = `
   margin-top: 40px;
 }
 
-.emotion-5 {
-  gap: 8px;
+.emotion-5.settings-item-base {
+  margin-top: 0;
 }
 
 .emotion-6 {
+  gap: 8px;
+}
+
+.emotion-7 {
   margin: 0;
   font-family: "Roboto","Helvetica","Arial",sans-serif;
   font-weight: 400;
@@ -52,7 +56,7 @@ exports[`MyOrganization Component > renders correctly 1`] = `
   letter-spacing: 0.00938em;
 }
 
-.emotion-7 {
+.emotion-8 {
   -webkit-align-items: baseline;
   -webkit-box-align: baseline;
   -ms-flex-align: baseline;
@@ -62,7 +66,7 @@ exports[`MyOrganization Component > renders correctly 1`] = `
   grid-column-gap: 16px;
 }
 
-.emotion-8 {
+.emotion-9 {
   margin: 0;
   font-family: "Roboto","Helvetica","Arial",sans-serif;
   font-weight: 400;
@@ -71,7 +75,7 @@ exports[`MyOrganization Component > renders correctly 1`] = `
   letter-spacing: 0.01071em;
 }
 
-.emotion-9 {
+.emotion-10 {
   display: -webkit-inline-box;
   display: -webkit-inline-flex;
   display: -ms-inline-flexbox;
@@ -128,37 +132,37 @@ exports[`MyOrganization Component > renders correctly 1`] = `
   --variant-containedBg: #0288d1;
 }
 
-.emotion-9::-moz-focus-inner {
+.emotion-10::-moz-focus-inner {
   border-style: none;
 }
 
-.emotion-9.Mui-disabled {
+.emotion-10.Mui-disabled {
   pointer-events: none;
   cursor: default;
 }
 
 @media print {
-  .emotion-9 {
+  .emotion-10 {
     -webkit-print-color-adjust: exact;
     color-adjust: exact;
   }
 }
 
-.emotion-9:hover {
+.emotion-10:hover {
   -webkit-text-decoration: none;
   text-decoration: none;
 }
 
-.emotion-9.Mui-disabled {
+.emotion-10.Mui-disabled {
   color: rgba(0, 0, 0, 0.26);
 }
 
-.emotion-9.Mui-disabled {
+.emotion-10.Mui-disabled {
   border: 1px solid rgba(0, 0, 0, 0.12);
 }
 
 @media (hover: hover) {
-  .emotion-9:hover {
+  .emotion-10:hover {
     --variant-containedBg: #01579b;
     --variant-textBg: rgba(2, 136, 209, 0.04);
     --variant-outlinedBorder: #0288d1;
@@ -166,7 +170,7 @@ exports[`MyOrganization Component > renders correctly 1`] = `
   }
 }
 
-.emotion-10 {
+.emotion-11 {
   display: inherit;
   -webkit-align-items: center;
   -webkit-box-align: center;
@@ -176,17 +180,17 @@ exports[`MyOrganization Component > renders correctly 1`] = `
   margin-left: -4px;
 }
 
-.emotion-10::before {
+.emotion-11::before {
   content: "\\200b";
   width: 0;
   overflow: hidden;
 }
 
-.emotion-10>*:nth-of-type(1) {
+.emotion-11>*:nth-of-type(1) {
   font-size: 20px;
 }
 
-.emotion-11 {
+.emotion-12 {
   -webkit-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
@@ -203,11 +207,11 @@ exports[`MyOrganization Component > renders correctly 1`] = `
   font-size: 1.5rem;
 }
 
-.emotion-25 {
+.emotion-26 {
   word-wrap: break-word;
 }
 
-.emotion-36 {
+.emotion-37 {
   display: -webkit-inline-box;
   display: -webkit-inline-flex;
   display: -ms-inline-flexbox;
@@ -262,33 +266,33 @@ exports[`MyOrganization Component > renders correctly 1`] = `
   --variant-containedBg: #1976d2;
 }
 
-.emotion-36::-moz-focus-inner {
+.emotion-37::-moz-focus-inner {
   border-style: none;
 }
 
-.emotion-36.Mui-disabled {
+.emotion-37.Mui-disabled {
   pointer-events: none;
   cursor: default;
 }
 
 @media print {
-  .emotion-36 {
+  .emotion-37 {
     -webkit-print-color-adjust: exact;
     color-adjust: exact;
   }
 }
 
-.emotion-36:hover {
+.emotion-37:hover {
   -webkit-text-decoration: none;
   text-decoration: none;
 }
 
-.emotion-36.Mui-disabled {
+.emotion-37.Mui-disabled {
   color: rgba(0, 0, 0, 0.26);
 }
 
 @media (hover: hover) {
-  .emotion-36:hover {
+  .emotion-37:hover {
     --variant-containedBg: #1565c0;
     --variant-textBg: rgba(25, 118, 210, 0.04);
     --variant-outlinedBorder: #1976d2;
@@ -320,36 +324,36 @@ exports[`MyOrganization Component > renders correctly 1`] = `
           class="flexbox column"
         >
           <div
-            class="flexbox column settings-item-base emotion-4 "
+            class="flexbox column settings-item-base emotion-4 emotion-5"
           >
             <div
-              class="flexbox column settings-item-content emotion-5 "
+              class="flexbox column settings-item-content emotion-6 "
             >
               <h6
-                class="MuiTypography-root MuiTypography-subtitle1 capitalized-start emotion-6"
+                class="MuiTypography-root MuiTypography-subtitle1 capitalized-start emotion-7"
               >
                 Organization ID
               </h6>
               <div
-                class="settings-item-main-content emotion-7 "
+                class="settings-item-main-content emotion-8 "
               >
                 <div
-                  class="MuiTypography-root MuiTypography-body2 emotion-8"
+                  class="MuiTypography-root MuiTypography-body2 emotion-9"
                 >
                   6afb62f48cfaf505efbbe6b7
                 </div>
                 <div>
                   <button
-                    class="MuiButtonBase-root MuiButton-root MuiButton-outlined MuiButton-sizeMedium MuiButton-colorInfo emotion-9"
+                    class="MuiButtonBase-root MuiButton-root MuiButton-outlined MuiButton-sizeMedium MuiButton-colorInfo emotion-10"
                     tabindex="0"
                     type="button"
                   >
                     <span
-                      class="MuiButton-icon MuiButton-startIcon emotion-10"
+                      class="MuiButton-icon MuiButton-startIcon emotion-11"
                     >
                       <svg
                         aria-hidden="true"
-                        class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium emotion-11"
+                        class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium emotion-12"
                         data-testid="FileCopyIcon"
                         focusable="false"
                         viewBox="0 0 24 24"
@@ -369,33 +373,33 @@ exports[`MyOrganization Component > renders correctly 1`] = `
             class="flexbox column settings-item-base emotion-4 "
           >
             <div
-              class="flexbox column settings-item-content emotion-5 "
+              class="flexbox column settings-item-content emotion-6 "
             >
               <h6
-                class="MuiTypography-root MuiTypography-subtitle1 capitalized-start emotion-6"
+                class="MuiTypography-root MuiTypography-subtitle1 capitalized-start emotion-7"
               >
                 Organization name
               </h6>
               <div
-                class="settings-item-main-content emotion-7 "
+                class="settings-item-main-content emotion-8 "
               >
                 <div
-                  class="MuiTypography-root MuiTypography-body2 emotion-8"
+                  class="MuiTypography-root MuiTypography-body2 emotion-9"
                 >
                   test
                 </div>
                 <div>
                   <button
-                    class="MuiButtonBase-root MuiButton-root MuiButton-outlined MuiButton-sizeMedium MuiButton-colorInfo emotion-9"
+                    class="MuiButtonBase-root MuiButton-root MuiButton-outlined MuiButton-sizeMedium MuiButton-colorInfo emotion-10"
                     tabindex="0"
                     type="button"
                   >
                     <span
-                      class="MuiButton-icon MuiButton-startIcon emotion-10"
+                      class="MuiButton-icon MuiButton-startIcon emotion-11"
                     >
                       <svg
                         aria-hidden="true"
-                        class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium emotion-11"
+                        class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium emotion-12"
                         data-testid="FileCopyIcon"
                         focusable="false"
                         viewBox="0 0 24 24"
@@ -415,23 +419,23 @@ exports[`MyOrganization Component > renders correctly 1`] = `
             class="flexbox column settings-item-base emotion-4 "
           >
             <div
-              class="flexbox column settings-item-content emotion-5 "
+              class="flexbox column settings-item-content emotion-6 "
             >
               <h6
-                class="MuiTypography-root MuiTypography-subtitle1 capitalized-start emotion-6"
+                class="MuiTypography-root MuiTypography-subtitle1 capitalized-start emotion-7"
               >
                 Organization token
               </h6>
               <p
-                class="MuiTypography-root MuiTypography-body2 capitalized-start emotion-8"
+                class="MuiTypography-root MuiTypography-body2 capitalized-start emotion-9"
               >
                 The token is unique for your organization and ensures that only devices that you own are able to connect to your account.
               </p>
               <div
-                class="settings-item-main-content emotion-7 emotion-25"
+                class="settings-item-main-content emotion-8 emotion-26"
               >
                 <div
-                  class="MuiTypography-root MuiTypography-body2 emotion-8"
+                  class="MuiTypography-root MuiTypography-body2 emotion-9"
                 >
                   <div
                     class="tenant-token-text"
@@ -448,16 +452,16 @@ exports[`MyOrganization Component > renders correctly 1`] = `
                 </div>
                 <div>
                   <button
-                    class="MuiButtonBase-root MuiButton-root MuiButton-outlined MuiButton-sizeMedium MuiButton-colorInfo emotion-9"
+                    class="MuiButtonBase-root MuiButton-root MuiButton-outlined MuiButton-sizeMedium MuiButton-colorInfo emotion-10"
                     tabindex="0"
                     type="button"
                   >
                     <span
-                      class="MuiButton-icon MuiButton-startIcon emotion-10"
+                      class="MuiButton-icon MuiButton-startIcon emotion-11"
                     >
                       <svg
                         aria-hidden="true"
-                        class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium emotion-11"
+                        class="MuiSvgIcon-root MuiSvgIcon-fontSizeMedium emotion-12"
                         data-testid="FileCopyIcon"
                         focusable="false"
                         viewBox="0 0 24 24"
@@ -477,30 +481,30 @@ exports[`MyOrganization Component > renders correctly 1`] = `
             class="flexbox column settings-item-base emotion-4 "
           >
             <div
-              class="flexbox column settings-item-content emotion-5 "
+              class="flexbox column settings-item-content emotion-6 "
             >
               <div
                 class="flexbox align-items-center gap-small"
               >
                 <h6
-                  class="MuiTypography-root MuiTypography-subtitle1 emotion-6"
+                  class="MuiTypography-root MuiTypography-subtitle1 emotion-7"
                 >
                   Single Sign-On
                 </h6>
               </div>
               <p
-                class="MuiTypography-root MuiTypography-body2 capitalized-start emotion-8"
+                class="MuiTypography-root MuiTypography-body2 capitalized-start emotion-9"
               >
                 Allow users to sign in with your company’s identity provider.
               </p>
               <div
-                class="settings-item-main-content emotion-7 "
+                class="settings-item-main-content emotion-8 "
               >
                 <div
-                  class="MuiTypography-root MuiTypography-body2 emotion-8"
+                  class="MuiTypography-root MuiTypography-body2 emotion-9"
                 >
                   <button
-                    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-36"
+                    class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-37"
                     tabindex="0"
                     type="button"
                   >
