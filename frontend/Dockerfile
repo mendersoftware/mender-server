@@ -14,7 +14,7 @@ ENV SENTRY_URL=$SENTRY_URL
 RUN --mount=type=secret,id=sentryAuthToken export SENTRY_AUTH_TOKEN=$(cat /run/secrets/sentryAuthToken) && npm run build
 RUN gzip -r -k dist/*
 
-FROM ${REGISTRY}/nginxinc/nginx-unprivileged:1.31.2-alpine3.23-slim AS unprivileged
+FROM ${REGISTRY}/nginx/nginx-unprivileged:1.31.11-alpine-slim AS unprivileged
 EXPOSE 8090
 WORKDIR /var/www/mender-gui/dist
 ARG GIT_COMMIT_TAG
