@@ -217,28 +217,6 @@ func (db *DataStoreMongo) RemoveArtifactFromRelease(
 	return err
 }
 
-func (db *DataStoreMongo) ListReleaseTags(ctx context.Context) (model.Tags, error) {
-	filter := bson.M{
-		StorageKeyTenantId: identity.FromContext(ctx).GetTenantID(),
-
-		StorageKeyReleaseKind: bson.M{"$in": bson.A{nil, model.ReleaseKindRelease}},
-	}
-	res := db.database.
-		Collection(CollectionReleases).
-		Distinct(ctx, StorageKeyReleaseTags, filter)
-
-	var ret model.Tags
-	raw, err := res.Raw()
-	if err == nil {
-		err = bson.UnmarshalValue(bson.TypeArray, raw, &ret)
-	}
-	if err != nil {
-		return nil, err
-	}
-
-	return ret, nil
-}
-
 func (db *DataStoreMongo) checkTagQuota(ctx context.Context, tags model.Tags) error {
 	// Check preconditions
 	if len(tags) > model.TagsMaxUnique {

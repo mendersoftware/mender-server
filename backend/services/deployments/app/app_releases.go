@@ -60,7 +60,9 @@ func (d *Deployments) updateRelease(
 }
 
 func (d *Deployments) ListReleaseTags(ctx context.Context) (model.Tags, error) {
-	tags, err := d.db.ListReleaseTags(ctx)
+	tags, err := d.db.ListSoftwareTags(ctx, &model.SoftwareTagsFilter{
+		Kind: model.ReleaseKindRelease,
+	})
 	if err != nil {
 		log.FromContext(ctx).
 			Errorf("failed to list release tags: %s", err)
