@@ -816,8 +816,11 @@ func TestListReleaseTags(t *testing.T) {
 
 		App: func(t *testing.T, self *testCase) *mapp.App {
 			appie := new(mapp.App)
-			appie.On("ListReleaseTags",
-				contextMatcher()).
+			appie.On("ListSoftwareTags",
+				contextMatcher(),
+				&model.SoftwareTagsFilter{
+					Kind: model.ReleaseKindRelease,
+				}).
 				Return(self.Tags, nil)
 			return appie
 		},
@@ -841,8 +844,11 @@ func TestListReleaseTags(t *testing.T) {
 
 		App: func(t *testing.T, self *testCase) *mapp.App {
 			appie := new(mapp.App)
-			appie.On("ListReleaseTags",
-				contextMatcher()).
+			appie.On("ListSoftwareTags",
+				contextMatcher(),
+				&model.SoftwareTagsFilter{
+					Kind: model.ReleaseKindRelease,
+				}).
 				Return(nil, errors.New("internal error"))
 			return appie
 		},
@@ -866,8 +872,11 @@ func TestListReleaseTags(t *testing.T) {
 
 		App: func(t *testing.T, self *testCase) *mapp.App {
 			appie := new(mapp.App)
-			appie.On("ListReleaseTags",
-				contextMatcher()).
+			appie.On("ListSoftwareTags",
+				contextMatcher(),
+				&model.SoftwareTagsFilter{
+					Kind: model.ReleaseKindRelease,
+				}).
 				Return(nil, errors.New("internal error"))
 			return appie
 		},
