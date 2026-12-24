@@ -24,6 +24,7 @@ from client import (
     DeploymentsClient,
     InventoryClient,
     SimpleDeviceClient,
+    internal_v1_client,
 )
 from common import (
     artifact_rootfs_from_data,
@@ -373,12 +374,13 @@ class TestDeployment:
 
                     # verify that device status was properly set
                     self.d.verify_deployment_stats(depid, expected={"failure": 1})
-        # FIXME: Replace with API call
-        # last_device_deployment_status = mongo[
-        #     "deployment_service"
-        # ].devices_last_status.find_one({"_id": dev.devid})
-        # assert last_device_deployment_status["_id"] == dev.devid
-        # assert last_device_deployment_status["device_deployment_status"] == 256
+        stats = internal_v1_client().get_last_device_deployment_status(
+            "", mender_client.LastDeviceDeploymentReq(device_ids=[dev.devid])
+        )
+        assert all(
+            stat.device_deployment_status == "failure"
+            for stat in stats.device_deployment_last_statuses
+        ), f"unexpected last status for device: {stats.device_deployment_last_statuses}"
 
     def test_device_deployments_already_installed(self, mongo):
         """Check case with already installed artifact"""
@@ -418,12 +420,13 @@ class TestDeployment:
                     self.d.verify_deployment_stats(
                         depid, expected={"already_installed": 1}
                     )
-        # FIXME: Replace with API call
-        # last_device_deployment_status = mongo[
-        #     "deployment_service"
-        # ].devices_last_status.find_one({"_id": dev.devid})
-        # assert last_device_deployment_status["_id"] == dev.devid
-        # assert last_device_deployment_status["device_deployment_status"] == 3072
+        stats = internal_v1_client().get_last_device_deployment_status(
+            "", mender_client.LastDeviceDeploymentReq(device_ids=[dev.devid])
+        )
+        assert all(
+            stat.device_deployment_status == "already-installed"
+            for stat in stats.device_deployment_last_statuses
+        ), f"unexpected last status for device: {stats.device_deployment_last_statuses}"
 
     def test_device_deployments_full(self, mongo):
         """Check that device can get next deployment, full cycle"""
@@ -539,12 +542,13 @@ class TestDeployment:
                     # self.d.verify_deployment_stats(
                     #    depid, expected={"already-installed": 1}
                     # )
-        # FIXME: Replace with API
-        # last_device_deployment_status = mongo[
-        #     "deployment_service"
-        # ].devices_last_status.find_one({"_id": dev.devid})
-        # assert last_device_deployment_status["_id"] == dev.devid
-        # assert last_device_deployment_status["device_deployment_status"] == 256
+        stats = internal_v1_client().get_last_device_deployment_status(
+            "", mender_client.LastDeviceDeploymentReq(device_ids=[dev.devid])
+        )
+        assert all(
+            stat.device_deployment_status == "failure"
+            for stat in stats.device_deployment_last_statuses
+        ), f"unexpected last status for device: {stats.device_deployment_last_statuses}"
 
     def test_device_deployments_logs(self):
         """Check that device can get next deployment, full cycle"""
