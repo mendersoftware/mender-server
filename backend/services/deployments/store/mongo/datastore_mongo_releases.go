@@ -88,10 +88,6 @@ func (db *DataStoreMongo) AddArtifactToRelease(
 	artifact model.Image,
 ) error {
 	collReleases := db.database.Collection(CollectionReleases)
-	var (
-		dependsFilters []bson.D
-		dependsKeys    []string
-	)
 	if len(artifact.Depends) == 0 {
 		artifact.Depends = map[string][]string{
 			"device_type": artifact.DeviceTypesCompatible,
@@ -99,28 +95,25 @@ func (db *DataStoreMongo) AddArtifactToRelease(
 	} else if len(artifact.Depends["device_type"]) == 0 {
 		artifact.Depends["device_type"] = artifact.DeviceTypesCompatible
 	}
+	dependsFilters := make([]bson.D, 0, len(artifact.Depends)+1)
+	dependsKeys := make([]string, 0, len(artifact.Depends))
 	for key, values := range artifact.Depends {
 		dependsKeys = append(dependsKeys, key)
-		dependsTerms := make([]Depend, len(values))
-		for i, value := range values {
-			dependsTerms[i].Key = key
-			dependsTerms[i].Value = value
-		}
+		// {artifacts: {$elemMatch: {"meta_artifact.depends": {$all: dependsFilters}}}}
 		dependsFilters = append(dependsFilters, bson.D{
-			{Key: StorageKeyReleaseArtifacts, Value: bson.D{
-				// For each artifact
-				{Key: "$elemMatch", Value: bson.D{
-					{Key: `meta_artifact.depends`, Value: bson.D{
-						// For each depends term
-						{Key: "$elemMatch", Value: bson.D{
-							// Term matches
-							{Key: "$in", Value: dependsTerms},
-						}},
-					}},
-				}},
+			{Key: "$elemMatch", Value: bson.D{
+				{Key: "k", Value: key},
+				{Key: "v", Value: bson.D{{Key: "$in", Value: values}}},
 			}},
 		})
 	}
+	dependsFilters = append(dependsFilters, bson.D{
+		{Key: "$elemMatch", Value: bson.D{
+			{Key: "$not", Value: bson.D{
+				{Key: "$nin", Value: dependsKeys},
+			}},
+		}},
+	})
 	// This artificially produce the same uniqueness constraint as the former depends_idx.
 	// The upsert will make a conflicting artifact trigger an insert causing index violation
 	// on the release name.
@@ -145,21 +138,14 @@ func (db *DataStoreMongo) AddArtifactToRelease(
 		// 		}
 		// 	}
 		// }
-		"$or": []bson.D{
-			{{Key: StorageKeyReleaseArtifacts, Value: bson.D{
-				// For each artifact
+		StorageKeyReleaseArtifacts: bson.D{
+			{Key: "$not", Value: bson.D{
 				{Key: "$elemMatch", Value: bson.D{
-					// No keys outside dependsKeys
-					{Key: `meta_artifact.depends.k`, Value: bson.D{
-						{Key: "$nin", Value: dependsKeys},
+					{Key: StorageKeyImageDepends, Value: bson.D{
+						{Key: "$all", Value: dependsFilters},
 					}},
 				}},
-			}}},
-			// At least one depends term per key matches
-			// - or inverse, there is no complete set of key-value pairs that overlap.
-			{{Key: "$nor", Value: []bson.D{
-				{{Key: "$and", Value: dependsFilters}},
-			}}},
+			}},
 		},
 	}
 	update := bson.M{
