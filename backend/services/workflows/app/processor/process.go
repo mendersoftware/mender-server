@@ -32,6 +32,18 @@ import (
 // values stored in the database
 var NoEphemeralWorkflows = false
 
+type retryableError struct {
+	err error
+}
+
+func (e retryableError) Error() string {
+	return e.err.Error()
+}
+
+func (e retryableError) Unwrap() error {
+	return e.err
+}
+
 func (jp *JobProcessor) ProcessJob(ctx context.Context) error {
 	l := log.FromContext(ctx)
 
@@ -67,6 +79,17 @@ func (jp *JobProcessor) ProcessJob(ctx context.Context) error {
 
 			result, err = jp.processTask(task, workflow, l)
 			if err != nil {
+				var retryErr retryableError
+				if errors.As(err, &retryErr) {
+					if attempt < task.Retries {
+						attempt++
+						if task.RetryDelaySeconds > 0 {
+							time.Sleep(time.Duration(task.RetryDelaySeconds) * time.Second)
+						}
+						continue
+					}
+					err = retryErr.err
+				}
 				_ = jp.store.UpdateJobStatus(ctx, jp.job, model.StatusFailure)
 				return err
 			}

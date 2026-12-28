@@ -356,6 +356,156 @@ func TestProcessTaskRetries(t *testing.T) {
 	}
 }
 
+func TestProcessTaskRetriesOnTransportError(t *testing.T) {
+	transportErr := errors.New("dial tcp 127.0.0.1:8080: connect: connection refused")
+
+	t.Run("recovers on retry after transport error", func(t *testing.T) {
+		makeHTTPRequestOriginal := makeHTTPRequest
+		defer func() { makeHTTPRequest = makeHTTPRequestOriginal }()
+
+		calls := 0
+		makeHTTPRequest = func(req *http.Request, timeout time.Duration) (*http.Response, error) {
+			calls++
+			if calls == 1 {
+				return nil, transportErr
+			}
+			return &http.Response{
+				StatusCode: http.StatusNoContent,
+				Body:       ioutil.NopCloser(bytes.NewReader([]byte(""))),
+			}, nil
+		}
+
+		wf := &model.Workflow{
+			Name: "decommission_device",
+			Tasks: []model.Task{
+				{
+					Name:    "delete_device_deployments",
+					Type:    model.TaskTypeHTTP,
+					Retries: 3,
+					HTTP: &model.HTTPTask{
+						URI:    "http://localhost",
+						Method: http.MethodDelete,
+					},
+				},
+			},
+		}
+		job := &model.Job{WorkflowName: wf.Name}
+
+		ctx := context.Background()
+		dataStore := storemock.NewDataStore(t)
+		dataStore.On("GetWorkflowByName", ctx, job.WorkflowName, job.WorkflowVersion).Return(wf, nil)
+		dataStore.On("UpsertJob", ctx, job).Return(job, nil)
+		dataStore.On("UpdateJobAddResult", ctx, job, mock.AnythingOfType("*model.TaskResult")).Return(nil)
+		dataStore.On("UpdateJobStatus", ctx, job, model.StatusDone).Return(nil)
+
+		jp := mockJobProcessor(job, dataStore, nil, nil)
+		err := jp.ProcessJob(ctx)
+		assert.NoError(t, err)
+		assert.Equal(t, 2, calls)
+	})
+
+	t.Run("exhausts retries on persistent transport error", func(t *testing.T) {
+		makeHTTPRequestOriginal := makeHTTPRequest
+		defer func() { makeHTTPRequest = makeHTTPRequestOriginal }()
+
+		calls := 0
+		makeHTTPRequest = func(req *http.Request, timeout time.Duration) (*http.Response, error) {
+			calls++
+			return nil, transportErr
+		}
+
+		wf := &model.Workflow{
+			Name: "decommission_device",
+			Tasks: []model.Task{
+				{
+					Name:    "delete_device_deployments",
+					Type:    model.TaskTypeHTTP,
+					Retries: 2,
+					HTTP: &model.HTTPTask{
+						URI:    "http://localhost",
+						Method: http.MethodDelete,
+					},
+				},
+			},
+		}
+		job := &model.Job{WorkflowName: wf.Name}
+
+		ctx := context.Background()
+		dataStore := storemock.NewDataStore(t)
+		dataStore.On("GetWorkflowByName", ctx, job.WorkflowName, job.WorkflowVersion).Return(wf, nil)
+		dataStore.On("UpsertJob", ctx, job).Return(job, nil)
+		dataStore.On("UpdateJobStatus", ctx, job, model.StatusFailure).Return(nil)
+
+		jp := mockJobProcessor(job, dataStore, nil, nil)
+		err := jp.ProcessJob(ctx)
+		assert.ErrorIs(t, err, transportErr)
+		assert.Equal(t, 3, calls)
+	})
+
+	t.Run("no retries when retries is zero", func(t *testing.T) {
+		makeHTTPRequestOriginal := makeHTTPRequest
+		defer func() { makeHTTPRequest = makeHTTPRequestOriginal }()
+
+		calls := 0
+		makeHTTPRequest = func(req *http.Request, timeout time.Duration) (*http.Response, error) {
+			calls++
+			return nil, transportErr
+		}
+
+		wf := &model.Workflow{
+			Name: "decommission_device",
+			Tasks: []model.Task{
+				{
+					Name:    "delete_device_deployments",
+					Type:    model.TaskTypeHTTP,
+					Retries: 0,
+					HTTP: &model.HTTPTask{
+						URI:    "http://localhost",
+						Method: http.MethodDelete,
+					},
+				},
+			},
+		}
+		job := &model.Job{WorkflowName: wf.Name}
+
+		ctx := context.Background()
+		dataStore := storemock.NewDataStore(t)
+		dataStore.On("GetWorkflowByName", ctx, job.WorkflowName, job.WorkflowVersion).Return(wf, nil)
+		dataStore.On("UpsertJob", ctx, job).Return(job, nil)
+		dataStore.On("UpdateJobStatus", ctx, job, model.StatusFailure).Return(nil)
+
+		jp := mockJobProcessor(job, dataStore, nil, nil)
+		err := jp.ProcessJob(ctx)
+		assert.ErrorIs(t, err, transportErr)
+		assert.Equal(t, 1, calls)
+	})
+
+	t.Run("does not retry task definition error", func(t *testing.T) {
+		wf := &model.Workflow{
+			Name: "test",
+			Tasks: []model.Task{
+				{
+					Name:    "task_1",
+					Type:    model.TaskTypeHTTP,
+					Retries: 3,
+					HTTP:    nil,
+				},
+			},
+		}
+		job := &model.Job{WorkflowName: wf.Name}
+
+		ctx := context.Background()
+		dataStore := storemock.NewDataStore(t)
+		dataStore.On("GetWorkflowByName", ctx, job.WorkflowName, job.WorkflowVersion).Return(wf, nil)
+		dataStore.On("UpsertJob", ctx, job).Return(job, nil)
+		dataStore.On("UpdateJobStatus", ctx, job, model.StatusFailure).Return(nil)
+
+		jp := mockJobProcessor(job, dataStore, nil, nil)
+		err := jp.ProcessJob(ctx)
+		assert.EqualError(t, err, "Error: Task definition incompatible with specified type (http)")
+	})
+}
+
 func TestProcessJobUnrecognizedTaskType(t *testing.T) {
 	ctx := context.Background()
 	dataStore := storemock.NewDataStore(t)
