@@ -111,9 +111,9 @@ const toComponent = ([id, attributes]) =>
   attributes.reduce(
     (accu, { name, value }) => {
       if (columnsConfig.some(({ isVisible, prop }) => isVisible && prop === name)) {
-        accu[name] = value;
+        accu[name] = String(value);
       } else {
-        accu.attributes[name] = value;
+        accu.attributes[name] = String(value);
       }
       return accu;
     },

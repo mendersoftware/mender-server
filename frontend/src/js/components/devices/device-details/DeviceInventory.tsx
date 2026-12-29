@@ -24,8 +24,7 @@ export const DeviceInventory = ({ device, setDetailsTab, setSnackbar }) => {
   const { attributes = {}, components, updated_ts: updateTime } = device;
   const { nonSoftware } = extractSoftware(attributes);
   const deviceInventory = nonSoftware.reduce((accu, [key, value]) => {
-    const attributeValue = Array.isArray(value) ? value.join(',') : value;
-    accu[key] = attributeValue;
+    accu[key] = String(value);
     return accu;
   }, {});
 
