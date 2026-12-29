@@ -47,7 +47,7 @@ import OrganizationPaymentSettings from '../settings/organization/OrganizationPa
 import { SubscriptionConfirmation } from './SubscriptionConfirmation';
 import type { DeviceTypes, PlanPreviewWithTotal } from './SubscriptionPage';
 import { SubscriptionSummary } from './SubscriptionSummary';
-import { formatPrice } from './utils';
+import { formatPrice, getEnabledAddons } from './utils';
 
 interface SubscriptionDrawerProps {
   addons: AvailableAddon[];
@@ -85,7 +85,7 @@ export const SubscriptionDrawer = (props: SubscriptionDrawerProps) => {
   const [isEdit, setIsEdit] = useState<boolean>(false);
   const [successConfirmationShown, setSuccessConfirmationShown] = useState(false);
   const { addons: orgAddons } = organization;
-  const enabledAddons = orgAddons.filter(addon => addon.enabled);
+  const enabledAddons = getEnabledAddons(orgAddons);
 
   const [nextPayment, setNextPayment] = useState(0);
   const [updatingCard, setUpdatingCard] = useState(false);

@@ -11,6 +11,10 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import { ADDONS } from '@northern.tech/store/constants';
 
 export const currencyFormatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 });
 export const formatPrice = (cents: number) => currencyFormatter.format(cents / 100);
+
+export const getEnabledAddons = <T extends { enabled?: boolean; name?: string }>(addons: T[] = []) =>
+  addons.filter(({ enabled, name }) => enabled && !!name && !!ADDONS[name]);

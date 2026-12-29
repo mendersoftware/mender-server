@@ -217,7 +217,7 @@ export const Billing = () => {
     dispatch(getCurrentCard());
   }, [dispatch, isTrial]);
 
-  const enabledAddOns = addons.filter(({ enabled }) => enabled).map(({ name }) => ADDONS[name].title);
+  const enabledAddOns = addons.flatMap(({ enabled, name }) => (enabled && name && ADDONS[name] ? [ADDONS[name].title] : []));
 
   const cancelSubscriptionSubmit = async reason =>
     dispatch(cancelRequest(reason)).then(() => {
