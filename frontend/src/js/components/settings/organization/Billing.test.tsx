@@ -75,6 +75,25 @@ describe('Billing Component', () => {
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });
 
+  it('ignores add-ons unknown to the UI', async () => {
+    const state = {
+      ...preloadedState,
+      organization: {
+        ...preloadedState.organization,
+        organization: {
+          ...preloadedState.organization.organization,
+          addons: [
+            { name: 'configure', enabled: true },
+            { name: 'mender-registry', enabled: true }
+          ]
+        }
+      }
+    };
+    render(<Billing />, { preloadedState: state });
+    expect(screen.getByText(/configure/i)).toBeVisible();
+    expect(screen.queryByText(/mender-registry/i)).toBeNull();
+  });
+
   it('supports modifying billing profile', { timeout: TIMEOUTS.refreshDefault }, async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const { editBillingProfile: editProfileAction } = StoreThunks;

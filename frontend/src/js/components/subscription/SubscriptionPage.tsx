@@ -48,6 +48,7 @@ import { MenderHelpTooltip } from '../helptips/MenderTooltip';
 import { SubscriptionAddon } from './SubscriptionAddon';
 import { SubscriptionDrawer } from './SubscriptionDrawer';
 import { SubscriptionSummary } from './SubscriptionSummary';
+import { getEnabledAddons } from './utils';
 
 let stripePromise = null;
 
@@ -167,7 +168,7 @@ const SubscriptionForm = ({
   const { addons: orgAddOns = [], plan: currentPlan = PLANS.os.id as AvailablePlans, trial: isTrial = true, id: orgId } = org;
   const isOrgLoaded = !!orgId;
   const plan = Object.values(PLANS).find(plan => plan.id === (isTrial ? PLANS.os.id : currentPlan)) || PLANS.os;
-  const enabledAddons = useMemo(() => orgAddOns.filter(addon => addon.enabled), [orgAddOns]);
+  const enabledAddons = useMemo(() => getEnabledAddons(orgAddOns), [orgAddOns]);
   const currentPlanId = plan.id;
 
   const deviceTypeIds = useMemo(() => Object.keys(deviceTypes) as DeviceTypeId[], [deviceTypes]);
@@ -600,7 +601,7 @@ export const SubscriptionPageContent = () => {
 
   const { addons: orgAddOns = [], plan: currentPlan = PLANS.os.id as AvailablePlans, trial: isTrial = true } = org;
   const plan = Object.values(PLANS).find(plan => plan.id === (isTrial ? PLANS.os.id : currentPlan)) || PLANS.os;
-  const enabledAddons = useMemo(() => orgAddOns.filter(addon => addon.enabled), [orgAddOns]);
+  const enabledAddons = useMemo(() => getEnabledAddons(orgAddOns), [orgAddOns]);
 
   const [showUpgradeDrawer, setShowUpgradeDrawer] = useState(false);
   const [loadingFinished, setLoadingFinished] = useState(!stripeAPIKey);
