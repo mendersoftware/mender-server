@@ -410,7 +410,7 @@ func (i *InternalAPI) AddDeviceHandler(c *gin.Context) {
 		return
 	}
 
-	err = dev.Attributes.Validate()
+	err = dev.Attributes.Validate(false)
 	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
@@ -442,7 +442,7 @@ func (i *ManagementAPI) UpdateDeviceAttributesHandler(c *gin.Context) {
 	}
 	deviceID := model.DeviceID(idata.Subject)
 	//extract attributes from body
-	attrs, err := parseAttributes(c, model.AttrScopeInventory)
+	attrs, err := parseAttributes(c, model.AttrScopeInventory, false)
 	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
@@ -467,7 +467,7 @@ func (i *ManagementAPI) UpdateDeviceTagsHandler(c *gin.Context) {
 	ifMatchHeader := c.Request.Header.Get("If-Match")
 
 	// extract attributes from body
-	attrs, err := parseAttributes(c, model.AttrScopeTags)
+	attrs, err := parseAttributes(c, model.AttrScopeTags, false)
 	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
@@ -553,7 +553,7 @@ func (i *InternalAPI) PatchDeviceAttributesInternalHandler(
 	//extract attributes from body
 	// NOTE: scope might be empty for urlInternalAttributesNoScope in
 	// which case it will accept scope as a parameter in the body.
-	attrs, err := parseAttributes(c, c.Param("scope"))
+	attrs, err := parseAttributes(c, c.Param("scope"), true)
 	if err != nil {
 		rest.RenderError(c, http.StatusBadRequest, err)
 		return
@@ -841,7 +841,7 @@ func parseDevice(c *gin.Context) (*model.Device, error) {
 	return &dev, nil
 }
 
-func parseAttributes(c *gin.Context, scope string) (model.DeviceAttributes, error) {
+func parseAttributes(c *gin.Context, scope string, internal bool) (model.DeviceAttributes, error) {
 	var attrs model.DeviceAttributes
 
 	err := c.ShouldBindJSON(&attrs)
@@ -854,7 +854,7 @@ func parseAttributes(c *gin.Context, scope string) (model.DeviceAttributes, erro
 		}
 	}
 
-	err = attrs.Validate()
+	err = attrs.Validate(internal)
 	if err != nil {
 		return nil, err
 	}

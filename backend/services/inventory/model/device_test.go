@@ -17,9 +17,10 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/mendersoftware/mender-server/pkg/rules"
 	"github.com/stretchr/testify/assert"
 	"go.mongodb.org/mongo-driver/v2/bson"
+
+	"github.com/mendersoftware/mender-server/pkg/rules"
 )
 
 func TestDeviceAttributesUnmarshal(t *testing.T) {
@@ -251,7 +252,7 @@ func TestValidateDeviceAttributes(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.Name, func(t *testing.T) {
-			err := tc.Attributes.Validate()
+			err := tc.Attributes.Validate(false)
 			if tc.ErrMessage != "" {
 				if assert.Error(t, err) {
 					assert.Contains(
