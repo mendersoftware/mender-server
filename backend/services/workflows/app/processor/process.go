@@ -71,35 +71,10 @@ func (jp *JobProcessor) ProcessJob(ctx context.Context) error {
 	success := true
 	for _, task := range workflow.Tasks {
 		l.Infof("%s: started, %s task :%s", jp.job.ID, jp.job.WorkflowName, task.Name)
-		var (
-			result  *model.TaskResult
-			attempt uint8 = 0
-		)
-		for attempt <= task.Retries {
-
-			result, err = jp.processTask(task, workflow, l)
-			if err != nil {
-				var retryErr retryableError
-				if errors.As(err, &retryErr) {
-					if attempt < task.Retries {
-						attempt++
-						if task.RetryDelaySeconds > 0 {
-							time.Sleep(time.Duration(task.RetryDelaySeconds) * time.Second)
-						}
-						continue
-					}
-					err = retryErr.err
-				}
-				_ = jp.store.UpdateJobStatus(ctx, jp.job, model.StatusFailure)
-				return err
-			}
-			attempt++
-			if result.Success {
-				break
-			}
-			if task.RetryDelaySeconds > 0 {
-				time.Sleep(time.Duration(task.RetryDelaySeconds) * time.Second)
-			}
+		result, err := jp.processTaskWithRetries(task, workflow, l)
+		if err != nil {
+			_ = jp.store.UpdateJobStatus(ctx, jp.job, model.StatusFailure)
+			return err
 		}
 		jp.job.Results = append(jp.job.Results, *result)
 		if !workflow.Ephemeral || !result.Success || NoEphemeralWorkflows {
@@ -131,6 +106,40 @@ func (jp *JobProcessor) ProcessJob(ctx context.Context) error {
 
 	l.Infof("%s: done", jp.job.ID)
 	return nil
+}
+
+func (jp *JobProcessor) processTaskWithRetries(task model.Task,
+	workflow *model.Workflow, l *log.Logger) (*model.TaskResult, error) {
+	var (
+		result  *model.TaskResult
+		err     error
+		attempt uint8
+	)
+	for attempt <= task.Retries {
+		result, err = jp.processTask(task, workflow, l)
+		if err != nil {
+			var retryErr retryableError
+			if errors.As(err, &retryErr) {
+				if attempt < task.Retries {
+					attempt++
+					if task.RetryDelaySeconds > 0 {
+						time.Sleep(time.Duration(task.RetryDelaySeconds) * time.Second)
+					}
+					continue
+				}
+				err = retryErr.err
+			}
+			return nil, err
+		}
+		attempt++
+		if result.Success {
+			break
+		}
+		if task.RetryDelaySeconds > 0 {
+			time.Sleep(time.Duration(task.RetryDelaySeconds) * time.Second)
+		}
+	}
+	return result, nil
 }
 
 func (jp *JobProcessor) processTask(task model.Task,
