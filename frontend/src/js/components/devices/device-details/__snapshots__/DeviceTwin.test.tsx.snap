@@ -360,12 +360,12 @@ exports[`DeviceTwin Component > renders correctly 1`] = `
         <h6
           class="MuiTypography-root MuiTypography-subtitle1 emotion-1"
         >
-          Desired configuration
+          Reported configuration
         </h6>
         <h6
           class="MuiTypography-root MuiTypography-subtitle1 emotion-1"
         >
-          Reported configuration
+          Desired configuration
         </h6>
       </div>
       <div
@@ -439,12 +439,41 @@ exports[`DeviceTwin Component > renders correctly 1`] = `
 
 exports[`DeviceTwin Component > renders sub component TwinError correctly 1`] = `
 .emotion-0 {
-  color: rgba(0, 0, 0, 0.38);
-  margin: 15px 0;
+  background-color: #fff;
+  color: rgba(0, 0, 0, 0.87);
+  -webkit-transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  border-radius: 4px;
+  box-shadow: var(--Paper-shadow);
+  background-image: var(--Paper-overlay);
+  font-family: "Roboto","Helvetica","Arial",sans-serif;
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.43;
+  letter-spacing: 0.01071em;
+  background-color: transparent;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  padding: 6px 16px;
+  color: rgb(95, 33, 32);
+  background-color: rgb(253, 237, 237);
+}
+
+.emotion-0 .MuiAlert-icon {
+  color: #d32f2f;
 }
 
 .emotion-1 {
-  gap: 8px;
+  margin-right: 12px;
+  padding: 7px 0;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  font-size: 22px;
+  opacity: 0.9;
 }
 
 .emotion-2 {
@@ -461,10 +490,16 @@ exports[`DeviceTwin Component > renders sub component TwinError correctly 1`] = 
   -webkit-transition: fill 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: fill 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   fill: currentColor;
-  font-size: 1.25rem;
+  font-size: inherit;
 }
 
 .emotion-3 {
+  padding: 8px 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+.emotion-4 {
   margin: 0;
   font: inherit;
   line-height: inherit;
@@ -476,38 +511,48 @@ exports[`DeviceTwin Component > renders sub component TwinError correctly 1`] = 
   --Link-underlineColor: rgba(25, 118, 210, 0.4);
 }
 
-.emotion-3:hover {
+.emotion-4:hover {
   text-decoration-color: inherit;
 }
 
-<p
-  class="emotion-0 icon flexbox align-items-center emotion-1 "
+<div
+  class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation0 MuiAlert-root MuiAlert-colorError MuiAlert-standard emotion-0"
+  role="alert"
+  style="--Paper-shadow: none;"
 >
-  <svg
-    aria-hidden="true"
-    class="MuiSvgIcon-root MuiSvgIcon-fontSizeSmall emotion-2"
-    data-testid="InfoOutlinedIcon"
-    focusable="false"
-    viewBox="0 0 24 24"
+  <div
+    class="MuiAlert-icon emotion-1"
   >
-    <path
-      d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8"
-    />
-  </svg>
-  twinError
-  <br />
-  Please check your connection string in the 
-  <a
-    class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways emotion-3"
-    data-discover="true"
-    href="/settings/integrations"
+    <svg
+      aria-hidden="true"
+      class="MuiSvgIcon-root MuiSvgIcon-fontSizeInherit emotion-2"
+      data-testid="ErrorOutlineIcon"
+      focusable="false"
+      viewBox="0 0 24 24"
+    >
+      <path
+        d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
+      />
+    </svg>
+  </div>
+  <div
+    class="MuiAlert-message emotion-3"
   >
-    Integration settings
-  </a>
-  , and check that the device exists in your
-   
-  Test
-</p>
+    twinError
+    <br />
+    Please check your connection string in the 
+    <a
+      class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways emotion-4"
+      data-discover="true"
+      href="/settings/integrations"
+    >
+      Integration settings
+    </a>
+    , and check that the device exists in your
+     
+    Test
+  </div>
+</div>
 `;
 
 exports[`DeviceTwin Component > renders sub component TwinSyncStatus correctly 1`] = `
@@ -645,12 +690,41 @@ exports[`DeviceTwin Component > renders sub component TwinSyncStatus correctly 2
 
 exports[`DeviceTwin Component > renders sub component TwinSyncStatus correctly 3`] = `
 .emotion-0 {
-  color: rgba(0, 0, 0, 0.38);
-  margin: 15px 0;
+  background-color: #fff;
+  color: rgba(0, 0, 0, 0.87);
+  -webkit-transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  transition: box-shadow 300ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+  border-radius: 4px;
+  box-shadow: var(--Paper-shadow);
+  background-image: var(--Paper-overlay);
+  font-family: "Roboto","Helvetica","Arial",sans-serif;
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.43;
+  letter-spacing: 0.01071em;
+  background-color: transparent;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  padding: 6px 16px;
+  color: rgb(95, 33, 32);
+  background-color: rgb(253, 237, 237);
+}
+
+.emotion-0 .MuiAlert-icon {
+  color: #d32f2f;
 }
 
 .emotion-1 {
-  gap: 8px;
+  margin-right: 12px;
+  padding: 7px 0;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  font-size: 22px;
+  opacity: 0.9;
 }
 
 .emotion-2 {
@@ -667,10 +741,16 @@ exports[`DeviceTwin Component > renders sub component TwinSyncStatus correctly 3
   -webkit-transition: fill 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: fill 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   fill: currentColor;
-  font-size: 1.25rem;
+  font-size: inherit;
 }
 
 .emotion-3 {
+  padding: 8px 0;
+  min-width: 0;
+  overflow: auto;
+}
+
+.emotion-4 {
   margin: 0;
   font: inherit;
   line-height: inherit;
@@ -682,36 +762,46 @@ exports[`DeviceTwin Component > renders sub component TwinSyncStatus correctly 3
   --Link-underlineColor: rgba(25, 118, 210, 0.4);
 }
 
-.emotion-3:hover {
+.emotion-4:hover {
   text-decoration-color: inherit;
 }
 
-<p
-  class="emotion-0 icon flexbox align-items-center emotion-1 "
+<div
+  class="MuiPaper-root MuiPaper-elevation MuiPaper-rounded MuiPaper-elevation0 MuiAlert-root MuiAlert-colorError MuiAlert-standard emotion-0"
+  role="alert"
+  style="--Paper-shadow: none;"
 >
-  <svg
-    aria-hidden="true"
-    class="MuiSvgIcon-root MuiSvgIcon-fontSizeSmall emotion-2"
-    data-testid="InfoOutlinedIcon"
-    focusable="false"
-    viewBox="0 0 24 24"
+  <div
+    class="MuiAlert-icon emotion-1"
   >
-    <path
-      d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8"
-    />
-  </svg>
-  twinError
-  <br />
-  Please check your connection string in the 
-  <a
-    class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways emotion-3"
-    data-discover="true"
-    href="/settings/integrations"
+    <svg
+      aria-hidden="true"
+      class="MuiSvgIcon-root MuiSvgIcon-fontSizeInherit emotion-2"
+      data-testid="ErrorOutlineIcon"
+      focusable="false"
+      viewBox="0 0 24 24"
+    >
+      <path
+        d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
+      />
+    </svg>
+  </div>
+  <div
+    class="MuiAlert-message emotion-3"
   >
-    Integration settings
-  </a>
-  , and check that the device exists in your
-   
-  Test
-</p>
+    twinError
+    <br />
+    Please check your connection string in the 
+    <a
+      class="MuiTypography-root MuiTypography-inherit MuiLink-root MuiLink-underlineAlways emotion-4"
+      data-discover="true"
+      href="/settings/integrations"
+    >
+      Integration settings
+    </a>
+    , and check that the device exists in your
+     
+    Test
+  </div>
+</div>
 `;
