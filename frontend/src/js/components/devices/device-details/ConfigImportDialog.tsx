@@ -19,10 +19,16 @@ import { Button, DialogActions, DialogContent, FormControlLabel, FormHelperText,
 import { Link } from '@northern.tech/common-ui/Link';
 import { BaseDialog } from '@northern.tech/common-ui/dialogs/BaseDialog';
 import FileUpload from '@northern.tech/common-ui/forms/FileUpload';
+import type { ManagementApiConfiguration } from '@northern.tech/types/MenderTypes';
 
-export const ConfigImportDialog = ({ onCancel, onSubmit }) => {
-  const [config, setConfig] = useState(null);
-  const [errortext, setErrortext] = useState();
+interface ConfigImportDialogProps {
+  onCancel: () => void;
+  onSubmit: (selection: { config: ManagementApiConfiguration | null; importType: string }) => void;
+}
+
+export const ConfigImportDialog = ({ onCancel, onSubmit }: ConfigImportDialogProps) => {
+  const [config, setConfig] = useState<ManagementApiConfiguration | null>(null);
+  const [errorText, setErrorText] = useState<string>();
   const [importType, setImportType] = useState('default');
   const [isSubmitDisabled, setIsSubmitDisabled] = useState(false);
 
@@ -30,18 +36,19 @@ export const ConfigImportDialog = ({ onCancel, onSubmit }) => {
     onSubmit({ importType, config });
   };
 
-  const onFileChange = file => {
-    let importedConfig;
-    try {
-      importedConfig = JSON.parse(file);
-    } catch {
-      if (file) {
-        return setErrortext('Could not parse the selected file, please ensure the validity of the JSON structure.');
+  const onFileChange = (file?: string) => {
+    let importedConfig: ManagementApiConfiguration | null = null;
+    let error = '';
+    if (file !== undefined) {
+      try {
+        importedConfig = JSON.parse(file);
+      } catch {
+        error = 'Could not parse the selected file, please ensure the validity of the JSON structure.';
       }
     }
-    setErrortext();
+    setErrorText(error);
     setConfig(importedConfig);
-    setIsSubmitDisabled(!file);
+    setIsSubmitDisabled(importType === 'file' && !importedConfig);
   };
 
   return (
@@ -50,7 +57,7 @@ export const ConfigImportDialog = ({ onCancel, onSubmit }) => {
         <RadioGroup
           value={importType}
           onChange={e => {
-            setErrortext();
+            setErrorText('');
             setIsSubmitDisabled(e.target.value === 'file' && !config);
             setImportType(e.target.value);
           }}
@@ -77,7 +84,7 @@ export const ConfigImportDialog = ({ onCancel, onSubmit }) => {
             }
             style={{ marginTop: 0 }}
           />
-          {errortext && <FormHelperText>{errortext}</FormHelperText>}
+          {errorText && <FormHelperText>{errorText}</FormHelperText>}
         </RadioGroup>
       </DialogContent>
       <DialogActions>

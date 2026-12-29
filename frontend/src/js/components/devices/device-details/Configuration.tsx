@@ -11,6 +11,7 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { MouseEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 
@@ -27,6 +28,7 @@ import Loader from '@northern.tech/common-ui/Loader';
 import Time from '@northern.tech/common-ui/Time';
 import { TwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
 import LogDialog from '@northern.tech/common-ui/dialogs/Log';
+import type { HelptipProps, InputHelptip } from '@northern.tech/common-ui/forms/KeyValueEditor';
 import KeyValueEditor from '@northern.tech/common-ui/forms/KeyValueEditor';
 import storeActions from '@northern.tech/store/actions';
 import { BENEFITS, DEPLOYMENT_ROUTES, DEPLOYMENT_STATES, DEVICE_STATES, TIMEOUTS } from '@northern.tech/store/constants';
@@ -42,12 +44,14 @@ import {
   setDeviceConfig
 } from '@northern.tech/store/thunks';
 import { groupDeploymentDevicesStats, groupDeploymentStats } from '@northern.tech/store/utils';
+import type { ManagementApiConfiguration } from '@northern.tech/types/MenderTypes';
 import { deepCompare, isEmpty, toggle } from '@northern.tech/utils/helpers';
 
 import Tracking from '../../../tracking';
 import { HELPTOOLTIPS } from '../../helptips/HelpTooltips';
 import { MenderHelpTooltip } from '../../helptips/MenderTooltip';
 import ConfigImportDialog from './ConfigImportDialog';
+import type { DeviceTabProps } from './types';
 
 const { setSnackbar } = storeActions;
 
@@ -55,18 +59,26 @@ const defaultReportTimeStamp = '0001-01-01T00:00:00Z';
 
 const maxDeploymentsChecks = 128;
 
-const configHelpTipsMap = {
-  'mender-demo-raspberrypi-led': {
-    position: 'right',
-    component: ({ anchor, ...props }) => <MenderHelpTooltip style={anchor} id={HELPTOOLTIPS.configureRaspberryLedTip.id} {...props} />
-  },
-  timezone: {
-    position: 'right',
-    component: ({ anchor, ...props }) => <MenderHelpTooltip style={anchor} id={HELPTOOLTIPS.configureTimezoneTip.id} {...props} />
-  }
+type ConfigStatus = 'idle' | 'editing' | 'updating' | 'failed';
+
+const RaspberryLedTip = ({ className, deviceId }: HelptipProps) => (
+  <MenderHelpTooltip className={className} deviceId={deviceId as string} id={HELPTOOLTIPS.configureRaspberryLedTip.id} />
+);
+
+const TimezoneTip = ({ className, deviceId }: HelptipProps) => (
+  <MenderHelpTooltip className={className} deviceId={deviceId as string} id={HELPTOOLTIPS.configureTimezoneTip.id} />
+);
+
+const configHelpTipsMap: Record<string, InputHelptip> = {
+  'mender-demo-raspberrypi-led': { position: 'right', component: RaspberryLedTip },
+  timezone: { position: 'right', component: TimezoneTip }
 };
 
-export const ConfigUpToDateNote = ({ updated_ts = defaultReportTimeStamp }) => (
+interface ConfigNoteProps {
+  updated_ts?: string;
+}
+
+export const ConfigUpToDateNote = ({ updated_ts = defaultReportTimeStamp }: ConfigNoteProps) => (
   <div className="flexbox margin-small align-items-center">
     <CheckCircleIcon className="green margin-right-medium" />
     <div>
@@ -78,7 +90,7 @@ export const ConfigUpToDateNote = ({ updated_ts = defaultReportTimeStamp }) => (
   </div>
 );
 
-export const ConfigEmptyNote = ({ updated_ts = '' }) => (
+export const ConfigEmptyNote = ({ updated_ts = '' }: ConfigNoteProps) => (
   <div className="flexbox column margin-small align-items-center full-width">
     <Typography variant="body1" className="margin-bottom-x-small">
       No configurations were found
@@ -89,7 +101,15 @@ export const ConfigEmptyNote = ({ updated_ts = '' }) => (
   </div>
 );
 
-export const ConfigEditingActions = ({ canSetDefault, isSetAsDefault, onSetAsDefaultChange, onSubmit, onCancel }) => (
+interface ConfigEditingActionsProps {
+  canSetDefault: boolean;
+  isSetAsDefault: boolean;
+  onCancel: () => void;
+  onSetAsDefaultChange: () => void;
+  onSubmit: () => void;
+}
+
+export const ConfigEditingActions = ({ canSetDefault, isSetAsDefault, onSetAsDefaultChange, onSubmit, onCancel }: ConfigEditingActionsProps) => (
   <div className="flexbox column">
     {canSetDefault && (
       <div className="flexbox column">
@@ -113,7 +133,12 @@ export const ConfigEditingActions = ({ canSetDefault, isSetAsDefault, onSetAsDef
   </div>
 );
 
-export const ConfigUpdateNote = ({ isUpdatingConfig, isAccepted }) => (
+interface ConfigUpdateNoteProps {
+  isAccepted: boolean;
+  isUpdatingConfig: boolean;
+}
+
+export const ConfigUpdateNote = ({ isUpdatingConfig, isAccepted }: ConfigUpdateNoteProps) => (
   <div>
     <Typography variant="body2">
       {!isAccepted
@@ -126,7 +151,14 @@ export const ConfigUpdateNote = ({ isUpdatingConfig, isAccepted }) => (
   </div>
 );
 
-export const ConfigUpdateFailureActions = ({ hasLog, onSubmit, onCancel, setShowLog }) => (
+interface ConfigUpdateFailureActionsProps {
+  hasLog?: boolean;
+  onCancel: () => void;
+  onSubmit: () => void;
+  setShowLog: () => void;
+}
+
+export const ConfigUpdateFailureActions = ({ hasLog, onSubmit, onCancel, setShowLog }: ConfigUpdateFailureActionsProps) => (
   <>
     {hasLog && (
       <Button onClick={setShowLog} className="margin-left-medium">
@@ -142,69 +174,53 @@ export const ConfigUpdateFailureActions = ({ hasLog, onSubmit, onCancel, setShow
   </>
 );
 
-export const DeviceConfiguration = ({ defaultConfig = {}, device: { id: deviceId } }) => {
+type DeviceConfigurationProps = Pick<DeviceTabProps, 'defaultConfig' | 'device'>;
+
+export const DeviceConfiguration = ({ defaultConfig = {}, device: { id: deviceId } }: DeviceConfigurationProps) => {
   const { device, deviceConfigDeployment: deployment } = useAppSelector(state => getDeviceConfigDeployment(state, deviceId));
   const { hasDeviceConfig } = useAppSelector(getTenantCapabilities);
   const { canManageUsers } = useAppSelector(getUserCapabilities);
   const { config = {}, status } = device;
   const { configured = {}, deployment_id, reported = {}, reported_ts, updated_ts } = config;
-  const isRelevantDeployment = deployment.created > updated_ts && (!reported_ts || deployment.finished > reported_ts);
-  const [changedConfig, setChangedConfig] = useState();
-  const [editableConfig, setEditableConfig] = useState();
-  const [isAborting, setIsAborting] = useState(false);
-  const [isEditingConfig, setIsEditingConfig] = useState(false);
-  const [isSetAsDefault, setIsSetAsDefault] = useState(false);
-  const [isUpdatingConfig, setIsUpdatingConfig] = useState(false);
-  const [showConfigImport, setShowConfigImport] = useState(false);
+  const isRelevantDeployment =
+    !!updated_ts && deployment.created > updated_ts && (!reported_ts || (!!deployment.finished && deployment.finished > reported_ts));
+  const [changedConfig, setChangedConfig] = useState<ManagementApiConfiguration>();
+  const [editableConfig, setEditableConfig] = useState<ManagementApiConfiguration>();
+  const [isAborting, setIsAborting] = useState<boolean>(false);
+  const [configStatus, setConfigStatus] = useState<ConfigStatus>('idle');
+  const [isSetAsDefault, setIsSetAsDefault] = useState<boolean>(false);
+  const [showConfigImport, setShowConfigImport] = useState<boolean>(false);
   const [showLog, setShowLog] = useState(false);
-  const [updateFailed, setUpdateFailed] = useState();
-  const [updateLog, setUpdateLog] = useState('');
-  const [isRefreshing, setIsRefreshing] = useState(false);
   const dispatch = useAppDispatch();
-  const deploymentTimer = useRef(null);
+  const deploymentTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const deploymentCheckCount = useRef(0);
 
-  useEffect(() => {
-    if (!isEmpty(config) && !isEmpty(changedConfig) && !isEditingConfig) {
-      setIsEditingConfig(isUpdatingConfig || updateFailed);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(config), JSON.stringify(changedConfig), isEditingConfig, isUpdatingConfig, updateFailed]);
+  // the editor stays visible while an update is ongoing or failed
+  const isEditingConfig = configStatus !== 'idle';
+  const isUpdatingConfig = configStatus === 'updating';
+  const updateFailed = configStatus === 'failed';
+  const deploymentDevice = deployment.devices?.[device.id];
 
   useEffect(() => {
-    const logContent = deployment.devices?.[device.id]?.logContent;
-    if (logContent) {
-      setUpdateLog(logContent);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(deployment.devices), device.id]);
-
-  useEffect(() => {
-    if (!deployment_id || isRefreshing) {
+    if (!deployment_id) {
       return;
     }
     deploymentCheckCount.current = 0;
     deploymentTimer.current = setInterval(() => {
       if (deploymentCheckCount.current > maxDeploymentsChecks) {
         clearInterval(deploymentTimer.current);
-        setIsRefreshing(false);
         return;
       }
-      setIsRefreshing(true);
       deploymentCheckCount.current++;
       dispatch(getSingleDeployment(deployment_id));
     }, TIMEOUTS.refreshDefault);
     dispatch(getSingleDeployment(deployment_id));
-    return () => {
-      clearInterval(deploymentTimer.current);
-      setIsRefreshing(false);
-    };
-  }, [deployment_id, dispatch, isRefreshing]);
+    return () => clearInterval(deploymentTimer.current);
+  }, [deployment_id, dispatch]);
 
   useEffect(() => {
     if (deployment.status === DEPLOYMENT_STATES.finished) {
       clearInterval(deploymentTimer.current);
-      setIsRefreshing(false);
     }
   }, [deployment.status]);
 
@@ -214,20 +230,18 @@ export const DeviceConfiguration = ({ defaultConfig = {}, device: { id: deviceId
       // leaving all stats at 0 and giving a false impression of deployment success
       const stats = groupDeploymentStats(deployment);
       const deviceStats = groupDeploymentDevicesStats(deployment);
-      const updateFailed = !!((stats.failures || deviceStats.failures) && deployment.device_count);
-      setUpdateFailed(updateFailed);
-      setIsEditingConfig(updateFailed);
-      setIsUpdatingConfig(false);
+      const hasFailures = !!((stats.failures || deviceStats.failures) && deployment.device_count);
+      setConfigStatus(hasFailures ? 'failed' : 'idle');
       dispatch(getDeviceConfig(device.id));
     } else if (deployment.status) {
       setChangedConfig(configured);
       setEditableConfig(configured);
       // we can't rely on the deployment.status to be !== 'finished' since `deployment` is initialized as an empty object
       // and thus the undefined status would also point to an ongoing update
-      setIsUpdatingConfig(true);
+      setConfigStatus('updating');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(configured), JSON.stringify(deployment.stats), deployment.created, deployment.status, deployment.finished, isRelevantDeployment]);
+  }, [JSON.stringify(configured), JSON.stringify(deployment.statistics), deployment.created, deployment.status, deployment.finished, isRelevantDeployment]);
 
   useEffect(() => {
     if (!changedConfig && !isEmpty(config) && (!deployment_id || deployment.status)) {
@@ -241,31 +255,24 @@ export const DeviceConfiguration = ({ defaultConfig = {}, device: { id: deviceId
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dispatch, JSON.stringify(config), deployment.status, !changedConfig, JSON.stringify(deployment), isRelevantDeployment]);
 
-  const onConfigImport = ({ config, importType }) => {
-    let updatedConfig = config;
-    if (importType === 'default') {
-      updatedConfig = defaultConfig.current;
-    }
+  const onConfigImport = ({ config, importType }: { config: ManagementApiConfiguration | null; importType: string }) => {
+    const updatedConfig = (importType === 'default' ? defaultConfig.current : config) ?? undefined;
     setChangedConfig(updatedConfig);
     setEditableConfig(updatedConfig);
     setShowConfigImport(false);
   };
 
-  const onSetSnackbar = useCallback((...args) => dispatch(setSnackbar(...args)), [dispatch]);
+  const onSetSnackbar = useCallback((message: string) => dispatch(setSnackbar(message)), [dispatch]);
 
   const onSetAsDefaultChange = () => setIsSetAsDefault(toggle);
 
   const onShowLog = () =>
-    dispatch(getDeviceLog({ deploymentId: deployment_id, deviceId: device.id }))
+    dispatch(getDeviceLog({ deploymentId: deployment_id!, deviceId: device.id }))
       .unwrap()
-      .then(result => {
-        setShowLog(true);
-        setUpdateLog(result[1]);
-      });
+      .then(() => setShowLog(true));
 
   const onClose = () => {
-    setIsEditingConfig(false);
-    setUpdateFailed(false);
+    setConfigStatus('idle');
     setIsAborting(false);
   };
 
@@ -274,7 +281,7 @@ export const DeviceConfiguration = ({ defaultConfig = {}, device: { id: deviceId
       setEditableConfig(reported);
       setChangedConfig(reported);
     }
-    const requests = [];
+    const requests: Promise<unknown>[] = [];
     if (deployment_id && deployment.status !== DEPLOYMENT_STATES.finished) {
       requests.push(dispatch(abortDeployment(deployment_id)));
     }
@@ -287,37 +294,35 @@ export const DeviceConfiguration = ({ defaultConfig = {}, device: { id: deviceId
       }
     }
     return Promise.all(requests).then(() => {
-      setIsUpdatingConfig(false);
-      setUpdateFailed(false);
+      // keep the editor open, unless the deployment finished in the meantime and closed it already
+      setConfigStatus(current => (current === 'idle' ? current : 'editing'));
       setIsAborting(false);
     });
   };
 
   const onSubmit = () => {
+    if (!changedConfig) {
+      return;
+    }
     Tracking.event({ category: 'devices', action: 'apply_configuration' });
-    setIsUpdatingConfig(true);
-    setUpdateFailed(false);
+    setConfigStatus('updating');
     return dispatch(setDeviceConfig({ deviceId: device.id, config: changedConfig }))
       .unwrap()
       .then(() =>
         dispatch(applyDeviceConfig({ deviceId: device.id, configDeploymentConfiguration: { retries: 0 }, isDefault: isSetAsDefault, config: changedConfig }))
       )
-      .catch(() => {
-        setIsEditingConfig(true);
-        setUpdateFailed(true);
-        setIsUpdatingConfig(false);
-      });
+      .catch(() => setConfigStatus('failed'));
   };
 
-  const onStartEdit = e => {
+  const onStartEdit = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     const nextEditableConfig = { ...configured, ...reported };
     setChangedConfig(nextEditableConfig);
     setEditableConfig(nextEditableConfig);
-    setIsEditingConfig(true);
+    setConfigStatus('editing');
   };
 
-  const onStartImportClick = e => {
+  const onStartImportClick = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     setShowConfigImport(true);
   };
@@ -338,7 +343,6 @@ export const DeviceConfiguration = ({ defaultConfig = {}, device: { id: deviceId
     );
   }
   if (isUpdatingConfig || updateFailed) {
-    const deploymentDevice = deployment.devices?.[device.id];
     const hasLog = !!(deploymentDevice?.log || deploymentDevice?.logContent);
     footer = (
       <>
@@ -368,7 +372,7 @@ export const DeviceConfiguration = ({ defaultConfig = {}, device: { id: deviceId
     );
   }
 
-  const helpTipsMap = Object.entries(configHelpTipsMap).reduce((accu, [key, value]) => {
+  const helpTipsMap = Object.entries(configHelpTipsMap).reduce<Record<string, InputHelptip>>((accu, [key, value]) => {
     accu[key] = {
       ...value,
       props: { deviceId: device.id }
@@ -402,7 +406,7 @@ export const DeviceConfiguration = ({ defaultConfig = {}, device: { id: deviceId
           hasDeviceConfig && <TwoColumnData chipLikeKey data={reported} setSnackbar={onSetSnackbar} />
         )}
         {hasDeviceConfig && <div className="flexbox align-items-center margin-bottom margin-top relative">{footer}</div>}
-        {showLog && <LogDialog logData={updateLog} onClose={() => setShowLog(false)} type="configUpdateLog" />}
+        {showLog && <LogDialog logData={deploymentDevice?.logContent} onClose={() => setShowLog(false)} type="configUpdateLog" />}
         {showConfigImport && <ConfigImportDialog onCancel={() => setShowConfigImport(false)} onSubmit={onConfigImport} />}
         <ConfirmModal
           open={isAborting}
@@ -417,7 +421,7 @@ export const DeviceConfiguration = ({ defaultConfig = {}, device: { id: deviceId
   );
 };
 
-export const ConfigurationTab = props =>
+export const ConfigurationTab = (props: DeviceConfigurationProps) =>
   props.device.tier === 'system' ? (
     <ContentSection isAddOn title="Device configuration">
       <div className="margin-top flexbox centered align-center">

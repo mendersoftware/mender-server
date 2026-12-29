@@ -25,7 +25,7 @@ import ConfigImportDialog from './ConfigImportDialog';
 
 const mockStore = configureStore([thunk]);
 
-let store;
+let store: ReturnType<typeof mockStore>;
 
 describe('ConfigImportDialog Component', () => {
   beforeEach(() => {
@@ -34,7 +34,7 @@ describe('ConfigImportDialog Component', () => {
   it('renders correctly', async () => {
     const { baseElement } = render(
       <Provider store={store}>
-        <ConfigImportDialog onSubmit={vi.fn} onCancel={vi.fn} setSnackbar={vi.fn} />
+        <ConfigImportDialog onSubmit={vi.fn()} onCancel={vi.fn()} />
       </Provider>
     );
     const view = baseElement.getElementsByClassName('MuiDialog-root')[0];
@@ -49,7 +49,7 @@ describe('ConfigImportDialog Component', () => {
 
     const ui = (
       <Provider store={store}>
-        <ConfigImportDialog onSubmit={submitMock} onCancel={vi.fn} setSnackbar={vi.fn} />
+        <ConfigImportDialog onSubmit={submitMock} onCancel={vi.fn()} />
       </Provider>
     );
     const { rerender } = render(ui);
@@ -59,7 +59,7 @@ describe('ConfigImportDialog Component', () => {
     expect(submitMock).toHaveBeenCalledWith({ importType: 'default', config: null });
 
     // container.querySelector doesn't work in this scenario for some reason -> but querying document seems to work
-    const uploadInput = document.querySelector('.dropzone input');
+    const uploadInput = document.querySelector<HTMLInputElement>('.dropzone input')!;
     await user.upload(uploadInput, menderFile);
     await waitFor(() => rerender(ui));
     expect(uploadInput.files).toHaveLength(1);
