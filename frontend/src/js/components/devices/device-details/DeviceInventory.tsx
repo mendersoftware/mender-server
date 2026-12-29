@@ -19,11 +19,14 @@ import { extractSoftware } from '@northern.tech/utils/helpers';
 
 import DeviceInventoryLoader from './DeviceInventoryLoader';
 import { SystemComponentNote, getSystemComponentId } from './DeviceSystem';
+import type { DeviceTabProps } from './types';
 
-export const DeviceInventory = ({ device, setDetailsTab, setSnackbar }) => {
+type DeviceInventoryProps = Pick<DeviceTabProps, 'device' | 'setDetailsTab' | 'setSnackbar'>;
+
+export const DeviceInventory = ({ device, setDetailsTab, setSnackbar }: DeviceInventoryProps) => {
   const { attributes = {}, components, updated_ts: updateTime } = device;
   const { nonSoftware } = extractSoftware(attributes);
-  const deviceInventory = nonSoftware.reduce((accu, [key, value]) => {
+  const deviceInventory = nonSoftware.reduce<Record<string, string>>((accu, [key, value]) => {
     accu[key] = String(value);
     return accu;
   }, {});

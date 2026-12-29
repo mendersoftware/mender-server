@@ -13,22 +13,29 @@
 //    limitations under the License.
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import XTerm from '@northern.tech/common-ui/xterm';
+import XTerm, { type TerminalDimensions, type XtermProps } from '@northern.tech/common-ui/xterm';
 import { DEVICE_MESSAGE_TYPES as MessageTypes } from '@northern.tech/store/constants';
+import type { useSession } from '@northern.tech/store/sockethook';
 import { toggle } from '@northern.tech/utils/helpers';
 import { useWindowSize } from '@northern.tech/utils/resizehook';
 import { WebLinksAddon } from '@xterm/addon-web-links';
 
 export const options = {
-  cursorBlink: 'block',
+  cursorBlink: true,
   macOptionIsMeta: true
 };
 
 // only matching absolute paths, so: /here/there - but not ../here or ./here or here/there
 const unixPathRegex = new RegExp('(\\/([^\\0\\s!$`&*()\\[\\]+\'":;\\\\])+)');
 
-export const Terminal = ({ onDownloadClick, sendMessage, socketInitialized, xtermRef, ...xtermProps }) => {
-  const [dimensions, setDimensions] = useState({});
+interface TerminalProps extends Pick<XtermProps, 'className' | 'style' | 'xtermRef'> {
+  onDownloadClick: (path: string) => void;
+  sendMessage: ReturnType<typeof useSession>[1];
+  socketInitialized?: boolean;
+}
+
+export const Terminal = ({ onDownloadClick, sendMessage, socketInitialized, xtermRef, ...xtermProps }: TerminalProps) => {
+  const [dimensions, setDimensions] = useState<Partial<TerminalDimensions>>({});
   const [isVisible, setIsVisible] = useState(false);
   const [fitTrigger, setFitTrigger] = useState(false);
   const size = useWindowSize();
@@ -36,7 +43,7 @@ export const Terminal = ({ onDownloadClick, sendMessage, socketInitialized, xter
   const observer = useMemo(() => new IntersectionObserver(([entry]) => setIsVisible(entry.isIntersecting)), []);
 
   useEffect(() => {
-    if (!socketInitialized) {
+    if (!socketInitialized || !xtermRef.current.terminalRef.current) {
       return;
     }
     observer.observe(xtermRef.current.terminalRef.current);
@@ -51,7 +58,7 @@ export const Terminal = ({ onDownloadClick, sendMessage, socketInitialized, xter
       return;
     }
     xtermRef.current.terminal.current.reset();
-    const webLinksAddon = new WebLinksAddon((e, link) => onDownloadClick(link), { urlRegex: unixPathRegex }, true);
+    const webLinksAddon = new WebLinksAddon((e, link) => onDownloadClick(link), { urlRegex: unixPathRegex });
     xtermRef.current.terminal.current.loadAddon(webLinksAddon);
     setFitTrigger(toggle);
     xtermRef.current.terminal.current.focus();
@@ -65,10 +72,10 @@ export const Terminal = ({ onDownloadClick, sendMessage, socketInitialized, xter
     setFitTrigger(toggle);
   }, [size, isVisible, socketInitialized]);
 
-  const onData = useCallback(data => sendMessage({ typ: MessageTypes.Shell, body: data }), [sendMessage]);
+  const onData = useCallback((data: string) => sendMessage({ typ: MessageTypes.Shell, body: data }), [sendMessage]);
 
   const onResize = useCallback(
-    newDimensions => {
+    (newDimensions: TerminalDimensions) => {
       if (newDimensions.rows != dimensions.rows || newDimensions.cols != dimensions.cols) {
         sendMessage({
           typ: MessageTypes.Resize,

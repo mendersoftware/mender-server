@@ -11,6 +11,7 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
 
 import { Button, Table, TableBody, TableCell, TableHead, TableRow, Typography, buttonClasses, tableCellClasses } from '@mui/material';
@@ -22,8 +23,9 @@ import { Link } from '@northern.tech/common-ui/Link';
 import Pagination from '@northern.tech/common-ui/Pagination';
 import Time from '@northern.tech/common-ui/Time';
 import LogDialog from '@northern.tech/common-ui/dialogs/Log';
-import { getToken } from '@northern.tech/store/auth';
 import { DEVICE_LIST_DEFAULTS, deploymentStatesToSubstates } from '@northern.tech/store/constants';
+import type { DeviceDeployment } from '@northern.tech/store/deploymentsSlice';
+import type { Device } from '@northern.tech/store/devicesSlice';
 import { generateReleasesPath } from '@northern.tech/store/locationutils';
 import { getDeploymentById as getDeploymentByIdSelector, getFeatures, getIsPreview } from '@northern.tech/store/selectors';
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
@@ -46,7 +48,7 @@ const useStyles = makeStyles()(theme => ({
   }
 }));
 
-const EmptyState = ({ isFiltered }) => (
+const EmptyState = ({ isFiltered }: { isFiltered: boolean }) => (
   <>
     <div className="flexbox column centered margin-top-large">
       <Typography className="align-center">
@@ -62,7 +64,12 @@ const EmptyState = ({ isFiltered }) => (
   </>
 );
 
-const columns = [
+interface ColumnProps {
+  deviceDeployment: DeviceDeployment;
+  onLogClick: (id: string) => void;
+}
+
+const columns: { Component: ComponentType<ColumnProps>; content: string; key: string }[] = [
   {
     content: 'Release',
     key: 'release',
@@ -87,18 +94,23 @@ const columns = [
   }
 ];
 
-const History = ({ className, items, onLogClick, page, perPage, setPage, setPerPage, total }) => {
-  const token = getToken();
-  const onChangeRowsPerPage = perPage => {
+interface HistoryProps {
+  className: string;
+  items: DeviceDeployment[];
+  onLogClick: (id: string) => void;
+  page: number;
+  perPage: number;
+  setPage: (page: number) => void;
+  setPerPage: (perPage: number) => void;
+  total: number;
+}
+
+const History = ({ className, items, onLogClick, page, perPage, setPage, setPerPage, total }: HistoryProps) => {
+  const onChangeRowsPerPage = (perPage: number) => {
     setPage(1);
     setPerPage(perPage);
   };
-  const wasReset = items.reduce((accu, { deleted }) => {
-    if (!accu) {
-      return !!deleted;
-    }
-    return accu;
-  }, false);
+  const wasReset = items.some(({ deleted }) => deleted);
   return (
     <div className={className}>
       <Table>
@@ -114,7 +126,7 @@ const History = ({ className, items, onLogClick, page, perPage, setPage, setPerP
             <TableRow className={item.deleted ? 'deleted' : ''} key={item.id}>
               {columns.map(({ key, Component }) => (
                 <TableCell key={`${item.id}-${key}`}>
-                  <Component token={token} deviceDeployment={item} onLogClick={onLogClick} />
+                  <Component deviceDeployment={item} onLogClick={onLogClick} />
                 </TableCell>
               ))}
             </TableRow>
@@ -136,7 +148,7 @@ const History = ({ className, items, onLogClick, page, perPage, setPage, setPerP
   );
 };
 
-const deploymentStates = {
+const deploymentStates: Record<string, { key: string; title: () => string; values: string[] }> = {
   any: { key: 'any', title: () => 'any', values: [] },
   pending: { key: 'pending', title: () => 'pending', values: deploymentStatesToSubstates.pending },
   inprogress: { key: 'inprogress', title: () => 'in progress', values: deploymentStatesToSubstates.inprogress },
@@ -145,7 +157,7 @@ const deploymentStates = {
   successes: { key: 'successes', title: () => 'successes', values: deploymentStatesToSubstates.successes }
 };
 
-export const Deployments = ({ device }) => {
+export const Deployments = ({ device }: { device: Device }) => {
   const [filters, setFilters] = useState([deploymentStates.any.key]);
   const [page, setPage] = useState(DEVICE_LIST_DEFAULTS.page);
   const [perPage, setPerPage] = useState(10);
@@ -174,13 +186,13 @@ export const Deployments = ({ device }) => {
     dispatch(getSingleDeployment(showsDeploymentLogForId));
   }, [device.id, dispatch, showsDeploymentLogForId]);
 
-  const onSelectStatus = status => setFilters([status]);
+  const onSelectStatus = (status: string) => setFilters([status]);
 
   const onResetStart = () => setIsChecking(true);
 
   const onResetConfirm = () => dispatch(resetDeviceDeployments(device.id));
 
-  const { deviceDeployments = [], deploymentsCount } = device;
+  const { deviceDeployments = [], deploymentsCount = 0 } = device;
 
   return (
     <ContentSection className="margin-bottom" title="Deployments">

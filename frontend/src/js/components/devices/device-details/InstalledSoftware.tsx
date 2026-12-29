@@ -11,6 +11,7 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { Theme } from '@mui/material';
 import { Typography } from '@mui/material';
 import { deepmerge } from '@mui/utils';
 import { makeStyles } from 'tss-react/mui';
@@ -19,12 +20,29 @@ import { ContentSection } from '@northern.tech/common-ui/ContentSection';
 import { Link } from '@northern.tech/common-ui/Link';
 import { TwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
 import { rootfsImageVersion, softwareTitleMap } from '@northern.tech/store/constants';
+import type { Device } from '@northern.tech/store/devicesSlice';
+import type { AttributeValueResponse } from '@northern.tech/types/MenderTypes';
 import { extractSoftware, isEmpty } from '@northern.tech/utils/helpers';
 
 import DeviceInventoryLoader from './DeviceInventoryLoader';
 import { SystemComponentNote, getSystemComponentId } from './DeviceSystem';
+import type { DeviceTabProps } from './types';
 
-const borderStyle = theme => ({ borderLeft: 'solid 1px', borderLeftColor: theme.palette.grey[500] });
+interface SoftwareInformation {
+  children: Record<string, SoftwareInformation>;
+  content: Record<string, AttributeValueResponse>;
+  title: string;
+}
+
+export interface ParsedLayer extends SoftwareInformation {
+  children: Record<string, ParsedLayer>;
+  key: string;
+  priority: number;
+}
+
+const titlesByKey: Record<string, { key: string; priority: number; title: string }> = softwareTitleMap;
+
+const borderStyle = (theme: Theme) => ({ borderLeft: 'solid 1px', borderLeftColor: theme.palette.grey[500] });
 
 const useStyles = makeStyles()(theme => ({
   paddingOnly: { paddingLeft: theme.spacing(2) },
@@ -32,15 +50,15 @@ const useStyles = makeStyles()(theme => ({
   topLevelBorder: { ...borderStyle(theme), paddingBottom: theme.spacing(2), marginBottom: theme.spacing(-2) }
 }));
 
-const mapLayerInformation = (key, value, i, path) => {
+const mapLayerInformation = (key: string, value: AttributeValueResponse, i: number, path: string): ParsedLayer => {
   const infoItems = key.split('.');
   let priority = i;
   const title = infoItems[0];
-  if (softwareTitleMap[path]) {
-    priority = softwareTitleMap[path].priority;
+  if (titlesByKey[path]) {
+    priority = titlesByKey[path].priority;
   }
   const itemKey = infoItems[infoItems.length - 1];
-  let contents;
+  let contents: Pick<ParsedLayer, 'children' | 'content'>;
   if (infoItems.length > 2) {
     contents = { content: {}, children: { [infoItems[1]]: mapLayerInformation(infoItems.slice(1).join('.'), value, i + 1, key) } };
   } else {
@@ -54,21 +72,21 @@ const mapLayerInformation = (key, value, i, path) => {
   };
 };
 
-const sortAndHoist = thing =>
-  Object.entries(thing)
-    .sort((a, b) => a[1].priority - b[1].priority)
-    .reduce((accu, entry) => {
-      let { children, content, title } = entry[1];
-      children = sortAndHoist(children);
+const sortAndHoist = (layers: Record<string, ParsedLayer>): Record<string, SoftwareInformation> =>
+  Object.values(layers)
+    .sort((a, b) => a.priority - b.priority)
+    .reduce<Record<string, SoftwareInformation>>((accu, layer) => {
+      let { content, title } = layer;
+      let children = sortAndHoist(layer.children);
       if (isEmpty(content) && Object.keys(children).length === 1) {
-        const child = Object.entries(children).reduce((result, [key, value]) => ({ title: key, ...value }), {});
+        const [child] = Object.values(children);
         title = `${title}.${child.title}`;
         content = child.content;
         children = child.children;
       }
       title = Object.keys(content).reduce((layerTitle, key) => {
-        if (softwareTitleMap[`${title}.${key}`]) {
-          return softwareTitleMap[`${title}.${key}`].title;
+        if (titlesByKey[`${title}.${key}`]) {
+          return titlesByKey[`${title}.${key}`].title;
         }
         return layerTitle;
       }, title);
@@ -80,33 +98,38 @@ const sortAndHoist = thing =>
  * to get information about the software installed on the device we first need to:
  * - parse the inventory attributes that are likely software references (those with a key ending on '.version')
  * - recursively descend the attribute to create a tree and group software based on shared prefixes
- * - for a shallower tree rendering the resulting tree is descended recursively once more and all
- *    software with only a single "sublayer" is hoisted up & listed under the shared title
  */
-export const extractSoftwareInformation = (attributes = {}, sort = true) => {
+export const extractSoftwareLayers = (attributes: Record<string, AttributeValueResponse> = {}) => {
   const { software } = extractSoftware(attributes);
 
-  const softwareLayers = software.reduce((accu, item, index) => {
+  return software.reduce<Record<string, ParsedLayer>>((accu, item, index) => {
     const layer = mapLayerInformation(item[0], item[1], index, item[0]);
-    if (!accu[layer.title]) {
-      accu[layer.title] = { content: {}, children: {}, title: '' };
-    }
+    const existingLayer = accu[layer.title] ?? { ...layer, content: {}, children: {} };
     accu[layer.title] = {
-      ...accu[layer.title],
       ...layer,
-      children: deepmerge(accu[layer.title].children, layer.children),
-      content: deepmerge(accu[layer.title].content, layer.content),
-      priority: accu[layer.title].priority < layer.priority ? accu[layer.title].priority : layer.priority
+      children: deepmerge(existingLayer.children, layer.children),
+      content: deepmerge(existingLayer.content, layer.content),
+      priority: Math.min(existingLayer.priority, layer.priority)
     };
     return accu;
   }, {});
-  if (sort) {
-    return sortAndHoist(softwareLayers);
-  }
-  return softwareLayers;
 };
 
-const SoftwareLayer = ({ classes, layer, isNested, overviewOnly, setSnackbar }) => (
+/**
+ * for a shallower tree rendering the extracted tree is descended recursively once more and all
+ * software with only a single "sublayer" is hoisted up & listed under the shared title
+ */
+export const extractSoftwareInformation = (attributes: Record<string, AttributeValueResponse> = {}) => sortAndHoist(extractSoftwareLayers(attributes));
+
+interface SoftwareLayerProps {
+  classes: ReturnType<typeof useStyles>['classes'];
+  isNested?: boolean;
+  layer: SoftwareInformation;
+  overviewOnly?: boolean;
+  setSnackbar: (message: string) => void;
+}
+
+const SoftwareLayer = ({ classes, layer, isNested, overviewOnly, setSnackbar }: SoftwareLayerProps) => (
   <div className={`margin-top-small ${overviewOnly ? classes.paddingOnly : ''}`}>
     <Typography variant="body2">{layer.title}</Typography>
     {!isEmpty(layer.content) && (
@@ -129,21 +152,18 @@ const SoftwareLayer = ({ classes, layer, isNested, overviewOnly, setSnackbar }) 
   </div>
 );
 
-export const InstalledSoftware = ({ device, setDetailsTab, setSnackbar }) => {
+type InstalledSoftwareProps = Pick<DeviceTabProps, 'device' | 'setDetailsTab' | 'setSnackbar'>;
+
+export const InstalledSoftware = ({ device, setDetailsTab, setSnackbar }: InstalledSoftwareProps) => {
   const { classes } = useStyles();
-  const { attributes = {}, components } = device;
+  const { attributes = {} as Device['attributes'], components } = device;
   const systemComponentId = getSystemComponentId(components);
 
   let softwareInformation = extractSoftwareInformation(attributes);
 
   if (isEmpty(softwareInformation)) {
-    softwareInformation = [
-      {
-        children: [],
-        content: { [softwareTitleMap[rootfsImageVersion].title]: attributes.artifact_name },
-        title: softwareTitleMap[rootfsImageVersion].title
-      }
-    ];
+    const { title } = softwareTitleMap[rootfsImageVersion];
+    softwareInformation = { [title]: { children: {}, content: { [title]: attributes.artifact_name }, title } };
   }
 
   const onShowSystemTab = () => setDetailsTab('system');

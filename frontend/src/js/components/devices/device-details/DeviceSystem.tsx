@@ -11,6 +11,7 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { ReactNode } from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
 
@@ -28,10 +29,13 @@ import { ControlledSearch } from '@northern.tech/common-ui/Search';
 import { TwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
 import storeActions from '@northern.tech/store/actions';
 import { DEVICE_LIST_DEFAULTS } from '@northern.tech/store/constants';
-import type { DeviceComponents } from '@northern.tech/store/devicesSlice';
+import type { Device, DeviceComponents } from '@northern.tech/store/devicesSlice';
 import { formatReleases, generateReleasesPath } from '@northern.tech/store/locationutils';
 import { useAppDispatch } from '@northern.tech/store/store';
+import type { AttributeResponse } from '@northern.tech/types/MenderTypes';
 import pluralize from 'pluralize';
+
+import type { DeviceTabProps } from './types';
 
 const { setSnackbar } = storeActions;
 
@@ -74,7 +78,7 @@ export const SystemDeviceChip = ({
   </Tooltip>
 );
 
-export const SystemDeviceAddonNotice = ({ device }) => {
+export const SystemDeviceAddonNotice = ({ device }: { device: Device }) => {
   const systemComponentId = getSystemComponentId(device.components);
   if (device.tier !== 'system') {
     return null;
@@ -92,7 +96,7 @@ export const SystemComponentNote = ({
   variant
 }: {
   componentId: string;
-  onShowSystemTab: () => any;
+  onShowSystemTab: () => void;
   variant: TooltipVariant;
 }) => (
   <div className="flexbox align-items-center margin-bottom-small gap-small">
@@ -101,17 +105,32 @@ export const SystemComponentNote = ({
   </div>
 );
 
-const columnsConfig = [
+interface SystemComponent {
+  attributes: Record<string, string>;
+  component_type?: string;
+  id: string;
+  version?: string;
+}
+
+interface ColumnConfig {
+  isSearchable: boolean;
+  isVisible: boolean;
+  prop: 'component_type' | 'id' | 'version';
+  title: string;
+}
+
+const columnsConfig: ColumnConfig[] = [
   { title: 'ID', prop: 'id', isVisible: true, isSearchable: true },
   { title: 'Component type', prop: 'component_type', isVisible: true, isSearchable: true },
   { title: 'Software version', prop: 'version', isVisible: true, isSearchable: false }
 ];
 
-const toComponent = ([id, attributes]) =>
-  attributes.reduce(
+const toComponent = ([id, attributes]: [string, AttributeResponse[]]) =>
+  attributes.reduce<SystemComponent>(
     (accu, { name, value }) => {
-      if (columnsConfig.some(({ isVisible, prop }) => isVisible && prop === name)) {
-        accu[name] = String(value);
+      const column = columnsConfig.find(({ isVisible, prop }) => isVisible && prop === name);
+      if (column) {
+        accu[column.prop] = String(value);
       } else {
         accu.attributes[name] = String(value);
       }
@@ -120,10 +139,16 @@ const toComponent = ([id, attributes]) =>
     { id, attributes: {} }
   );
 
-const matchesSearch = (component, search) =>
+const matchesSearch = (component: SystemComponent, search: string) =>
   !search || columnsConfig.some(({ prop, isSearchable }) => isSearchable && `${component[prop] ?? ''}`.toLowerCase().includes(search));
 
-const ComponentCells = ({ component, idPrefix = null, idSuffix = null }) =>
+interface ComponentCellsProps {
+  component: SystemComponent;
+  idPrefix?: ReactNode;
+  idSuffix?: ReactNode;
+}
+
+const ComponentCells = ({ component, idPrefix = null, idSuffix = null }: ComponentCellsProps) =>
   columnsConfig.map(({ prop }) => (
     <TableCell key={component.id + prop}>
       <div className="flexbox align-items-center gap-small">
@@ -134,7 +159,13 @@ const ComponentCells = ({ component, idPrefix = null, idSuffix = null }) =>
     </TableCell>
   ));
 
-const SystemComponentRow = ({ className, component, setDetailsTab }) => (
+interface SystemComponentRowProps {
+  className: string;
+  component: SystemComponent;
+  setDetailsTab: (tab: string) => void;
+}
+
+const SystemComponentRow = ({ className, component, setDetailsTab }: SystemComponentRowProps) => (
   <TableRow aria-label="row" className={className}>
     <ComponentCells component={component} idSuffix={<SystemDeviceChip className="clickable" tooltipVariant="system" />} />
     <TableCell align="right">
@@ -146,7 +177,13 @@ const SystemComponentRow = ({ className, component, setDetailsTab }) => (
   </TableRow>
 );
 
-const ComponentRow = ({ className, component, onCopy }) => {
+interface ComponentRowProps {
+  className: string;
+  component: SystemComponent;
+  onCopy: (message: string) => void;
+}
+
+const ComponentRow = ({ className, component, onCopy }: ComponentRowProps) => {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -173,10 +210,16 @@ const ComponentRow = ({ className, component, onCopy }) => {
   );
 };
 
-const ComponentTable = ({ components, setDetailsTab, systemComponentId }) => {
+interface ComponentTableProps {
+  components: SystemComponent[];
+  setDetailsTab: (tab: string) => void;
+  systemComponentId?: string;
+}
+
+const ComponentTable = ({ components, setDetailsTab, systemComponentId }: ComponentTableProps) => {
   const { classes } = useStyles();
   const dispatch = useAppDispatch();
-  const onCopy = useCallback(message => dispatch(setSnackbar(message)), [dispatch]);
+  const onCopy = useCallback((message: string) => dispatch(setSnackbar(message)), [dispatch]);
   return (
     <Table>
       <TableHead>
@@ -200,15 +243,17 @@ const ComponentTable = ({ components, setDetailsTab, systemComponentId }) => {
   );
 };
 
-export const DeviceSystem = ({ device, setDetailsTab }) => {
-  const { attributes = {}, components = {}, updated_ts: updateTime, isOffline } = device;
+type DeviceSystemProps = Pick<DeviceTabProps, 'device' | 'setDetailsTab'>;
+
+export const DeviceSystem = ({ device, setDetailsTab }: DeviceSystemProps) => {
+  const { attributes = {} as Device['attributes'], components = {}, updated_ts: updateTime, isOffline } = device;
   const { system_type: systemType } = attributes;
   const methods = useForm({ mode: 'onChange', defaultValues: { search: '' } });
   const searchTerm = useWatch({ control: methods.control, name: 'search' }).trim();
   const search = searchTerm.toLowerCase();
   const [page, setPage] = useState(defaultPage);
   const [perPage, setPerPage] = useState(defaultPerPage);
-  const manifestName = attributes[orchestratorManifestAttribute];
+  const manifestName = attributes[orchestratorManifestAttribute] as string | undefined;
   const manifestId = manifestName?.endsWith(inconsistentSoftwareMarker) ? manifestName.slice(0, -inconsistentSoftwareMarker.length) : manifestName;
   const manifestPath = `${generateReleasesPath({ pageState: {} })}?${formatReleases({ pageState: { tab: 'manifests', id: manifestId } })}`;
   const manifest = manifestName ? (
@@ -231,7 +276,7 @@ export const DeviceSystem = ({ device, setDetailsTab }) => {
     .filter(component => matchesSearch(component, search));
   const paginatedComponents = filteredComponents.slice((page - 1) * perPage, page * perPage);
 
-  const onChangeRowsPerPage = newPerPage => {
+  const onChangeRowsPerPage = (newPerPage: number) => {
     setPage(defaultPage);
     setPerPage(newPerPage);
   };

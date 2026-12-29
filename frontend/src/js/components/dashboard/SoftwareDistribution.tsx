@@ -32,7 +32,8 @@ import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeviceAttributes, getReportDataWithoutBackendSupport, saveUserSettings } from '@northern.tech/store/thunks';
 import { isEmpty } from '@northern.tech/utils/helpers';
 
-import { extractSoftwareInformation } from '../devices/device-details/InstalledSoftware';
+import type { ParsedLayer } from '../devices/device-details/InstalledSoftware';
+import { extractSoftwareLayers } from '../devices/device-details/InstalledSoftware';
 import BaseWidget from './widgets/BaseWidget';
 import ChartAdditionWidget from './widgets/ChartAddition';
 import { DistributionReport } from './widgets/Distribution';
@@ -62,8 +63,8 @@ const generateLayer = (softwareLayer, parentKey = '', nestingLevel = 0) => {
 
 const listSoftware = attributes => {
   const enhancedAttributes = attributes.reduce((accu, attribute) => ({ ...accu, [attribute]: attribute }), {});
-  const softwareTree = extractSoftwareInformation(enhancedAttributes, false);
-  const { rootFs, remainder } = Object.values(softwareTree).reduce(
+  const softwareTree = extractSoftwareLayers(enhancedAttributes);
+  const { rootFs, remainder } = Object.values(softwareTree).reduce<{ remainder: ParsedLayer[]; rootFs?: ParsedLayer }>(
     (accu, layer) => {
       if (layer.key.startsWith('rootfs-image')) {
         return { ...accu, rootFs: layer };

@@ -16,6 +16,9 @@ import { makeStyles } from 'tss-react/mui';
 
 import { Link } from '@northern.tech/common-ui/Link';
 import Time from '@northern.tech/common-ui/Time';
+import type { Device } from '@northern.tech/store/devicesSlice';
+import type { getOfflineThresholdSettings } from '@northern.tech/store/selectors';
+import type { Alert as DeviceAlert } from '@northern.tech/types/MenderTypes';
 import pluralize from 'pluralize';
 
 const useStyles = makeStyles()(theme => ({
@@ -24,7 +27,7 @@ const useStyles = makeStyles()(theme => ({
     marginRight: theme.spacing(0.5)
   }
 }));
-export const LastConnection = ({ check_in_time }) => {
+export const LastConnection = ({ check_in_time }: { check_in_time?: string }) => {
   const { classes } = useStyles();
 
   return check_in_time ? (
@@ -36,13 +39,22 @@ export const LastConnection = ({ check_in_time }) => {
   );
 };
 
-export const ServiceNotification = ({ alerts, onClick }) => (
+interface ServiceNotificationProps {
+  alerts: DeviceAlert[];
+  onClick: () => void;
+}
+
+export const ServiceNotification = ({ alerts, onClick }: ServiceNotificationProps) => (
   <Alert onClick={onClick} severity="error" className="clickable margin-top-x-small">
     {alerts.length} {pluralize('service', alerts.length)} reported issues. View the details in the <Link>monitoring section</Link> below
   </Alert>
 );
 
-export const DeviceOfflineHeaderNotification = ({ offlineThresholdSettings }) => (
+interface DeviceOfflineHeaderNotificationProps {
+  offlineThresholdSettings: ReturnType<typeof getOfflineThresholdSettings>;
+}
+
+export const DeviceOfflineHeaderNotification = ({ offlineThresholdSettings }: DeviceOfflineHeaderNotificationProps) => (
   <Alert severity="warning" className="margin-top-small margin-bottom-small">
     <Typography variant="body2" className="margin-right-small">
       Device may be offline: last check-in over {offlineThresholdSettings.interval}{' '}
@@ -51,8 +63,12 @@ export const DeviceOfflineHeaderNotification = ({ offlineThresholdSettings }) =>
   </Alert>
 );
 
-export const DeviceNotifications = ({ alerts, device, onClick }) => {
-  const { check_in_time = '', check_in_time_exact = undefined, isOffline } = device;
+interface DeviceNotificationsProps extends ServiceNotificationProps {
+  device: Device;
+}
+
+export const DeviceNotifications = ({ alerts, device, onClick }: DeviceNotificationsProps) => {
+  const { check_in_time, check_in_time_exact, isOffline } = device;
   return (
     <>
       {isOffline && <LastConnection check_in_time={check_in_time_exact ?? check_in_time} />}

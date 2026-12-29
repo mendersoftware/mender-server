@@ -14,6 +14,7 @@
 import React from 'react';
 
 import { render } from '@/testUtils';
+import type { XtermProps } from '@northern.tech/common-ui/xterm';
 import { undefineds } from '@northern.tech/testing/mockData';
 import { vi } from 'vitest';
 
@@ -21,12 +22,8 @@ import { Terminal } from './Terminal';
 
 describe('Terminal Component', () => {
   it('renders correctly', async () => {
-    const xtermRef = React.createRef();
-    xtermRef.current = {
-      terminal: { current: { reset: vi.fn(), loadAddon: vi.fn(), focus: vi.fn(), paste: vi.fn() } },
-      terminalRef: { current: document.createElement('div') }
-    };
-    const { baseElement } = render(<Terminal xtermRef={xtermRef} />);
+    const xtermRef: XtermProps['xtermRef'] = { current: { terminal: React.createRef(), terminalRef: React.createRef() } };
+    const { baseElement } = render(<Terminal onDownloadClick={vi.fn()} sendMessage={vi.fn()} socketInitialized={false} xtermRef={xtermRef} />);
     const view = baseElement.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));

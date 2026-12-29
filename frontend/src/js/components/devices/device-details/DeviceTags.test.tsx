@@ -20,7 +20,7 @@ import DeviceTags from './DeviceTags';
 describe('DeviceTags Component', () => {
   it('renders correctly', async () => {
     const { baseElement } = render(
-      <DeviceTags device={{ ...defaultState.devices.byId[defaultDeviceId] }} setSnackbar={vi.fn} userCapabilities={adminUserCapabilities} />
+      <DeviceTags device={{ ...defaultState.devices.byId[defaultDeviceId] }} setSnackbar={vi.fn()} userCapabilities={adminUserCapabilities} />
     );
     const view = baseElement.firstChild.firstChild;
     expect(view).toMatchSnapshot();

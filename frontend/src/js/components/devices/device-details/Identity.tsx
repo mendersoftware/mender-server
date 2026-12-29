@@ -11,6 +11,8 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { ReactNode } from 'react';
+
 import { Chip, Typography } from '@mui/material';
 
 import { mdiFlaskOutline as TestIcon } from '@mdi/js';
@@ -25,6 +27,7 @@ import { DEVICE_STATES } from '@northern.tech/store/constants';
 import { TestDeviceLimit, useTestDeviceLimit } from '../widgets/TestDeviceLimit';
 import AuthStatus from './AuthStatus';
 import DeviceTags from './DeviceTags';
+import type { DeviceTabProps } from './types';
 
 const TestDeviceTooltip = () => {
   const { limit, unlimited } = useTestDeviceLimit();
@@ -39,12 +42,14 @@ const TestDeviceTooltip = () => {
   );
 };
 
-export const DeviceIdentity = ({ device, setSnackbar }) => {
+type DeviceIdentityProps = Pick<DeviceTabProps, 'device' | 'setSnackbar'>;
+
+export const DeviceIdentity = ({ device, setSnackbar }: DeviceIdentityProps) => {
   const { created_ts, tier, id, identity_data = {}, status = DEVICE_STATES.accepted, flags = {} } = device;
   const isTestDevice = !!flags.test_device;
-  const { mac, status: _status, ...remainingIdentity } = identity_data;
+  const { mac, status: _status, ...remainingIdentity } = identity_data as Record<string, string>;
 
-  const content = {
+  const content: Record<string, ReactNode> = {
     ID: id || '-',
     ...(mac ? { mac } : {}),
     ...(tier ? { tier } : {}),
@@ -74,7 +79,9 @@ export const DeviceIdentity = ({ device, setSnackbar }) => {
 
 export default DeviceIdentity;
 
-export const IdentityTab = ({ device, setSnackbar, userCapabilities, onDecommissionDevice }) => (
+type IdentityTabProps = Pick<DeviceTabProps, 'device' | 'onDecommissionDevice' | 'setSnackbar' | 'userCapabilities'>;
+
+export const IdentityTab = ({ device, setSnackbar, userCapabilities, onDecommissionDevice }: IdentityTabProps) => (
   <>
     <DeviceIdentity device={device} setSnackbar={setSnackbar} />
     <AuthStatus device={device} decommission={onDecommissionDevice} />

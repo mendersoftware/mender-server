@@ -11,14 +11,19 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { Ref } from 'react';
 import { useState } from 'react';
 
 import { accordionClasses, accordionDetailsClasses, accordionSummaryClasses } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
 import { DEVICE_STATES, canAccess } from '@northern.tech/store/constants';
+import type { Device } from '@northern.tech/store/devicesSlice';
+import type { UserCapabilities } from '@northern.tech/store/selectors';
+import type { AuthSet } from '@northern.tech/types/MenderTypes';
 import { customSort } from '@northern.tech/utils/helpers';
 
+import type { AuthsetAction } from './AuthSetListItem';
 import AuthsetListItem from './AuthSetListItem';
 
 const fiveColumns = '0.5fr 1fr 1.5fr 2fr 2fr';
@@ -61,7 +66,12 @@ const useStyles = makeStyles()(theme => ({
   }
 }));
 
-export const defaultColumns = [
+interface AuthsetColumn {
+  canAccess: (props: { userCapabilities: UserCapabilities }) => boolean;
+  title: string;
+}
+
+export const defaultColumns: AuthsetColumn[] = [
   { title: '', canAccess },
   { title: 'Status', canAccess },
   { title: 'Device tier', canAccess },
@@ -70,14 +80,23 @@ export const defaultColumns = [
   { title: 'Actions', canAccess: ({ userCapabilities: { canManageDevices } }) => canManageDevices }
 ];
 
-export const AuthsetList = ({ device, listRef, userCapabilities, ...remainingProps }) => {
-  const [expandRow, setExpandRow] = useState();
+interface AuthsetListProps {
+  confirm: (deviceId: string, authId: string, status: AuthsetAction) => Promise<unknown>;
+  device: Device;
+  listRef?: Ref<HTMLDivElement>;
+  loading?: string;
+  total: number;
+  userCapabilities: UserCapabilities;
+}
+
+export const AuthsetList = ({ device, listRef, userCapabilities, ...remainingProps }: AuthsetListProps) => {
+  const [expandRow, setExpandRow] = useState<string | false>();
   const { classes } = useStyles();
   const { auth_sets: authsets = [], status = DEVICE_STATES.accepted } = device;
 
   const availableColumns = defaultColumns.filter(column => column.canAccess({ userCapabilities }));
 
-  const groupedAuthsets = authsets.reduce(
+  const groupedAuthsets = authsets.reduce<Record<'active' | 'inactive' | 'pending', AuthSet[]>>(
     // for each authset compare the device status and if it matches authset status, put it in correct list
     (accu, authset) => {
       if (authset.status === status) {
