@@ -17,6 +17,9 @@ const (
 	MenderTroubleshoot = "troubleshoot"
 	MenderConfigure    = "configure"
 	MenderMonitor      = "monitor"
+
+	MenderRegistry = "mender-registry"
+	MenderGateway  = "mender-gateway"
 )
 
 var (
@@ -24,8 +27,12 @@ var (
 		MenderTroubleshoot,
 		MenderConfigure,
 		MenderMonitor,
+		MenderRegistry,
+		MenderGateway,
 	}
 
+	// AllAddonsDisabled lists the feature add-ons, sold through Stripe.
+	// Add-ons set by staff only are listed in KnownAddons alone.
 	AllAddonsDisabled = []Addon{
 		{
 			Name:    MenderConfigure,
