@@ -18,8 +18,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 from typing import Any, ClassVar, Dict, List
+from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -27,9 +28,16 @@ class DeviceUpdate(BaseModel):
     """
     Object containing device id and device revision of the device to update.
     """ # noqa: E501
-    id: StrictStr = Field(description="Device identifier.")
+    id: Annotated[str, Field(min_length=24, strict=True, max_length=36)] = Field(description="Device identifier.")
     revision: StrictInt = Field(description="Device object revision.")
     __properties: ClassVar[List[str]] = ["id", "revision"]
+
+    @field_validator('id')
+    def id_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-fA-F]{24})$", value):
+            raise ValueError(r"must validate the regular expression /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-fA-F]{24})$/")
+        return value
 
     model_config = ConfigDict(
         populate_by_name=True,

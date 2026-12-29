@@ -480,6 +480,12 @@ func (a *DeviceInventoryManagementAPIAPIService) AddTagsExecute(r ApiAddTagsRequ
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return nil, reportError("id must have less than 36 elements")
+	}
 	if r.tag == nil {
 		return nil, reportError("tag is required and must be specified")
 	}
@@ -631,6 +637,12 @@ func (a *DeviceInventoryManagementAPIAPIService) AssignGroupExecute(r ApiAssignG
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return nil, reportError("id must have less than 36 elements")
+	}
 	if r.group == nil {
 		return nil, reportError("group is required and must be specified")
 	}
@@ -787,6 +799,12 @@ func (a *DeviceInventoryManagementAPIAPIService) AssignTagsExecute(r ApiAssignTa
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return nil, reportError("id must have less than 36 elements")
+	}
 	if r.tag == nil {
 		return nil, reportError("tag is required and must be specified")
 	}
@@ -931,6 +949,12 @@ func (a *DeviceInventoryManagementAPIAPIService) ClearGroupExecute(r ApiClearGro
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return nil, reportError("id must have less than 36 elements")
+	}
 	if strlen(r.name) < 0 {
 		return nil, reportError("name must have at least 0 elements")
 	}
@@ -1055,6 +1079,12 @@ func (a *DeviceInventoryManagementAPIAPIService) DeleteDeviceInventoryExecute(r 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return nil, reportError("id must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1164,6 +1194,12 @@ func (a *DeviceInventoryManagementAPIAPIService) GetDeviceGroupExecute(r ApiGetD
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return localVarReturnValue, nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return localVarReturnValue, nil, reportError("id must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -1304,6 +1340,12 @@ func (a *DeviceInventoryManagementAPIAPIService) GetDeviceInventoryExecute(r Api
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.id) < 24 {
+		return localVarReturnValue, nil, reportError("id must have at least 24 elements")
+	}
+	if strlen(r.id) > 36 {
+		return localVarReturnValue, nil, reportError("id must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}

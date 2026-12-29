@@ -4759,7 +4759,7 @@ paths:
           description: ID of given device.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
       responses:
         '204':
           description: Device removed
@@ -4842,7 +4842,7 @@ paths:
           description: ID of given device.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
         - name: scope
           in: path
           description: Scope of the inventory attributes.
@@ -4901,7 +4901,7 @@ paths:
           description: ID of given device.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
       requestBody:
         description: List of inventory attributes to set.
         content:
@@ -4944,7 +4944,7 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
       responses:
         '200':
           description: |
@@ -4976,7 +4976,7 @@ paths:
           description: ID of the device that needs reindexing.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
         - name: tenant_id
           in: path
           description: ID of tenant owning the device.
@@ -5212,7 +5212,7 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
       responses:
         '200':
           description: Successful response - the device was found.
@@ -5261,7 +5261,7 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
       responses:
         '204':
           description: Device removed
@@ -5294,7 +5294,7 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
       requestBody:
         description: A list of tags descriptors.
         content:
@@ -5348,7 +5348,7 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
       requestBody:
         description: A list of tag descriptors.
         content:
@@ -5392,7 +5392,7 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
       responses:
         '200':
           description: |
@@ -5426,7 +5426,7 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
       requestBody:
         description: Group descriptor.
         content:
@@ -5460,7 +5460,7 @@ paths:
           description: Device identifier.
           required: true
           schema:
-            type: string
+            $ref: '#/components/schemas/DeviceID'
         - name: name
           in: path
           description: Group name.
@@ -9840,8 +9840,9 @@ components:
       type: object
       properties:
         id:
-          type: string
           description: Device identifier.
+          allOf:
+            - $ref: '#/components/schemas/DeviceID'
         revision:
           type: integer
           description: Device object revision.

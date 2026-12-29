@@ -321,7 +321,11 @@ func (i *ManagementAPI) GetDevicesHandler(c *gin.Context) {
 func (i *ManagementAPI) GetDeviceHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	deviceID := c.Param("id")
+	deviceID, err := rest.PathParam(c, "id", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	dev, err := i.App.GetDevice(ctx, model.DeviceID(deviceID))
 	if err != nil {
@@ -344,9 +348,13 @@ func (i *ManagementAPI) GetDeviceHandler(c *gin.Context) {
 func (i *ManagementAPI) DeleteDeviceInventoryHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	deviceID := c.Param("id")
+	deviceID, err := rest.PathParam(c, "id", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
-	err := i.App.ReplaceAttributes(ctx, model.DeviceID(deviceID),
+	err = i.App.ReplaceAttributes(ctx, model.DeviceID(deviceID),
 		model.DeviceAttributes{}, model.AttrScopeInventory, "")
 	if err != nil && err != store.ErrDevNotFound {
 		rest.RenderInternalError(c, err)
@@ -373,7 +381,11 @@ func (i *InternalAPI) DeleteDeviceHandler(c *gin.Context) {
 		ctx = identity.WithContext(ctx, id)
 	}
 
-	deviceID := c.Param("device_id")
+	deviceID, err := rest.PathParam(c, "device_id", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	err = i.App.DeleteDevice(ctx, model.DeviceID(deviceID))
 	if err != nil && err != store.ErrDevNotFound {
@@ -455,12 +467,9 @@ func (i *ManagementAPI) UpdateDeviceAttributesHandler(c *gin.Context) {
 
 func (i *ManagementAPI) UpdateDeviceTagsHandler(c *gin.Context) {
 	// get device ID from uri
-	deviceID := model.DeviceID(c.Param("id"))
-	if len(deviceID) < 1 {
-		rest.RenderError(c,
-			http.StatusBadRequest,
-			errors.New("device id cannot be empty"),
-		)
+	deviceID, err := rest.PathParam(c, "id", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
 		return
 	}
 
@@ -482,7 +491,7 @@ func (i *ManagementAPI) UpdateDeviceTagsHandler(c *gin.Context) {
 		attrs[i].Timestamp = &now
 	}
 
-	i.updateDeviceAttributes(c, attrs, deviceID, model.AttrScopeTags, ifMatchHeader)
+	i.updateDeviceAttributes(c, attrs, model.DeviceID(deviceID), model.AttrScopeTags, ifMatchHeader)
 }
 
 func (i *ManagementAPI) updateDeviceAttributes(
@@ -545,11 +554,17 @@ func (i *InternalAPI) PatchDeviceAttributesInternalHandler(
 	}
 	ctx = getTenantContext(ctx, tenantId)
 
-	deviceId := c.Param("device_id")
-	if len(deviceId) < 1 {
-		rest.RenderError(c, http.StatusBadRequest, errors.New("device id cannot be empty"))
+	deviceId, err := rest.PathParam(
+		c,
+		"device_id",
+		validation.Required,
+		rules.Func(rules.DeviceID),
+	)
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
 		return
 	}
+
 	//extract attributes from body
 	// NOTE: scope might be empty for urlInternalAttributesNoScope in
 	// which case it will accept scope as a parameter in the body.
@@ -603,7 +618,12 @@ func (i *InternalAPI) PatchDeviceAttributesInternalHandler(
 func (i *ManagementAPI) DeleteDeviceGroupHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	deviceID := c.Param("id")
+	deviceID, err := rest.PathParam(c, "id", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
 	groupName, err := rest.PathParam(c, "name", rules.Func(rules.Identifier))
 	if err != nil {
 		rest.RenderError(c,
@@ -632,10 +652,14 @@ func (i *ManagementAPI) DeleteDeviceGroupHandler(c *gin.Context) {
 func (i *ManagementAPI) AddDeviceToGroupHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	devId := c.Param("id")
+	devId, err := rest.PathParam(c, "id", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	var group InventoryApiGroup
-	err := c.ShouldBindJSON(&group)
+	err = c.ShouldBindJSON(&group)
 	if err != nil {
 		rest.RenderError(c,
 			http.StatusBadRequest,
@@ -893,7 +917,11 @@ func (i *ManagementAPI) GetGroupsHandler(c *gin.Context) {
 func (i *ManagementAPI) GetDeviceGroupHandler(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	deviceID := c.Param("id")
+	deviceID, err := rest.PathParam(c, "id", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
 
 	group, err := i.App.GetDeviceGroup(ctx, model.DeviceID(deviceID))
 	if err != nil {
@@ -1111,6 +1139,16 @@ func (i *InternalAPI) InternalDevicesStatusHandler(c *gin.Context) {
 		)
 		return
 	}
+	for d := range devices {
+		err = rules.DeviceID(devices[d].Id.String())
+		if err != nil {
+			rest.RenderError(c,
+				http.StatusBadRequest,
+				errors.Wrap(err, "cant parse devices"),
+			)
+			return
+		}
+	}
 
 	switch status {
 	case model.DeviceStatusAccepted, model.DeviceStatusPreauthorized,
@@ -1161,7 +1199,12 @@ func (i *InternalAPI) GetDeviceGroupsInternalHandler(c *gin.Context) {
 	}
 	ctx = getTenantContext(ctx, tenantId)
 
-	deviceID := c.Param("device_id")
+	deviceID, err := rest.PathParam(c, "device_id", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
+		return
+	}
+
 	group, err := i.App.GetDeviceGroup(ctx, model.DeviceID(deviceID))
 	if err != nil {
 		if err == store.ErrDevNotFound {
@@ -1198,12 +1241,9 @@ func (i *InternalAPI) ReindexDeviceDataHandler(c *gin.Context) {
 	}
 	ctx = getTenantContext(ctx, tenantId)
 
-	deviceId := c.Param("device_id")
-	if len(deviceId) < 1 {
-		rest.RenderError(c,
-			http.StatusBadRequest,
-			errors.New("device id cannot be empty"),
-		)
+	deviceId, err := rest.PathParam(c, "device_id", validation.Required, rules.Func(rules.DeviceID))
+	if err != nil {
+		rest.RenderError(c, http.StatusBadRequest, err)
 		return
 	}
 

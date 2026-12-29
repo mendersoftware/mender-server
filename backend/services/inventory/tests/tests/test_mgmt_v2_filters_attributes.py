@@ -21,6 +21,7 @@ from common import (
 )
 
 import pytest
+import uuid
 
 
 @pytest.mark.usefixtures("clean_db")
@@ -39,7 +40,7 @@ class TestGetAttributes:
         )
         attributeList.append(attr)
 
-        did = "some-device-id"
+        did = str(uuid.uuid4())
         internal_client.create_device(did, attributeList)
         res = management_client_v2.getFiltersAttributes()
         for attr in res:

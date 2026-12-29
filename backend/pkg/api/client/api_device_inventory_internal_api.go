@@ -219,6 +219,12 @@ func (a *DeviceInventoryInternalAPIAPIService) DeleteDeviceExecute(r ApiDeleteDe
 	if strlen(r.tenantId) > 24 {
 		return nil, reportError("tenantId must have less than 24 elements")
 	}
+	if strlen(r.deviceId) < 24 {
+		return nil, reportError("deviceId must have at least 24 elements")
+	}
+	if strlen(r.deviceId) > 36 {
+		return nil, reportError("deviceId must have less than 36 elements")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -345,6 +351,12 @@ func (a *DeviceInventoryInternalAPIAPIService) GetDeviceGroupsExecute(r ApiGetDe
 	localVarFormParams := url.Values{}
 	if strlen(r.tenantId) > 24 {
 		return localVarReturnValue, nil, reportError("tenantId must have less than 24 elements")
+	}
+	if strlen(r.deviceId) < 24 {
+		return localVarReturnValue, nil, reportError("deviceId must have at least 24 elements")
+	}
+	if strlen(r.deviceId) > 36 {
+		return localVarReturnValue, nil, reportError("deviceId must have less than 36 elements")
 	}
 
 	// to determine the Content-Type header
@@ -972,6 +984,12 @@ func (a *DeviceInventoryInternalAPIAPIService) StartReIndexingExecute(r ApiStart
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if strlen(r.deviceId) < 24 {
+		return nil, reportError("deviceId must have at least 24 elements")
+	}
+	if strlen(r.deviceId) > 36 {
+		return nil, reportError("deviceId must have less than 36 elements")
+	}
 	if strlen(r.tenantId) > 24 {
 		return nil, reportError("tenantId must have less than 24 elements")
 	}
@@ -1124,6 +1142,12 @@ func (a *DeviceInventoryInternalAPIAPIService) UpdateInventoryForADeviceExecute(
 	localVarFormParams := url.Values{}
 	if strlen(r.tenantId) > 24 {
 		return nil, reportError("tenantId must have less than 24 elements")
+	}
+	if strlen(r.deviceId) < 24 {
+		return nil, reportError("deviceId must have at least 24 elements")
+	}
+	if strlen(r.deviceId) > 36 {
+		return nil, reportError("deviceId must have less than 36 elements")
 	}
 	if r.attributeRequest == nil {
 		return nil, reportError("attributeRequest is required and must be specified")
@@ -1287,6 +1311,12 @@ func (a *DeviceInventoryInternalAPIAPIService) UpdateInventoryForADeviceScopeWis
 	localVarFormParams := url.Values{}
 	if strlen(r.tenantId) > 24 {
 		return nil, reportError("tenantId must have less than 24 elements")
+	}
+	if strlen(r.deviceId) < 24 {
+		return nil, reportError("deviceId must have at least 24 elements")
+	}
+	if strlen(r.deviceId) > 36 {
+		return nil, reportError("deviceId must have less than 36 elements")
 	}
 	if r.attributeRequest == nil {
 		return nil, reportError("attributeRequest is required and must be specified")

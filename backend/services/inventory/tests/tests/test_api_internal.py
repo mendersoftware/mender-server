@@ -22,6 +22,7 @@ from common import (
 )
 import mender_client
 import pytest
+import uuid
 
 
 class TestInternalApiTenantCreate:
@@ -57,7 +58,7 @@ class TestInternalApiDeviceCreate:
         clean_db,
         inventory_attributes,
     ):
-        devid = "".join([format(i, "02x") for i in os.urandom(128)])
+        devid = str(uuid.uuid4())
         r = internal_client.create_device(
             device_id=devid, attributes=inventory_attributes
         )
@@ -75,7 +76,7 @@ class TestInternalApiDeviceCreate:
         inventory_attributes,
     ):
         # insert first device
-        devid = "".join([format(i, "02x") for i in os.urandom(128)])
+        devid = str(uuid.uuid4())
         r = internal_client.create_device(
             device_id=devid, attributes=inventory_attributes
         )

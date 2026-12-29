@@ -21,6 +21,7 @@ import abc
 import random
 import re
 import string
+import uuid
 import json
 import pytest
 import time
@@ -296,9 +297,7 @@ def artifacts_update_module_added_from_data(artifacts):
 
 class Device:
     def __init__(self, device_type="hammer"):
-        self.devid = "".join(
-            [random.choice(string.ascii_letters + string.digits) for _ in range(10)]
-        )
+        self.devid = str(uuid.uuid4())
         self.device_type = device_type
 
     @property

@@ -22,6 +22,7 @@ from common import (
 import requests
 import pytest
 import os
+import uuid
 
 from client import DEFAULT_AUTH
 
@@ -45,7 +46,7 @@ class TestInventorySearching:
                 )
             )
 
-            did = "".join([format(i, "02x") for i in os.urandom(128)])
+            did = str(uuid.uuid4())
             internal_client.create_device(did, it)
 
         r = requests.get(

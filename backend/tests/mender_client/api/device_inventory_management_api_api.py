@@ -345,7 +345,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def add_tags(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         tag: Annotated[List[Tag], Field(description="A list of tag descriptors.")],
         if_match: Annotated[Optional[StrictStr], Field(description="Contains the device object's current ETag, and performs the update only if it matches the one stored in the database.")] = None,
         _request_timeout: Union[
@@ -424,7 +424,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def add_tags_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         tag: Annotated[List[Tag], Field(description="A list of tag descriptors.")],
         if_match: Annotated[Optional[StrictStr], Field(description="Contains the device object's current ETag, and performs the update only if it matches the one stored in the database.")] = None,
         _request_timeout: Union[
@@ -503,7 +503,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def add_tags_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         tag: Annotated[List[Tag], Field(description="A list of tag descriptors.")],
         if_match: Annotated[Optional[StrictStr], Field(description="Contains the device object's current ETag, and performs the update only if it matches the one stored in the database.")] = None,
         _request_timeout: Union[
@@ -662,7 +662,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def assign_group(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         group: Annotated[Group, Field(description="Group descriptor.")],
         _request_timeout: Union[
             None,
@@ -736,7 +736,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def assign_group_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         group: Annotated[Group, Field(description="Group descriptor.")],
         _request_timeout: Union[
             None,
@@ -810,7 +810,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def assign_group_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         group: Annotated[Group, Field(description="Group descriptor.")],
         _request_timeout: Union[
             None,
@@ -960,7 +960,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def assign_tags(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         tag: Annotated[List[Tag], Field(description="A list of tags descriptors.")],
         if_match: Annotated[Optional[StrictStr], Field(description="Contains the device object's current ETag, and performs the update only if it matches the one stored in the database.")] = None,
         _request_timeout: Union[
@@ -1039,7 +1039,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def assign_tags_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         tag: Annotated[List[Tag], Field(description="A list of tags descriptors.")],
         if_match: Annotated[Optional[StrictStr], Field(description="Contains the device object's current ETag, and performs the update only if it matches the one stored in the database.")] = None,
         _request_timeout: Union[
@@ -1118,7 +1118,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def assign_tags_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         tag: Annotated[List[Tag], Field(description="A list of tags descriptors.")],
         if_match: Annotated[Optional[StrictStr], Field(description="Contains the device object's current ETag, and performs the update only if it matches the one stored in the database.")] = None,
         _request_timeout: Union[
@@ -1277,7 +1277,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def clear_group(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         name: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Group name.")],
         _request_timeout: Union[
             None,
@@ -1350,7 +1350,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def clear_group_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         name: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Group name.")],
         _request_timeout: Union[
             None,
@@ -1423,7 +1423,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def clear_group_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         name: Annotated[str, Field(min_length=0, strict=True, max_length=256, description="Group name.")],
         _request_timeout: Union[
             None,
@@ -1559,7 +1559,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def delete_device_inventory(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1626,7 +1626,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def delete_device_inventory_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1693,7 +1693,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def delete_device_inventory_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1820,7 +1820,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def get_device_group(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1889,7 +1889,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def get_device_group_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1958,7 +1958,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def get_device_group_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2087,7 +2087,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def get_device_inventory(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2155,7 +2155,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def get_device_inventory_with_http_info(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2223,7 +2223,7 @@ class DeviceInventoryManagementAPIApi:
     @validate_call
     def get_device_inventory_without_preload_content(
         self,
-        id: Annotated[StrictStr, Field(description="Device identifier.")],
+        id: Annotated[str, Field(min_length=24, strict=True, max_length=36, description="Device identifier.")],
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],

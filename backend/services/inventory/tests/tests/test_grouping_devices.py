@@ -21,6 +21,7 @@ from common import (
 
 import os
 import pytest
+import uuid
 
 
 @pytest.mark.usefixtures("clean_db")
@@ -32,9 +33,9 @@ class TestGroupCreation:
         self, management_client, internal_client, inventory_attributes
     ):
         """
-        Create 1 device and move it amung 2 different groups
+        Create 1 device and move it between 2 different groups
         """
-        did = "some-device-id"
+        did = str(uuid.uuid4())
         internal_client.create_device(did, inventory_attributes)
         management_client.addDeviceToGroup("groupA", did)
         group_a_devs = management_client.getGroupDevices("groupA")
@@ -53,8 +54,8 @@ class TestGroupCreation:
         """
         Create 2 devices and move them amoung 2 different groups
         """
-        did1 = "device-id-1"
-        did2 = "device-id-2"
+        did1 = str(uuid.uuid4())
+        did2 = str(uuid.uuid4())
         internal_client.create_device(did1, inventory_attributes)
         internal_client.create_device(did2, inventory_attributes)
 
@@ -87,7 +88,7 @@ class TestGroupCreation:
     def test_get_groups(self, management_client, internal_client, inventory_attributes):
         for i in range(10):
             group = "group" + str(i)
-            did = "".join([format(i, "02x") for i in os.urandom(128)])
+            did = str(uuid.uuid4())
             internal_client.create_device(did, inventory_attributes)
             management_client.addDeviceToGroup(group=group, device=did)
 
@@ -100,7 +101,7 @@ class TestGroupCreation:
         Create 1 device, and move through 100 different groups
         """
 
-        did = "some-device-id"
+        did = str(uuid.uuid4())
         internal_client.create_device(did, inventory_attributes)
         for i in range(10):
             group = "group" + str(i)
@@ -112,7 +113,7 @@ class TestGroupCreation:
         """
         Verify has_group functionality
         """
-        did = "some-device-id"
+        did = str(uuid.uuid4())
         internal_client.create_device(did, inventory_attributes)
         assert len(management_client.getAllGroups()) == 0
         assert len(management_client.getAllDevices(has_group=True)) == 0
@@ -134,7 +135,7 @@ class TestGroupCreation:
         for i in range(total_groups):
             group = "group" + str(i)
             for j in range(items_per_group):
-                device = "".join([format(i, "02x") for i in os.urandom(128)])
+                device = str(uuid.uuid4())
                 internal_client.create_device(device, inventory_attributes)
                 devices_in_groups.setdefault(str(i), []).append(device)
                 management_client.addDeviceToGroup(group=group, device=device)

@@ -21,6 +21,7 @@ from common import (
 
 import pytest
 import os
+import uuid
 
 
 @pytest.mark.usefixtures("clean_db")
@@ -36,14 +37,14 @@ class TestInventorySorting:
         numbers = [100, 1000, 1, 999]
 
         for n in range(20):
-            did = "".join([format(i, "02x") for i in os.urandom(128)])
+            did = str(uuid.uuid4())
             internal_client.create_device(did, inventory_attributes)
 
         for n in numbers:
             it = list(inventory_attributes)
             it.append(internal_client.Attribute(name="number", value=n))
 
-            did = "".join([format(i, "02x") for i in os.urandom(128)])
+            did = str(uuid.uuid4())
             internal_client.create_device(did, it)
 
         t = []
