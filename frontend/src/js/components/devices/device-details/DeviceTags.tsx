@@ -11,6 +11,7 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { MouseEvent } from 'react';
 import { useState } from 'react';
 
 import { Button, Typography } from '@mui/material';
@@ -18,6 +19,7 @@ import { Button, Typography } from '@mui/material';
 import { EditButton } from '@northern.tech/common-ui/Confirm';
 import { ContentSection } from '@northern.tech/common-ui/ContentSection';
 import { TwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
+import type { HelptipProps, InputHelptip, KeyValuePairs } from '@northern.tech/common-ui/forms/KeyValueEditor';
 import KeyValueEditor from '@northern.tech/common-ui/forms/KeyValueEditor';
 import { useAppDispatch } from '@northern.tech/store/store';
 import { getDeviceAttributes, setDeviceTags } from '@northern.tech/store/thunks';
@@ -25,17 +27,20 @@ import { getDeviceAttributes, setDeviceTags } from '@northern.tech/store/thunks'
 import Tracking from '../../../tracking';
 import { HELPTOOLTIPS } from '../../helptips/HelpTooltips';
 import { MenderHelpTooltip } from '../../helptips/MenderTooltip';
+import type { DeviceTabProps } from './types';
 
-const NameTipComponent = props => <MenderHelpTooltip id={HELPTOOLTIPS.nameTagTip.id} {...props} />;
+const NameTipComponent = ({ className }: HelptipProps) => <MenderHelpTooltip className={className} id={HELPTOOLTIPS.nameTagTip.id} />;
 
-const configHelpTipsMap = {
+const configHelpTipsMap: Record<string, InputHelptip> = {
   name: { component: NameTipComponent }
 };
 
-export const DeviceTags = ({ device, setSnackbar, userCapabilities }) => {
+type DeviceTagsProps = Pick<DeviceTabProps, 'device' | 'setSnackbar' | 'userCapabilities'>;
+
+export const DeviceTags = ({ device, setSnackbar, userCapabilities }: DeviceTagsProps) => {
   const { canWriteDevices } = userCapabilities;
-  const [changedTags, setChangedTags] = useState({});
-  const [editableTags, setEditableTags] = useState();
+  const [changedTags, setChangedTags] = useState<KeyValuePairs>({});
+  const [editableTags, setEditableTags] = useState<KeyValuePairs>();
   const [isEditDisabled, setIsEditDisabled] = useState(!canWriteDevices);
   const [isEditing, setIsEditing] = useState(false);
   const dispatch = useAppDispatch();
@@ -48,7 +53,7 @@ export const DeviceTags = ({ device, setSnackbar, userCapabilities }) => {
     setChangedTags(tags);
   };
 
-  const onStartEdit = e => {
+  const onStartEdit = (e: MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     setEditableTags(tags);
     setChangedTags(tags);

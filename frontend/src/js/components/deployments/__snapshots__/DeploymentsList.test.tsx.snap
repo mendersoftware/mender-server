@@ -389,7 +389,10 @@ exports[`DeploymentsList Component > renders correctly 1`] = `
   >
     <p
       class="MuiTypography-root MuiTypography-body2 text-overflow emotion-11"
-    />
+      title="r1"
+    >
+      r1
+    </p>
     <p
       class="MuiTypography-root MuiTypography-body2 text-overflow emotion-11"
       title="Test"

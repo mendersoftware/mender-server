@@ -12,7 +12,7 @@
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
-import { adminUserCapabilities, defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
+import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 
 import AuthStatus from './AuthStatus';
 
@@ -32,7 +32,6 @@ describe('AuthStatus Component', () => {
             }
           ]
         }}
-        userCapabilities={adminUserCapabilities}
       />
     );
     const view = baseElement.firstChild.firstChild;

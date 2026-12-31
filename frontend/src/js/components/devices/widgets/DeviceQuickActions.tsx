@@ -29,6 +29,7 @@ import { ConfirmModal } from '@northern.tech/common-ui/ConfirmModal';
 import MaterialDesignIcon from '@northern.tech/common-ui/MaterialDesignIcon';
 import { BaseQuickActions, type QuickAction } from '@northern.tech/common-ui/QuickActions';
 import { DEVICE_STATES, TIMEOUTS, UNGROUPED_GROUP, onboardingSteps } from '@northern.tech/store/constants';
+import type { Device } from '@northern.tech/store/devicesSlice';
 import { advanceOnboarding } from '@northern.tech/store/onboardingSlice/thunks';
 import {
   getDeviceById,
@@ -144,7 +145,22 @@ const confirmActions: Record<'dismiss' | 'reject' | 'default', ConfirmAction> = 
   }
 };
 
-export const DeviceQuickActions = ({ actionCallbacks, deviceId, selectedGroup }) => {
+export interface DeviceActionCallbacks {
+  onAddDevicesToGroup: (devices: Device[]) => void;
+  onAuthorizationChange: (devices: Device[], status: Device['status']) => void;
+  onCreateDeployment: (devices: Device[]) => void;
+  onDeviceDismiss: (devices: Device[]) => void;
+  onRemoveDevicesFromGroup: (devices: Device[]) => void;
+  onSetTestDevice: (devices: Device[], isTestDevice: boolean) => void;
+}
+
+interface DeviceQuickActionsProps {
+  actionCallbacks: DeviceActionCallbacks;
+  deviceId?: string;
+  selectedGroup?: string;
+}
+
+export const DeviceQuickActions = ({ actionCallbacks, deviceId, selectedGroup }: DeviceQuickActionsProps) => {
   const dispatch = useAppDispatch();
   const features = useAppSelector(getFeatures);
   const tenantCapabilities = useAppSelector(getTenantCapabilities);

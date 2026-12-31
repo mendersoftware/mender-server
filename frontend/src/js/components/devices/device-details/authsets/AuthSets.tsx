@@ -11,6 +11,7 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { Ref } from 'react';
 import { useState } from 'react';
 
 // material ui
@@ -20,6 +21,7 @@ import { makeStyles } from 'tss-react/mui';
 
 import { ConfirmModal } from '@northern.tech/common-ui/ConfirmModal';
 import { DEVICE_DISMISSAL_STATE, DEVICE_STATES, onboardingSteps } from '@northern.tech/store/constants';
+import type { Device } from '@northern.tech/store/devicesSlice';
 import { getUserCapabilities } from '@northern.tech/store/selectors';
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { advanceOnboarding, deleteAuthset, updateDeviceAuth } from '@northern.tech/store/thunks';
@@ -29,6 +31,7 @@ import { HELPTOOLTIPS } from '../../../helptips/HelpTooltips';
 import { MenderHelpTooltip } from '../../../helptips/MenderTooltip';
 import { DeviceLimitWarning } from '../../dialogs/PreauthDialog';
 import Authsetlist from './AuthSetList';
+import type { AuthsetAction } from './AuthSetListItem';
 
 const useStyles = makeStyles()(theme => ({
   wrapper: {
@@ -40,7 +43,13 @@ const useStyles = makeStyles()(theme => ({
   }
 }));
 
-export const Authsets = ({ decommission, device, listRef }) => {
+interface AuthsetsProps {
+  decommission: (deviceId: string) => void;
+  device: Device;
+  listRef?: Ref<HTMLDivElement>;
+}
+
+export const Authsets = ({ decommission, device, listRef }: AuthsetsProps) => {
   const [confirmDecommission, setConfirmDecommission] = useState(false);
   const [loading, setLoading] = useState<string>();
   const dispatch = useAppDispatch();
@@ -49,7 +58,7 @@ export const Authsets = ({ decommission, device, listRef }) => {
   const { auth_sets = [], status = DEVICE_STATES.accepted } = device;
   const { canManageDevices } = userCapabilities;
 
-  const updateDeviceAuthStatus = (deviceId, authId, status) => {
+  const updateDeviceAuthStatus = (deviceId: string, authId: string, status: AuthsetAction) => {
     setLoading(authId);
     // call API to update authset
     const request =
@@ -72,7 +81,7 @@ export const Authsets = ({ decommission, device, listRef }) => {
         userCapabilities={userCapabilities}
       />
       <DeviceLimitWarning />
-      {![DEVICE_STATES.preauth, DEVICE_STATES.pending].includes(device.status) && canManageDevices && (
+      {status !== DEVICE_STATES.preauth && status !== DEVICE_STATES.pending && canManageDevices && (
         <Button className="margin-top-small" color="error" variant="outlined" onClick={() => setConfirmDecommission(true)}>
           Decommission device
         </Button>

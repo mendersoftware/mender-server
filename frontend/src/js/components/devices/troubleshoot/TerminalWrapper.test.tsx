@@ -14,12 +14,13 @@
 import { defaultState, render } from '@/testUtils';
 import { defaultDeviceId, undefineds } from '@northern.tech/testing/mockData';
 import { act } from '@testing-library/react';
+import type { MockInstance } from 'vitest';
 import { vi } from 'vitest';
 
 import { TroubleshootContent as TroubleshootDialog } from './TerminalWrapper';
 
 describe('TroubleshootDialog Component', () => {
-  let socketSpyFactory;
+  let socketSpyFactory: MockInstance<typeof WebSocket>;
 
   beforeEach(() => {
     socketSpyFactory = vi.spyOn(window, 'WebSocket');
@@ -29,7 +30,7 @@ describe('TroubleshootDialog Component', () => {
         removeEventListener: vi.fn(),
         close: () => {},
         send: () => {}
-      };
+      } as unknown as WebSocket;
     });
   });
 

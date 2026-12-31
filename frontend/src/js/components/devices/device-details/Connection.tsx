@@ -25,6 +25,7 @@ import Loader from '@northern.tech/common-ui/Loader';
 import Time from '@northern.tech/common-ui/Time';
 import MenderTooltip from '@northern.tech/common-ui/helptips/MenderTooltip';
 import storeActions from '@northern.tech/store/actions';
+import type { SnackbarContent } from '@northern.tech/store/appSlice';
 import {
   ALL_DEVICES,
   AUDIT_LOGS_TYPES,
@@ -35,10 +36,13 @@ import {
   checkPermissionsObject,
   uiPermissionsById
 } from '@northern.tech/store/constants';
+import type { Device } from '@northern.tech/store/devicesSlice';
 import { formatAuditlogs } from '@northern.tech/store/locationutils';
+import type { UserCapabilities } from '@northern.tech/store/selectors';
 import { getCurrentSession, getTenantCapabilities, getUserCapabilities } from '@northern.tech/store/selectors';
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { getDeviceFileDownloadLink } from '@northern.tech/store/thunks';
+import type { UserSession } from '@northern.tech/store/usersSlice';
 import { createDownload } from '@northern.tech/utils/helpers';
 
 import FileTransfer from '../troubleshoot/FileTransfer';
@@ -82,7 +86,7 @@ export const DeviceConnectionMissingNote = () => (
   </Typography>
 );
 
-export const DeviceDisconnectedNote = ({ lastConnectionTs }) => (
+export const DeviceDisconnectedNote = ({ lastConnectionTs }: { lastConnectionTs?: string }) => (
   <Typography className="align-center full-width margin-top-large">
     The troubleshoot Add-on is not currently connected on this device, it was last connected on <Time value={lastConnectionTs} />.
     <br />
@@ -96,27 +100,27 @@ const tabs = {
   terminal: {
     title: '',
     value: 'terminal',
-    canShow: ({ canTroubleshoot, canWriteDevices, groupsPermissions }, { group }) =>
+    canShow: ({ canTroubleshoot, canWriteDevices, groupsPermissions }: UserCapabilities, { group }: Device) =>
       (canTroubleshoot && canWriteDevices) || checkPermissionsObject(groupsPermissions, uiPermissionsById.connect.value, group, ALL_DEVICES),
     Component: TroubleshootContent
   },
-  transfer: { title: 'File transfer', value: 'transfer', canShow: ({ canTroubleshoot }) => canTroubleshoot, Component: FileTransfer }
+  transfer: { title: 'File transfer', value: 'transfer', canShow: ({ canTroubleshoot }: UserCapabilities) => canTroubleshoot, Component: FileTransfer }
 };
 
-export const DeviceConnection = ({ device }) => {
-  const [socketClosed, setSocketClosed] = useState();
+export const DeviceConnection = ({ device }: { device: Device }) => {
+  const [socketClosed, setSocketClosed] = useState<boolean>(false);
   const [availableTabs, setAvailableTabs] = useState(Object.values(tabs));
   const [downloadPath, setDownloadPath] = useState('');
-  const [file, setFile] = useState();
-  const [socketInitialized, setSocketInitialized] = useState(undefined);
+  const [file, setFile] = useState<File>();
+  const [socketInitialized, setSocketInitialized] = useState<boolean>();
   const [uploadPath, setUploadPath] = useState('');
-  const closeTimer = useRef();
-  const initTimer = useRef();
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const initTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const userCapabilities = useAppSelector(getUserCapabilities);
   const { canAuditlog, canTroubleshoot } = userCapabilities;
   const { hasAuditlogs, hasDeviceConnect } = useAppSelector(getTenantCapabilities);
-  const { token } = useAppSelector(getCurrentSession);
+  const { token } = useAppSelector(getCurrentSession) as UserSession;
   const { classes } = useStyles();
   const { connect_status, connect_updated_ts, isOffline, tier } = device;
   const [connectionStatus, setConnectionStatus] = useState(connect_status);
@@ -125,7 +129,7 @@ export const DeviceConnection = ({ device }) => {
   const tierEligible = tier !== 'micro';
 
   const dispatch = useAppDispatch();
-  const dispatchedSetSnackbar = useCallback((...args) => dispatch(setSnackbar(...args)), [dispatch]);
+  const dispatchedSetSnackbar = useCallback((message: SnackbarContent | string) => dispatch(setSnackbar(message)), [dispatch]);
 
   useEffect(() => {
     if (!socketClosed) {
@@ -148,18 +152,13 @@ export const DeviceConnection = ({ device }) => {
   }, [connect_status, connectionStatus, device.id, isOffline]);
 
   useEffect(() => {
-    const allowedTabs = Object.values(tabs).reduce((accu, tab) => {
-      if (tab.canShow(userCapabilities, device) && connectionStatus === DEVICE_CONNECT_STATES.connected) {
-        accu.push(tab);
-      }
-      return accu;
-    }, []);
+    const allowedTabs = Object.values(tabs).filter(tab => connectionStatus === DEVICE_CONNECT_STATES.connected && tab.canShow(userCapabilities, device));
     setAvailableTabs(allowedTabs);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connectionStatus, JSON.stringify(device), JSON.stringify(userCapabilities)]);
 
   const onDownloadClick = useCallback(
-    path => {
+    (path: string) => {
       setDownloadPath(path);
       dispatch(setSnackbar({ message: 'Downloading file', autoHideDuration: null }));
       dispatch(getDeviceFileDownloadLink({ deviceId: device.id, path }))

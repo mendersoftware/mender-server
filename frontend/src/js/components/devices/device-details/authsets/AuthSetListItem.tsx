@@ -11,6 +11,7 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 
 import { Check as CheckIcon, FileCopyOutlined as CopyPasteIcon, InfoOutlined as InfoOutlinedIcon } from '@mui/icons-material';
@@ -21,20 +22,29 @@ import { ConfirmModal } from '@northern.tech/common-ui/ConfirmModal';
 import { Code } from '@northern.tech/common-ui/CopyCode';
 import Time from '@northern.tech/common-ui/Time';
 import { DEVICE_DISMISSAL_STATE, DEVICE_STATES, TIMEOUTS } from '@northern.tech/store/constants';
+import type { Device } from '@northern.tech/store/devicesSlice';
+import type { UserCapabilities } from '@northern.tech/store/selectors';
 import { getIsTierLimitMaxed } from '@northern.tech/store/selectors';
 import { useAppSelector } from '@northern.tech/store/store';
+import type { AuthSet } from '@northern.tech/types/MenderTypes';
 import { formatTime } from '@northern.tech/utils/helpers';
 import copy from 'copy-to-clipboard';
+
+export type AuthsetAction = typeof DEVICE_STATES.accepted | typeof DEVICE_STATES.rejected | typeof DEVICE_DISMISSAL_STATE;
+
+type DeviceStatus = Pick<Device, 'status'>;
+type AuthsetStatus = Pick<AuthSet, 'status'>;
 
 const tierChangeTooltip = (newTier: string) =>
   `This has a different tier than the currently active authentication set. If you accept this authentication set, this device will become a ${newTier} device and contribute to your ${newTier} device tier limit.`;
 
-const isRequestOnAcceptedDevice = (device, authset) => device.status === DEVICE_STATES.accepted && authset.status !== DEVICE_STATES.accepted;
+const isRequestOnAcceptedDevice = (device: DeviceStatus, authset: AuthsetStatus) =>
+  device.status === DEVICE_STATES.accepted && authset.status !== DEVICE_STATES.accepted;
 
-const isRequestAction = (status, device, authset) =>
+const isRequestAction = (status: AuthsetAction, device: DeviceStatus, authset: AuthsetStatus) =>
   isRequestOnAcceptedDevice(device, authset) || (status === DEVICE_DISMISSAL_STATE && device.status === DEVICE_STATES.pending);
 
-const getDismissalConfirmation = (device, authset) => {
+const getDismissalConfirmation = (device: DeviceStatus, authset: AuthsetStatus) => {
   if (authset.status === DEVICE_STATES.preauth) {
     return 'The device authentication set will be removed from the preauthorization list.';
   }
@@ -53,8 +63,8 @@ const getDismissalConfirmation = (device, authset) => {
   return 'The device will no longer be accepted using this public key, and this authentication set will be removed. If the device connects again with the same key, it will appear as a new pending request. Are you sure you want to continue?';
 };
 
-export const getConfirmationMessage = (status, device, authset) => {
-  let message = '';
+export const getConfirmationMessage = (status: AuthsetAction, device: DeviceStatus, authset: AuthsetStatus) => {
+  let message: ReactNode = '';
   switch (status) {
     case DEVICE_STATES.accepted:
       message = 'The request will be accepted, and the device with this authentication set will be authorized by the server.';
@@ -85,7 +95,7 @@ export const getConfirmationMessage = (status, device, authset) => {
 
 const LF = '\n';
 
-const AuthSetStatus = ({ authset, device }) => {
+const AuthSetStatus = ({ authset, device }: { authset: AuthSet; device: Device }) => {
   if (authset.status === device.status) {
     return (
       <Typography className="capitalized" variant="body2">
@@ -105,12 +115,21 @@ const confirmModalConfig = {
   [DEVICE_DISMISSAL_STATE]: { header: 'Dismiss device?', confirmButtonText: 'Dismiss device', isDanger: true }
 };
 
-const requestModalConfig = {
+const requestModalConfig: Partial<Record<AuthsetAction, { confirmButtonText: string; header: string }>> = {
   [DEVICE_STATES.rejected]: { header: 'Reject request?', confirmButtonText: 'Reject request' },
   [DEVICE_DISMISSAL_STATE]: { header: 'Dismiss request?', confirmButtonText: 'Dismiss request' }
 };
 
-const ActionButtons = ({ authset, device, onAcceptClick, onDismissClick, onRequestConfirm, userCapabilities }) => {
+interface ActionButtonsProps {
+  authset: AuthSet;
+  device: Device;
+  onAcceptClick: () => void;
+  onDismissClick: () => void;
+  onRequestConfirm: (status: AuthsetAction) => void;
+  userCapabilities: UserCapabilities;
+}
+
+const ActionButtons = ({ authset, device, onAcceptClick, onDismissClick, onRequestConfirm, userCapabilities }: ActionButtonsProps) => {
   const isTierLimitMaxed = useAppSelector(state => getIsTierLimitMaxed(state, authset.tier));
   const { canManageDevices } = userCapabilities;
   if (!canManageDevices) {
@@ -137,14 +156,28 @@ const ActionButtons = ({ authset, device, onAcceptClick, onDismissClick, onReque
   );
 };
 
-const AuthsetListItem = ({ authset, classes, columns, confirm, device, isExpanded, loading, onExpand, total, userCapabilities }) => {
+interface AuthsetListItemProps {
+  authset: AuthSet;
+  classes: Record<string, string>;
+  columns: unknown[];
+  confirm: (deviceId: string, authId: string, status: AuthsetAction) => Promise<unknown>;
+  device: Device;
+  isExpanded: boolean;
+  loading?: string;
+  onExpand: (authId: string | false) => void;
+  total: number;
+  userCapabilities: UserCapabilities;
+}
+
+const AuthsetListItem = ({ authset, classes, columns, confirm, device, isExpanded, loading, onExpand, total, userCapabilities }: AuthsetListItemProps) => {
   const [showKey, setShowKey] = useState(false);
   const [keyHash, setKeyHash] = useState('');
   const [endKey, setEndKey] = useState('');
   const [copied, setCopied] = useState(false);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-  const [confirmStatus, setConfirmStatus] = useState(DEVICE_STATES.accepted);
+  const [confirmStatus, setConfirmStatus] = useState<AuthsetAction>(DEVICE_STATES.accepted);
   const { tier } = device;
+  const { id: authId = '', pubkey = '' } = authset;
 
   const newTier = authset.tier !== tier;
 
@@ -155,7 +188,7 @@ const AuthsetListItem = ({ authset, classes, columns, confirm, device, isExpande
   }, [isExpanded]);
 
   useEffect(() => {
-    const data = new TextEncoder().encode(authset.pubkey);
+    const data = new TextEncoder().encode(pubkey);
     if (crypto?.subtle) {
       crypto.subtle.digest('SHA-256', data).then(hashBuffer => {
         const hashHex = Array.from(new Uint8Array(hashBuffer))
@@ -167,21 +200,21 @@ const AuthsetListItem = ({ authset, classes, columns, confirm, device, isExpande
       setKeyHash('SHA calculation is not supported by this browser');
     }
     // to ensure the pubkey is copied with the new line at the end we have to double it at the end, as one of the endings gets trimmed in the process of copying
-    const key = authset.pubkey.endsWith(LF) ? `${authset.pubkey}${LF}` : authset.pubkey;
+    const key = pubkey.endsWith(LF) ? `${pubkey}${LF}` : pubkey;
     setEndKey(key);
-  }, [authset.pubkey]);
+  }, [pubkey]);
 
-  const onShowKey = show => {
-    onExpand(show && authset.id);
+  const onShowKey = (show: boolean) => {
+    onExpand(show && authId);
     setShowKey(show);
   };
 
-  const onRequestConfirm = status => {
+  const onRequestConfirm = (status: AuthsetAction) => {
     setConfirmStatus(status);
     setIsConfirmOpen(true);
   };
 
-  const onConfirm = confirmedState => confirm(device.id, authset.id, confirmedState);
+  const onConfirm = (confirmedState: AuthsetAction) => confirm(device.id, authId, confirmedState);
 
   const onDismissClick = () => {
     if (total > 1 || device.status !== DEVICE_STATES.pending) {
@@ -235,7 +268,7 @@ const AuthsetListItem = ({ authset, classes, columns, confirm, device, isExpande
           <Typography className="capitalized" variant="body2">
             {authset.status}
           </Typography>
-          <Tooltip arrow title={newTier ? tierChangeTooltip(authset.tier) : undefined}>
+          <Tooltip arrow title={newTier && authset.tier ? tierChangeTooltip(authset.tier) : undefined}>
             <Typography className={`capitalized clickable flexbox align-items-center ${classes.fitContent}`} component="div" variant="body2">
               {newTier && <InfoOutlinedIcon className="margin-right-x-small muted" fontSize="small" />}
               <div>{authset.tier}</div>
@@ -243,7 +276,7 @@ const AuthsetListItem = ({ authset, classes, columns, confirm, device, isExpande
           </Tooltip>
           <div>{key}</div>
           <Time Component={Typography} component="time" variant="body2" value={formatTime(authset.ts)} />
-          {loading === authset.id ? (
+          {loading === authId ? (
             <div className="flexbox align-items-center">
               <Typography variant="body2">Updating...</Typography>
               <CircularProgress className="margin-left-x-small" size={20} />

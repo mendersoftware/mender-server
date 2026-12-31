@@ -23,10 +23,10 @@ describe('FileTransfer Component', () => {
       <FileTransfer
         device={defaultState.devices.byId[defaultDeviceId]}
         downloadPath={''}
-        onDownload={vi.fn}
-        setDownloadPath={vi.fn}
-        setFile={vi.fn}
-        setUploadPath={vi.fn}
+        onDownload={vi.fn()}
+        setDownloadPath={vi.fn()}
+        setFile={vi.fn()}
+        setUploadPath={vi.fn()}
         uploadPath={''}
         userCapabilities={{ canTroubleshoot: true, canWriteDevices: true }}
       />

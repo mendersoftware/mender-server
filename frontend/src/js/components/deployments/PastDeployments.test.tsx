@@ -39,11 +39,11 @@ describe('PastDeployments Component', () => {
   it('renders correctly', async () => {
     const { baseElement } = render(
       <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <Past past={[]} groups={[]} refreshPast={() => {}} refreshDeployments={vi.fn()} />
+        <Past createClick={vi.fn()} openReport={vi.fn()} />
       </LocalizationProvider>,
       { state }
     );
-    const view = baseElement.firstChild.firstChild;
+    const view = baseElement.firstChild?.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
     await act(async () => vi.runAllTicks());

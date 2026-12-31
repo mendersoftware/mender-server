@@ -11,6 +11,8 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { ReactNode } from 'react';
+
 import { Chip, Typography } from '@mui/material';
 
 import { mdiFlaskOutline as TestIcon } from '@mdi/js';
@@ -21,30 +23,33 @@ import Time from '@northern.tech/common-ui/Time';
 import { TwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
 import { MenderTooltipClickable } from '@northern.tech/common-ui/helptips/MenderTooltip';
 import { DEVICE_STATES } from '@northern.tech/store/constants';
-import { getTestDeviceCount } from '@northern.tech/store/selectors';
-import { useAppSelector } from '@northern.tech/store/store';
 
-import { TestDeviceLimit } from '../widgets/TestDeviceLimit';
+import { TestDeviceLimit, useTestDeviceLimit } from '../widgets/TestDeviceLimit';
 import AuthStatus from './AuthStatus';
 import DeviceTags from './DeviceTags';
+import type { DeviceTabProps } from './types';
 
-const TestDeviceTooltip = ({ testDeviceUsed }: { testDeviceUsed: number }) => (
-  <div style={{ maxWidth: 350 }}>
-    <TestDeviceLimit testDeviceUsed={testDeviceUsed} />
-    <Typography className="margin-top-small">
-      Enable up to 10 test devices to bypass rate limits and check in more frequently. Set or remove the ‘test device’ status from the <b>Device actions</b>{' '}
-      menu.
-    </Typography>
-  </div>
-);
+const TestDeviceTooltip = () => {
+  const { limit, unlimited } = useTestDeviceLimit();
+  return (
+    <div style={{ maxWidth: 350 }}>
+      <TestDeviceLimit />
+      <Typography className="margin-top-small">
+        Enable {!unlimited && limit > 0 ? `up to ${limit} ` : ''}test devices to bypass rate limits and check in more frequently. Set or remove the ‘test
+        device’ status from the <b>Device actions</b> menu.
+      </Typography>
+    </div>
+  );
+};
 
-export const DeviceIdentity = ({ device, setSnackbar }) => {
+type DeviceIdentityProps = Pick<DeviceTabProps, 'device' | 'setSnackbar'>;
+
+export const DeviceIdentity = ({ device, setSnackbar }: DeviceIdentityProps) => {
   const { created_ts, tier, id, identity_data = {}, status = DEVICE_STATES.accepted, flags = {} } = device;
   const isTestDevice = !!flags.test_device;
-  const testDeviceCount = useAppSelector(getTestDeviceCount);
-  const { mac, status: _status, ...remainingIdentity } = identity_data;
+  const { mac, status: _status, ...remainingIdentity } = identity_data as Record<string, string>;
 
-  const content = {
+  const content: Record<string, ReactNode> = {
     ID: id || '-',
     ...(mac ? { mac } : {}),
     ...(tier ? { tier } : {}),
@@ -61,7 +66,7 @@ export const DeviceIdentity = ({ device, setSnackbar }) => {
       title="Device identity"
       postTitle={
         isTestDevice ? (
-          <MenderTooltipClickable title={<TestDeviceTooltip testDeviceUsed={testDeviceCount} />} arrow>
+          <MenderTooltipClickable title={<TestDeviceTooltip />} arrow>
             <Chip clickable label="Test device" size="small" icon={<MaterialDesignIcon path={TestIcon} />} />
           </MenderTooltipClickable>
         ) : null
@@ -74,7 +79,9 @@ export const DeviceIdentity = ({ device, setSnackbar }) => {
 
 export default DeviceIdentity;
 
-export const IdentityTab = ({ device, setSnackbar, userCapabilities, onDecommissionDevice }) => (
+type IdentityTabProps = Pick<DeviceTabProps, 'device' | 'onDecommissionDevice' | 'setSnackbar' | 'userCapabilities'>;
+
+export const IdentityTab = ({ device, setSnackbar, userCapabilities, onDecommissionDevice }: IdentityTabProps) => (
   <>
     <DeviceIdentity device={device} setSnackbar={setSnackbar} />
     <AuthStatus device={device} decommission={onDecommissionDevice} />

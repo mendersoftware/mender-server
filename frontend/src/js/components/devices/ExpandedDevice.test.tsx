@@ -58,9 +58,21 @@ const preloadedState = {
     }
   }
 };
+
+const actionCallbacks = {
+  onAddDevicesToGroup: vi.fn(),
+  onAuthorizationChange: vi.fn(),
+  onCreateDeployment: vi.fn(),
+  onDeviceDismiss: vi.fn(),
+  onRemoveDevicesFromGroup: vi.fn(),
+  onSetTestDevice: vi.fn()
+};
+
 describe('ExpandedDevice Component', () => {
   it('renders correctly', async () => {
-    const { baseElement } = render(<ExpandedDevice deviceId={defaultDeviceId} setDetailsTab={vi.fn} />, { preloadedState });
+    const { baseElement } = render(<ExpandedDevice actionCallbacks={actionCallbacks} deviceId={defaultDeviceId} onClose={vi.fn()} setDetailsTab={vi.fn()} />, {
+      preloadedState
+    });
     const view = baseElement;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
@@ -69,7 +81,9 @@ describe('ExpandedDevice Component', () => {
     // ME-683: a standard (non-scrollable) tab strip clips overflowing tabs (e.g. Troubleshoot) on
     // mobile, where the drawer is width-constrained, leaving no way to reach them. The strip must be
     // horizontally scrollable so every tab stays reachable regardless of the drawer width.
-    const { baseElement } = render(<ExpandedDevice deviceId={defaultDeviceId} setDetailsTab={vi.fn} />, { preloadedState });
+    const { baseElement } = render(<ExpandedDevice actionCallbacks={actionCallbacks} deviceId={defaultDeviceId} onClose={vi.fn()} setDetailsTab={vi.fn()} />, {
+      preloadedState
+    });
     const scroller = baseElement.querySelector(`.${tabsClasses.scroller}`);
     expect(scroller).not.toBeNull();
     expect(scroller?.classList.contains(tabsClasses.scrollableX)).toBe(true);

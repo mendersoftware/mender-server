@@ -17,6 +17,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Typography } from '@mui/material';
 
 import DetailsTable from '@northern.tech/common-ui/DetailsTable';
+import type { ColumnDefinition } from '@northern.tech/common-ui/DetailsTable';
 import { DocsTextLink } from '@northern.tech/common-ui/DocsLink';
 import LinedHeader from '@northern.tech/common-ui/LinedHeader';
 import Pagination from '@northern.tech/common-ui/Pagination';
@@ -24,6 +25,7 @@ import { Time } from '@northern.tech/common-ui/Time';
 import { SynchronizedTwoColumnData } from '@northern.tech/common-ui/TwoColumnData';
 import { DEPLOYMENT_STATES } from '@northern.tech/store/constants';
 import type { Deployment } from '@northern.tech/store/deploymentsSlice';
+import type { UpdateControlMap } from '@northern.tech/types/MenderTypes';
 import { DEVICE_LIST_DEFAULTS } from '@northern.tech/utils/constants';
 import { formatTime } from '@northern.tech/utils/helpers';
 import pluralize from 'pluralize';
@@ -37,7 +39,7 @@ import PhaseStatus from './PhaseStatus';
 
 const { perPage: defaultPerPage } = DEVICE_LIST_DEFAULTS;
 
-const phaseColumns = [
+const phaseColumns: ColumnDefinition<DisplayablePhase>[] = [
   {
     key: 'phase',
     title: 'Phases',
@@ -68,7 +70,7 @@ interface RolloutScheduleProps {
   deployment: Deployment;
   innerRef?: Ref<HTMLDivElement>;
   onAbort: (id: string) => void;
-  onUpdateControlChange: (update: { states: Record<string, { action: string }> }) => void;
+  onUpdateControlChange: (update: UpdateControlMap) => void;
 }
 
 const getCurrentPhasePage = (phases: DisplayablePhase[], perPage: number): number => {
@@ -131,7 +133,7 @@ export const RolloutSchedule = ({ deployment, innerRef, onAbort, onUpdateControl
         }}
       />
       {phases.length <= 1 && update_control_map && (
-        <SubstateProgressBar className="margin-bottom" deployment={deployment as Deployment} onAbort={onAbort} onUpdateControlChange={onUpdateControlChange} />
+        <SubstateProgressBar className="margin-bottom" deployment={deployment} onAbort={onAbort} onUpdateControlChange={onUpdateControlChange} />
       )}
       <DetailsTable className="margin-bottom-none" columns={phaseColumns} items={visiblePhases} />
       {isPaginated && (

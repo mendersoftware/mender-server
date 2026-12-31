@@ -20,11 +20,15 @@ import { makeStyles } from 'tss-react/mui';
 
 import Loader from '@northern.tech/common-ui/Loader';
 import Time from '@northern.tech/common-ui/Time';
+import type { XtermRefContent } from '@northern.tech/common-ui/xterm';
+import type { SnackbarContent } from '@northern.tech/store/appSlice';
 import { BEGINNING_OF_TIME, TIMEOUTS } from '@northern.tech/store/constants';
+import type { Device } from '@northern.tech/store/devicesSlice';
 import { getCurrentSession, getTenantCapabilities, getUserCapabilities } from '@northern.tech/store/selectors';
 import { useSession } from '@northern.tech/store/sockethook';
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { triggerDeviceUpdate } from '@northern.tech/store/thunks';
+import type { UserSession } from '@northern.tech/store/usersSlice';
 import dayjs from 'dayjs';
 import durationDayJs from 'dayjs/plugin/duration';
 
@@ -47,9 +51,16 @@ const useStyles = makeStyles()(theme => ({
   }
 }));
 
-const SessionInfo = ({ socketInitialized, startTime }) => {
+type Timer = ReturnType<typeof setTimeout>;
+
+interface SessionInfoProps {
+  socketInitialized?: boolean;
+  startTime?: Date;
+}
+
+const SessionInfo = ({ socketInitialized, startTime }: SessionInfoProps) => {
   const [elapsed, setElapsed] = useState(dayjs());
-  const timer = useRef();
+  const timer = useRef<Timer>(undefined);
 
   useEffect(() => {
     clearInterval(timer.current);
@@ -84,7 +95,7 @@ const SessionInfo = ({ socketInitialized, startTime }) => {
   );
 };
 
-const DeviceUpdateTitle = ({ loading, title }) => {
+const DeviceUpdateTitle = ({ loading, title }: { loading: boolean; title: string }) => {
   if (!loading) {
     return <div>{title}</div>;
   }
@@ -96,21 +107,41 @@ const DeviceUpdateTitle = ({ loading, title }) => {
   );
 };
 
-export const TroubleshootContent = ({ device, onDownload, setSocketClosed, setUploadPath, setFile, setSnackbar, setSocketInitialized, socketInitialized }) => {
-  const [startTime, setStartTime] = useState();
+interface TroubleshootContentProps {
+  device: Pick<Device, 'check_in_time' | 'id' | 'updated_ts'>;
+  onDownload: (path: string) => void;
+  setFile: (file?: File) => void;
+  setSnackbar: (message: SnackbarContent | string) => void;
+  setSocketClosed: (isClosed: boolean) => void;
+  setSocketInitialized: (isInitialized?: boolean) => void;
+  setUploadPath: (path: string) => void;
+  socketInitialized?: boolean;
+}
+
+export const TroubleshootContent = ({
+  device,
+  onDownload,
+  setSocketClosed,
+  setUploadPath,
+  setFile,
+  setSnackbar,
+  setSocketInitialized,
+  socketInitialized
+}: TroubleshootContentProps) => {
+  const [startTime, setStartTime] = useState<Date>();
   const [snackbarAlreadySet, setSnackbarAlreadySet] = useState(false);
   const [isAwaitingCheckInUpdate, setIsAwaitingCheckInUpdate] = useState(false);
   const [isAwaitingInventoryUpdate, setIsAwaitingInventoryUpdate] = useState(false);
-  const timers = useRef({ inventory: null, update: null, snack: null });
+  const timers = useRef<{ inventory?: Timer; snack?: Timer; update?: Timer }>({});
   const { classes } = useStyles();
-  const termRef = useRef({ terminal: React.createRef(), terminalRef: React.createRef() });
+  const termRef = useRef<XtermRefContent>({ terminal: React.createRef(), terminalRef: React.createRef() });
 
   const { hasAuditlogs } = useAppSelector(getTenantCapabilities);
   const { canAuditlog } = useAppSelector(getUserCapabilities);
-  const { token } = useAppSelector(getCurrentSession);
+  const { token } = useAppSelector(getCurrentSession) as UserSession;
   const dispatch = useAppDispatch();
 
-  const onMessageReceived = useCallback(message => {
+  const onMessageReceived = useCallback((message: Uint8Array) => {
     if (!termRef.current.terminal.current) {
       return;
     }
@@ -138,7 +169,7 @@ export const TroubleshootContent = ({ device, onDownload, setSocketClosed, setUp
   }, [onNotify, socketInitialized]);
 
   const onSocketClose = useCallback(
-    event => {
+    (event: CloseEvent) => {
       // abnormal socket close might happen without socket being initialized, in case of forbidden permissions
       // this should be checked before socketInitialized condition
       if (event.code === 1006) {
@@ -209,13 +240,13 @@ export const TroubleshootContent = ({ device, onDownload, setSocketClosed, setUp
   useEffect(() => {
     const currentTimers = timers.current;
     return () => {
-      Object.values(currentTimers).forEach(clearTimeout);
+      Object.values(currentTimers).forEach(timer => clearTimeout(timer));
     };
   }, []);
 
   const onConnectionToggle = () => {
     if (sessionState === WebSocket.CLOSED) {
-      setStartTime();
+      setStartTime(undefined);
       setSocketInitialized(undefined);
       setSocketClosed(false);
       connect(device.id);
@@ -240,7 +271,7 @@ export const TroubleshootContent = ({ device, onDownload, setSocketClosed, setUp
     timers.current.inventory = setTimeout(() => setIsAwaitingInventoryUpdate(false), TIMEOUTS.refreshLong);
   }, [dispatch, device.id]);
 
-  const onDrop = acceptedFiles => {
+  const onDrop = (acceptedFiles: File[]) => {
     if (acceptedFiles.length === 1) {
       setFile(acceptedFiles[0]);
       setUploadPath(`/tmp/${acceptedFiles[0].name}`);
@@ -260,7 +291,7 @@ export const TroubleshootContent = ({ device, onDownload, setSocketClosed, setUp
   return (
     <div className={`${classes.terminalContent} ${socketInitialized ? 'device-connected' : ''}`}>
       <SessionInfo socketInitialized={socketInitialized} startTime={startTime} />
-      <Dropzone activeClassName="active" rejectClassName="active" multiple={false} onDrop={onDrop} noClick>
+      <Dropzone multiple={false} onDrop={onDrop} noClick>
         {({ getRootProps }) => (
           <div {...getRootProps()} style={{ position: 'relative', ...visibilityToggle }}>
             <Terminal

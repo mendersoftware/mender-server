@@ -18,6 +18,7 @@ import { Paper, Typography } from '@mui/material';
 import { Link } from '@northern.tech/common-ui/Link';
 import Loader from '@northern.tech/common-ui/Loader';
 import { DEPLOYMENT_STATES, onboardingSteps } from '@northern.tech/store/constants';
+import type { DeploymentByStatusKey } from '@northern.tech/store/deploymentsSlice';
 import {
   getDeploymentsByStatus as getDeploymentsByStatusSelector,
   getDeploymentsSelectionState,
@@ -33,12 +34,13 @@ import { getDeploymentsByStatus, setDeploymentsState } from '@northern.tech/stor
 import { useWindowSize } from '@northern.tech/utils/resizehook';
 
 import { getOnboardingComponentFor } from '../../utils/onboardingManager';
+import type { DeploymentsViewProps } from './DeploymentsList';
 import DeploymentsList from './DeploymentsList';
 import { defaultRefreshDeploymentsLength as refreshDeploymentsLength } from './constants';
 
 export const minimalRefreshDeploymentsLength = 2000;
 
-export const Progress = ({ createClick, ...remainder }) => {
+export const Progress = ({ createClick, ...remainder }: DeploymentsViewProps) => {
   const { canDeploy } = useAppSelector(getUserCapabilities);
   const idAttribute = useAppSelector(getIdAttribute);
   const onboardingState = useAppSelector(getOnboardingState);
@@ -58,27 +60,25 @@ export const Progress = ({ createClick, ...remainder }) => {
   const { page: pendingPage, perPage: pendingPerPage } = selectionState.pending;
 
   const [doneLoading, setDoneLoading] = useState(!!(progressCount || pendingCount));
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const size = useWindowSize();
+  // re-render on resize to reposition the onboarding tooltip anchored to the list
+  useWindowSize();
 
   const currentRefreshDeploymentLength = useRef(refreshDeploymentsLength);
-  const inprogressRef = useRef<HTMLElement>();
-  const dynamicTimer = useRef<HTMLElement>();
+  const inprogressRef = useRef<HTMLDivElement>(null);
+  const dynamicTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // deploymentStatus = <inprogress|pending>
   const refreshDeployments = useCallback(
-    deploymentStatus => {
+    (deploymentStatus: DeploymentByStatusKey): Promise<void> => {
       const { page, perPage } = selectionState[deploymentStatus];
       return dispatch(getDeploymentsByStatus({ status: deploymentStatus, page, perPage }))
-        .then(({ payload }) => {
-          if (!payload) {
-            return;
-          }
-          const { total, deploymentIds } = payload[payload.length - 1];
+        .unwrap()
+        .then(({ total, deploymentIds }) => {
           if (total && !deploymentIds.length) {
             return refreshDeployments(deploymentStatus);
           }
         })
+        .catch(() => undefined)
         .finally(() => setDoneLoading(true));
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -126,8 +126,8 @@ export const Progress = ({ createClick, ...remainder }) => {
     };
   }, [progressPage, progressPerPage, pendingPage, pendingPerPage, setupDeploymentsRefresh]);
 
-  const onChangePage = state => page => dispatch(setDeploymentsState({ [state]: { page } }));
-  const onChangeRowsPerPage = state => perPage => dispatch(setDeploymentsState({ [state]: { page: 1, perPage } }));
+  const onChangePage = (state: DeploymentByStatusKey) => (page: number) => dispatch(setDeploymentsState({ [state]: { page } }));
+  const onChangeRowsPerPage = (state: DeploymentByStatusKey) => (perPage: number) => dispatch(setDeploymentsState({ [state]: { page: 1, perPage } }));
 
   let onboardingComponent = null;
   if (!onboardingState.complete && inprogressRef.current) {

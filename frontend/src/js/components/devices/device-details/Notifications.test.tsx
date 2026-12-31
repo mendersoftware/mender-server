@@ -17,12 +17,14 @@ import { vi } from 'vitest';
 
 import DeviceNotifications, { DeviceOfflineHeaderNotification, LastConnection, ServiceNotification } from './Notifications';
 
+const { alerts } = defaultState.monitor.alerts.byDeviceId[defaultDeviceId];
+
 describe('tiny components', () => {
   [LastConnection, ServiceNotification, DeviceOfflineHeaderNotification].forEach(async Component => {
     it(`renders ${Component.displayName || Component.name} correctly`, () => {
       const { baseElement } = render(
         <Component
-          alerts={[1, 2]}
+          alerts={[...alerts, ...alerts]}
           onClick={vi.fn}
           offlineThresholdSettings={{ intervalUnit: 'hour', interval: 24 }}
           check_in_time={defaultState.devices.byId[defaultDeviceId].check_in_time_exact}
@@ -42,7 +44,7 @@ describe('DeviceNotifications Component', () => {
         device={{
           ...defaultState.devices.byId[defaultDeviceId]
         }}
-        alerts={defaultState.monitor.alerts.byDeviceId[defaultDeviceId].alerts}
+        alerts={alerts}
         onClick={vi.fn}
       />
     );

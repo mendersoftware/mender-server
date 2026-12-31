@@ -17,15 +17,16 @@ import { Tooltip, Typography } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 
 import type { Deployment } from '@northern.tech/store/deploymentsSlice';
+import type { DeploymentStats as DeploymentStatsType } from '@northern.tech/store/utils';
 import { groupDeploymentStats } from '@northern.tech/store/utils';
 
-const phases: Record<string, { color: SvgIconOwnProps['color']; icon: typeof CancelIcon; title: string }> = {
-  skipped: { title: 'Skipped', icon: CancelIcon, color: 'action' },
-  pending: { title: 'Pending', icon: PendingIcon, color: 'action' },
-  inprogress: { title: 'In progress', icon: ProgressIcon, color: 'action' },
-  successes: { title: 'Successful', icon: SuccessIcon, color: 'success' },
-  failures: { title: 'Failed', icon: FailedIcon, color: 'error' }
-};
+const phases: { color: SvgIconOwnProps['color']; icon: typeof CancelIcon; key: keyof DeploymentStatsType; title: string }[] = [
+  { key: 'skipped', title: 'Skipped', icon: CancelIcon, color: 'action' },
+  { key: 'pending', title: 'Pending', icon: PendingIcon, color: 'action' },
+  { key: 'inprogress', title: 'In progress', icon: ProgressIcon, color: 'action' },
+  { key: 'successes', title: 'Successful', icon: SuccessIcon, color: 'success' },
+  { key: 'failures', title: 'Failed', icon: FailedIcon, color: 'error' }
+];
 
 const useStyles = makeStyles()(theme => ({
   resultsStatus: {
@@ -38,12 +39,12 @@ const useStyles = makeStyles()(theme => ({
   }
 }));
 
-export const DeploymentStats = ({ deployment = {} as Deployment }: { deployment?: Deployment }) => {
+export const DeploymentStats = ({ deployment = {} }: { deployment?: Partial<Deployment> }) => {
   const { classes } = useStyles();
   const phaseStats = groupDeploymentStats(deployment, true);
   return (
     <div className={`flexbox ${classes.resultsStatus}`}>
-      {Object.entries(phases).map(([key, { icon: Icon, color, title }]) => (
+      {phases.map(({ key, icon: Icon, color, title }) => (
         <Tooltip key={key} title={title}>
           <div className="flexbox centered">
             <Icon color={!phaseStats[key] ? 'disabled' : color} />

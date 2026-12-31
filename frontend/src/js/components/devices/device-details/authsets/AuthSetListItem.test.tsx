@@ -61,8 +61,8 @@ gnr0OSIDwEL31l+12DbAQ9+ANv6TLpWNfLpX0E6IStkZAgMBAAE=
         columns={defaultColumns}
         isActive={true}
         isExpanded={true}
-        onExpand={vi.fn}
-        confirm={vi.fn}
+        onExpand={vi.fn()}
+        confirm={vi.fn()}
         device={device}
         total={10}
         userCapabilities={adminUserCapabilities}
@@ -73,47 +73,37 @@ gnr0OSIDwEL31l+12DbAQ9+ANv6TLpWNfLpX0E6IStkZAgMBAAE=
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });
   it('shows proper confirmation messages depending on device auth status', async () => {
-    expect(
-      getConfirmationMessage(DEVICE_STATES.accepted, { status: DEVICE_STATES.accepted, auth_sets: [1, 2, 3] }, { status: DEVICE_STATES.accepted })
-    ).toEqual(
+    expect(getConfirmationMessage(DEVICE_STATES.accepted, { status: DEVICE_STATES.accepted }, { status: DEVICE_STATES.accepted })).toEqual(
       'The request will be accepted, and the device with this authentication set will be authorized by the server. The previously accepted authentication set will be rejected automatically. Do you want to continue?'
     );
-    expect(getConfirmationMessage(DEVICE_STATES.accepted, { status: DEVICE_STATES.pending, auth_sets: [1] }, { status: DEVICE_STATES.pending })).toEqual(
+    expect(getConfirmationMessage(DEVICE_STATES.accepted, { status: DEVICE_STATES.pending }, { status: DEVICE_STATES.pending })).toEqual(
       'The request will be accepted, and the device with this authentication set will be authorized by the server.'
     );
-    expect(getConfirmationMessage(DEVICE_STATES.accepted, { status: DEVICE_STATES.accepted, auth_sets: [1] }, { status: DEVICE_STATES.rejected })).toEqual(
+    expect(getConfirmationMessage(DEVICE_STATES.accepted, { status: DEVICE_STATES.accepted }, { status: DEVICE_STATES.rejected })).toEqual(
       'The request will be accepted, and the device with this authentication set will be authorized by the server. The previously accepted authentication set will be rejected automatically. Do you want to continue?'
     );
-    expect(getConfirmationMessage(DEVICE_STATES.rejected, { status: DEVICE_STATES.accepted, auth_sets: [1] }, { status: DEVICE_STATES.accepted })).toEqual(
+    expect(getConfirmationMessage(DEVICE_STATES.rejected, { status: DEVICE_STATES.accepted }, { status: DEVICE_STATES.accepted })).toEqual(
       'The device with this authentication set will be rejected, and blocked from communicating with the Mender server. Are you sure you want to continue?'
     );
-    expect(
-      renderToStaticMarkup(
-        getConfirmationMessage(DEVICE_STATES.rejected, { status: DEVICE_STATES.accepted, auth_sets: [1] }, { status: DEVICE_STATES.pending })
-      )
-    ).toEqual(
+    expect(renderToStaticMarkup(getConfirmationMessage(DEVICE_STATES.rejected, { status: DEVICE_STATES.accepted }, { status: DEVICE_STATES.pending }))).toEqual(
       'This request will be rejected, and further requests from this authentication set will be blocked. Rejecting this request will <b>not</b> affect the device status as it is using a different authentication set. Do you want to continue?'
     );
-    expect(getConfirmationMessage('dismiss', { status: DEVICE_STATES.accepted, auth_sets: [1] }, { status: DEVICE_STATES.preauth })).toEqual(
+    expect(getConfirmationMessage('dismiss', { status: DEVICE_STATES.accepted }, { status: DEVICE_STATES.preauth })).toEqual(
       'The device authentication set will be removed from the preauthorization list.'
     );
-    expect(getConfirmationMessage('dismiss', { status: DEVICE_STATES.accepted, auth_sets: [1] }, { status: DEVICE_STATES.accepted })).toEqual(
+    expect(getConfirmationMessage('dismiss', { status: DEVICE_STATES.accepted }, { status: DEVICE_STATES.accepted })).toEqual(
       'The device will no longer be accepted using this public key, and this authentication set will be removed. If the device connects again with the same key, it will appear as a new pending request. Are you sure you want to continue?'
     );
-    expect(getConfirmationMessage('dismiss', { status: DEVICE_STATES.pending, auth_sets: [1, 2] }, { status: DEVICE_STATES.pending })).toEqual(
+    expect(getConfirmationMessage('dismiss', { status: DEVICE_STATES.pending }, { status: DEVICE_STATES.pending })).toEqual(
       'The request will be dismissed, and removed from the list. If the device connects again with the same key, it will appear as a new pending request. Do you want to continue?'
     );
-    expect(getConfirmationMessage('dismiss', { status: DEVICE_STATES.pending, auth_sets: [1, 2] }, { status: DEVICE_STATES.rejected })).toEqual(
+    expect(getConfirmationMessage('dismiss', { status: DEVICE_STATES.pending }, { status: DEVICE_STATES.rejected })).toEqual(
       'The request will be dismissed, and removed from the list. If the device connects again with the same key, it will appear as a new pending request. Do you want to continue?'
     );
-    expect(
-      renderToStaticMarkup(getConfirmationMessage('dismiss', { status: DEVICE_STATES.accepted, auth_sets: [1, 2] }, { status: DEVICE_STATES.pending }))
-    ).toEqual(
+    expect(renderToStaticMarkup(getConfirmationMessage('dismiss', { status: DEVICE_STATES.accepted }, { status: DEVICE_STATES.pending }))).toEqual(
       'The request will be dismissed, and removed from the list. Dismissing this request will <b>not</b> affect the device status as it is using a different authentication set. Do you want to continue?'
     );
-    expect(
-      renderToStaticMarkup(getConfirmationMessage('dismiss', { status: DEVICE_STATES.accepted, auth_sets: [1, 2] }, { status: DEVICE_STATES.rejected }))
-    ).toEqual(
+    expect(renderToStaticMarkup(getConfirmationMessage('dismiss', { status: DEVICE_STATES.accepted }, { status: DEVICE_STATES.rejected }))).toEqual(
       'The request will be dismissed, and removed from the list. Dismissing this request will <b>not</b> affect the device status as it is using a different authentication set. Do you want to continue?'
     );
   });
@@ -132,10 +122,10 @@ gnr0OSIDwEL31l+12DbAQ9+ANv6TLpWNfLpX0E6IStkZAgMBAAE=
           authset={{ pubkey: '', ts: '2020-09-21T12:42:34.571Z', ...authset }}
           classes={{}}
           columns={defaultColumns}
-          confirm={vi.fn}
+          confirm={vi.fn()}
           device={{ id: defaultDeviceId, auth_sets: [authset], ...device }}
           isExpanded={false}
-          onExpand={vi.fn}
+          onExpand={vi.fn()}
           total={1}
           userCapabilities={adminUserCapabilities}
         />,

@@ -53,18 +53,18 @@ const device = {
 
 describe('DeviceSystem Component', () => {
   it('renders correctly', async () => {
-    const { baseElement } = render(<DeviceSystem device={device} />);
+    const { baseElement } = render(<DeviceSystem device={device} setDetailsTab={vi.fn()} />);
     const view = baseElement.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });
   it('shows the system type instead of the device type', async () => {
-    render(<DeviceSystem device={device} />);
+    render(<DeviceSystem device={device} setDetailsTab={vi.fn()} />);
     expect(screen.getByText('system-core')).toBeVisible();
     expect(screen.queryByText('gateway')).not.toBeInTheDocument();
   });
   it('shows the reported manifest name but links to the manifest without the inconsistency suffix', async () => {
-    render(<DeviceSystem device={device} />);
+    render(<DeviceSystem device={device} setDetailsTab={vi.fn()} />);
     expect(screen.getByRole('link', { name: 'bmw-v8_INCONSISTENT' })).toHaveAttribute('href', '/software?tab=manifests&id=bmw-v8');
   });
   it('lists the system device component first and links to its inventory and software', async () => {
@@ -82,7 +82,7 @@ describe('DeviceSystem Component', () => {
   });
   it('expands a component row on click', async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
-    render(<DeviceSystem device={device} />);
+    render(<DeviceSystem device={device} setDetailsTab={vi.fn()} />);
     expect(screen.queryByText('rtos-image-v1')).not.toBeInTheDocument();
     await user.click(screen.getByText('R123'));
     expect(screen.getByText('rtos-image-v1')).toBeVisible();

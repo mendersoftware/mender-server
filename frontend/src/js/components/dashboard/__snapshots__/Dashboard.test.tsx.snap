@@ -916,7 +916,9 @@ exports[`Dashboard Component > renders correctly 1`] = `
           <div>
             <p
               class="MuiTypography-root MuiTypography-body1 emotion-3"
-            />
+            >
+              r1
+            </p>
             <p
               class="MuiTypography-root MuiTypography-body2 emotion-27"
               title="Test"
@@ -1039,7 +1041,9 @@ exports[`Dashboard Component > renders correctly 1`] = `
           <div>
             <p
               class="MuiTypography-root MuiTypography-body1 emotion-3"
-            />
+            >
+              r1
+            </p>
             <p
               class="MuiTypography-root MuiTypography-body2 emotion-27"
               title="Test"
@@ -1173,7 +1177,9 @@ exports[`Dashboard Component > renders correctly 1`] = `
               <div>
                 <p
                   class="MuiTypography-root MuiTypography-body1 emotion-3"
-                />
+                >
+                  r1
+                </p>
                 <p
                   class="MuiTypography-root MuiTypography-body2 emotion-27"
                   title="Test"

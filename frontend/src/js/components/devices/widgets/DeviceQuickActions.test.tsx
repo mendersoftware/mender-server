@@ -21,7 +21,14 @@ describe('DeviceQuickActions Component', () => {
   it('renders correctly', async () => {
     const { baseElement } = render(
       <DeviceQuickActions
-        actionCallbacks={{ onAddDevicesToGroup: vi.fn, onAuthorizationChange: vi.fn, onDeviceDismiss: vi.fn, onRemoveDevicesFromGroup: vi.fn }}
+        actionCallbacks={{
+          onAddDevicesToGroup: vi.fn(),
+          onAuthorizationChange: vi.fn(),
+          onCreateDeployment: vi.fn(),
+          onDeviceDismiss: vi.fn(),
+          onRemoveDevicesFromGroup: vi.fn(),
+          onSetTestDevice: vi.fn()
+        }}
         selectedGroup=""
       />,
       {
@@ -49,7 +56,7 @@ describe('DeviceQuickActions Component', () => {
         }
       }
     );
-    const view = baseElement.firstChild.firstChild;
+    const view = baseElement.firstChild?.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });

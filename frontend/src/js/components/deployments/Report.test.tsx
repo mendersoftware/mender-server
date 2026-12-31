@@ -35,7 +35,8 @@ const deploymentsState = {
         ...defaultState.deployments.byId.d1.devices,
         [defaultDeviceId]: {
           ...defaultState.deployments.byId.d1.devices[defaultDeviceId],
-          log: 'Sample deployment log content'
+          log: true,
+          logContent: 'Sample deployment log content'
         }
       }
     }
@@ -51,31 +52,26 @@ describe('DeploymentReport Component', () => {
   afterEach(cleanup);
 
   it('renders correctly', async () => {
-    const ui = <DeploymentReport type="finished" open={true} />; // default render happens with empty version information, so it defaults to 'next' and shows the ai log button
+    const ui = <DeploymentReport abort={vi.fn()} onClose={vi.fn()} retry={vi.fn()} type="finished" open={true} />; // default render happens with empty version information, so it defaults to 'next' and shows the ai log button
     const { asFragment } = render(ui, { preloadedState: { ...defaultState, deployments: deploymentsState } });
     act(() => vi.advanceTimersByTime(TIMEOUTS.fiveSeconds));
-    const view = prettyDOM(asFragment().childNodes[1], 100000, { highlight: false })
-      .replace(/(:?aria-labelledby|id)=":.*:"/g, '')
-      .replace(/\\/g, '');
+    const view = prettyDOM(asFragment().childNodes[1] as Element, 100000, { highlight: false });
     expect(view).toMatchSnapshot();
   });
   it('renders correctly for phased inprogress', async () => {
-    const ui = <DeploymentReport type="inprogress" open={true} />;
+    const ui = <DeploymentReport abort={vi.fn()} onClose={vi.fn()} retry={vi.fn()} type="inprogress" open={true} />;
     const { asFragment } = render(ui, {
       preloadedState: {
         ...defaultState,
         deployments: {
           ...deploymentsState,
-          byId: { ...deploymentsState.byId, d3: { ...deploymentsState.byId.d3, artifact_name: 'r1' } },
           selectionState: {
             selectedId: defaultState.deployments.byId.d3.id
           }
         }
       }
     });
-    const view = prettyDOM(asFragment().childNodes[1], 100000, { highlight: false })
-      .replace(/(:?aria-labelledby|id)=":.*:"/g, '')
-      .replace(/\\/g, '');
+    const view = prettyDOM(asFragment().childNodes[1] as Element, 100000, { highlight: false });
     expect(view).toMatchSnapshot();
   });
 
@@ -107,7 +103,7 @@ describe('DeploymentReport Component', () => {
     });
 
     it('renders AI log analysis when AI features are enabled', async () => {
-      render(<DeploymentReport type="finished" open={true} />, {
+      render(<DeploymentReport abort={vi.fn()} onClose={vi.fn()} retry={vi.fn()} type="finished" open={true} />, {
         preloadedState: {
           ...defaultState,
           app: {
@@ -127,7 +123,7 @@ describe('DeploymentReport Component', () => {
     });
 
     it('successfully generates and displays AI analysis', async () => {
-      render(<DeploymentReport type="finished" open={true} />, {
+      render(<DeploymentReport abort={vi.fn()} onClose={vi.fn()} retry={vi.fn()} type="finished" open={true} />, {
         preloadedState: {
           ...defaultState,
           app: {
@@ -151,7 +147,7 @@ describe('DeploymentReport Component', () => {
       expect(screen.getByText(/Network connectivity issues/)).toBeVisible();
     });
     it('handles rate limit error correctly', async () => {
-      render(<DeploymentReport type="finished" open={true} />, {
+      render(<DeploymentReport abort={vi.fn()} onClose={vi.fn()} retry={vi.fn()} type="finished" open={true} />, {
         preloadedState: {
           ...defaultState,
           app: {
@@ -187,7 +183,7 @@ describe('DeploymentReport Component', () => {
     it('handles feedback submission correctly', async () => {
       const { submitUserFeedback: submitSpy } = StoreThunks;
       submitSpy.mockImplementationOnce(() => () => Promise.resolve());
-      render(<DeploymentReport type="finished" open={true} />, {
+      render(<DeploymentReport abort={vi.fn()} onClose={vi.fn()} retry={vi.fn()} type="finished" open={true} />, {
         preloadedState: {
           ...defaultState,
           app: {

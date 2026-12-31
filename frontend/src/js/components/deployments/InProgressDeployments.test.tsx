@@ -30,8 +30,8 @@ const preloadedState = {
 
 describe('InProgressDeployments Component', () => {
   it('renders correctly', async () => {
-    const { baseElement } = render(<Progress />, { preloadedState });
-    const view = baseElement.firstChild.firstChild;
+    const { baseElement } = render(<Progress createClick={vi.fn()} openReport={vi.fn()} />, { preloadedState });
+    const view = baseElement.firstChild?.firstChild;
     expect(view).toMatchSnapshot();
     expect(view).toEqual(expect.not.stringMatching(undefineds));
   });

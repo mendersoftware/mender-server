@@ -20,10 +20,19 @@ import { makeStyles } from 'tss-react/mui';
 import { Link } from '@northern.tech/common-ui/Link';
 import FileUpload from '@northern.tech/common-ui/forms/FileUpload';
 import { canAccess } from '@northern.tech/store/constants';
+import type { Device } from '@northern.tech/store/devicesSlice';
+import type { UserCapabilities } from '@northern.tech/store/selectors';
 import { useAppDispatch } from '@northern.tech/store/store';
 import { deviceFileUpload } from '@northern.tech/store/thunks';
 
-const tabs = [
+type TransferCapabilities = Pick<UserCapabilities, 'canTroubleshoot' | 'canWriteDevices'>;
+
+interface TransferTab {
+  canAccess: (props: { userCapabilities: TransferCapabilities }) => boolean;
+  key: string;
+}
+
+const tabs: TransferTab[] = [
   { key: 'upload', canAccess: ({ userCapabilities: { canTroubleshoot, canWriteDevices } }) => canTroubleshoot && canWriteDevices },
   { key: 'download', canAccess }
 ];
@@ -33,7 +42,7 @@ const useStyles = makeStyles()(theme => ({
   inputWrapper: { alignItems: 'end', gap: theme.spacing(2), display: 'grid', gridTemplateColumns: `${theme.spacing(60)} min-content` }
 }));
 
-const CopyPasteButton = ({ onClick }) => (
+const CopyPasteButton = ({ onClick }: { onClick: () => void }) => (
   <InputAdornment position="end">
     <Tooltip title="Paste" placement="top">
       <IconButton onClick={onClick}>
@@ -42,6 +51,18 @@ const CopyPasteButton = ({ onClick }) => (
     </Tooltip>
   </InputAdornment>
 );
+
+interface FileTransferProps {
+  device: Pick<Device, 'id'>;
+  downloadPath: string;
+  file?: File;
+  onDownload: (path: string) => void;
+  setDownloadPath: (path: string) => void;
+  setFile: (file?: File) => void;
+  setUploadPath: (path: string) => void;
+  uploadPath: string;
+  userCapabilities: TransferCapabilities;
+}
 
 export const FileTransfer = ({
   device: { id: deviceId },
@@ -53,7 +74,7 @@ export const FileTransfer = ({
   setUploadPath,
   uploadPath,
   userCapabilities
-}) => {
+}: FileTransferProps) => {
   const { classes } = useStyles();
   const [currentTab, setCurrentTab] = useState(tabs[0].key);
   const [isValidDestination, setIsValidDestination] = useState(true);
@@ -67,12 +88,7 @@ export const FileTransfer = ({
   }, [currentTab, downloadPath, uploadPath]);
 
   useEffect(() => {
-    const availableTabs = tabs.reduce((accu, item) => {
-      if (item.canAccess({ userCapabilities })) {
-        accu.push(item);
-      }
-      return accu;
-    }, []);
+    const availableTabs = tabs.filter(tab => tab.canAccess({ userCapabilities }));
     setAvailableTabs(availableTabs);
     setCurrentTab(availableTabs[0].key);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -88,7 +104,7 @@ export const FileTransfer = ({
     setUploadPath(path);
   };
 
-  const onFileSelect = selectedFile => {
+  const onFileSelect = (selectedFile?: File) => {
     let path;
     if (selectedFile) {
       path = `${uploadPath}/${selectedFile.name}`;
@@ -99,7 +115,12 @@ export const FileTransfer = ({
     setFile(selectedFile);
   };
 
-  const onUploadClick = useCallback(() => dispatch(deviceFileUpload({ deviceId, path: uploadPath, file })), [dispatch, deviceId, uploadPath, file]);
+  const onUploadClick = useCallback(() => {
+    if (!file) {
+      return;
+    }
+    dispatch(deviceFileUpload({ deviceId, path: uploadPath, file }));
+  }, [dispatch, deviceId, uploadPath, file]);
 
   const fileInputProps = {
     error: !isValidDestination,

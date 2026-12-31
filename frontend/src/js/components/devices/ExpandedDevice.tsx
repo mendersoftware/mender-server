@@ -11,6 +11,7 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { ComponentType } from 'react';
 import { useCallback, useEffect, useRef } from 'react';
 
 import { Tab, Tabs, Typography } from '@mui/material';
@@ -20,16 +21,18 @@ import DeviceIdentityDisplay from '@northern.tech/common-ui/DeviceIdentity';
 import { RelativeTime } from '@northern.tech/common-ui/Time';
 import storeActions from '@northern.tech/store/actions';
 import { DEVICE_STATES, EXTERNAL_PROVIDER, TIMEOUTS, yes } from '@northern.tech/store/constants';
+import type { Device } from '@northern.tech/store/devicesSlice';
 import {
+  getAlertsByDeviceId,
   getDeviceById,
   getDeviceTwinIntegrations,
   getGlobalSettings,
   getSelectedGroupInfo,
-  getTenantCapabilities,
   getUserCapabilities
 } from '@northern.tech/store/selectors';
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { decommissionDevice, getDeviceInfo } from '@northern.tech/store/thunks';
+import type { Integration } from '@northern.tech/types/MenderTypes';
 import copy from 'copy-to-clipboard';
 
 import DeviceConfiguration from './device-details/Configuration';
@@ -42,15 +45,27 @@ import { IdentityTab } from './device-details/Identity';
 import InstalledSoftware from './device-details/InstalledSoftware';
 import MonitoringTab from './device-details/Monitoring';
 import DeviceNotifications from './device-details/Notifications';
+import type { DeviceTabProps } from './device-details/types';
+import type { DeviceActionCallbacks } from './widgets/DeviceQuickActions';
 import DeviceQuickActions from './widgets/DeviceQuickActions';
 
 const { setSnackbar } = storeActions;
 
 const refreshDeviceLength = TIMEOUTS.refreshDefault;
 
-const deviceStatusCheck = ({ device: { status = DEVICE_STATES.accepted } }, states = [DEVICE_STATES.accepted]) => states.includes(status);
+const deviceStatusCheck = (
+  { device: { status = DEVICE_STATES.accepted } }: { device: Partial<Pick<Device, 'status'>> },
+  states: Device['status'][] = [DEVICE_STATES.accepted]
+) => states.includes(status);
 
-const tabs = [
+interface DeviceTab {
+  component: ComponentType<DeviceTabProps>;
+  isApplicable: (args: Pick<DeviceTabProps, 'device' | 'integrations' | 'userCapabilities'>) => boolean;
+  title: (args: Pick<DeviceTabProps, 'integrations'>) => string;
+  value: string;
+}
+
+const tabs: DeviceTab[] = [
   { component: IdentityTab, title: () => 'Identity', value: 'identity', isApplicable: yes },
   {
     component: DeviceSystem,
@@ -100,7 +115,7 @@ const tabs = [
       if (integrations.length > 1) {
         return 'Device Twin';
       }
-      const { title, twinTitle } = EXTERNAL_PROVIDER[integrations[0].provider];
+      const { title, twinTitle } = EXTERNAL_PROVIDER[integrations[0].provider as Exclude<Integration['provider'], 'webhook'>];
       return `${title} ${twinTitle}`;
     },
     value: 'device-twin',
@@ -108,15 +123,22 @@ const tabs = [
   }
 ];
 
-export const ExpandedDevice = ({ actionCallbacks, deviceId, onClose, setDetailsTab, tabSelection }) => {
-  const timer = useRef();
+interface ExpandedDeviceProps {
+  actionCallbacks: DeviceActionCallbacks;
+  deviceId?: string;
+  onClose: () => void;
+  setDetailsTab: (tab: string) => void;
+  tabSelection?: string;
+}
 
-  const { latest: latestAlerts = [] } = useAppSelector(state => state.monitor.alerts.byDeviceId[deviceId]) || {};
+export const ExpandedDevice = ({ actionCallbacks, deviceId = '', onClose, setDetailsTab, tabSelection }: ExpandedDeviceProps) => {
+  const timer = useRef<ReturnType<typeof setInterval>>(undefined);
+
+  const { latest: latestAlerts = [] } = useAppSelector(state => getAlertsByDeviceId(state, deviceId)) || {};
   const { selectedGroup, groupFilters = [] } = useAppSelector(getSelectedGroupInfo);
   const { defaultDeviceConfig: defaultConfig } = useAppSelector(getGlobalSettings);
   const device = useAppSelector(state => getDeviceById(state, deviceId));
   const integrations = useAppSelector(getDeviceTwinIntegrations);
-  const tenantCapabilities = useAppSelector(getTenantCapabilities);
   const userCapabilities = useAppSelector(getUserCapabilities);
   const dispatch = useAppDispatch();
 
@@ -133,7 +155,7 @@ export const ExpandedDevice = ({ actionCallbacks, deviceId, onClose, setDetailsT
   }, [deviceId, device.status, dispatch]);
 
   // close expanded device
-  const onDecommissionDevice = deviceId => dispatch(decommissionDevice({ deviceId })).finally(onClose);
+  const onDecommissionDevice = (deviceId: string) => dispatch(decommissionDevice({ deviceId })).finally(onClose);
 
   const copyLinkToClipboard = () => {
     const location = window.location.href.substring(0, window.location.href.indexOf('/devices') + '/devices'.length);
@@ -151,11 +173,11 @@ export const ExpandedDevice = ({ actionCallbacks, deviceId, onClose, setDetailsT
     }
   }, [deviceId, onClose]);
 
-  const availableTabs = tabs.filter(tab => tab.isApplicable({ device, integrations, tenantCapabilities, userCapabilities }));
+  const availableTabs = tabs.filter(tab => tab.isApplicable({ device, integrations, userCapabilities }));
 
   const { component: SelectedTab, value: selectedTab } = availableTabs.find(tab => tab.value === tabSelection) ?? tabs[0];
 
-  const dispatchedSetSnackbar = useCallback((...args) => dispatch(setSnackbar(...args)), [dispatch]);
+  const dispatchedSetSnackbar = useCallback((message: string) => dispatch(setSnackbar(message)), [dispatch]);
 
   const commonProps = {
     defaultConfig,

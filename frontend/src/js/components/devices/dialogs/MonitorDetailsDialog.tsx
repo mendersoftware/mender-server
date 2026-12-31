@@ -11,6 +11,7 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { ComponentType, Ref } from 'react';
 import { useEffect, useRef } from 'react';
 
 import { Button, DialogActions, DialogContent, Typography } from '@mui/material';
@@ -19,6 +20,7 @@ import { makeStyles } from 'tss-react/mui';
 
 import { Code } from '@northern.tech/common-ui/CopyCode';
 import { BaseDialog } from '@northern.tech/common-ui/dialogs/BaseDialog';
+import type { Alert, AlertDetails, LineDescriptor } from '@northern.tech/types/MenderTypes';
 import copy from 'copy-to-clipboard';
 
 const useStyles = makeStyles()(theme => ({
@@ -54,7 +56,16 @@ const useStyles = makeStyles()(theme => ({
   }
 }));
 
-const LogRow = ({ line, isMatch, ref }) => {
+const getLogLines = ({ lines_before = [], lines_after = [], line_matching }: AlertDetails) =>
+  [...lines_before, line_matching, ...lines_after].filter(line => !!line);
+
+interface LogRowProps {
+  isMatch: boolean;
+  line: LineDescriptor;
+  ref?: Ref<HTMLDivElement>;
+}
+
+const LogRow = ({ line, isMatch, ref }: LogRowProps) => {
   const { classes } = useStyles();
   const { line_number, data } = line;
   return (
@@ -71,11 +82,11 @@ const LogRow = ({ line, isMatch, ref }) => {
   );
 };
 
-const LogContent = ({ lines_before = [], lines_after = [], line_matching = {} }) => {
+const LogContent = (details: AlertDetails) => {
   const { classes } = useStyles();
-  const containerRef = useRef(null);
-  const matchRef = useRef(null);
-  const rows = [...lines_before, line_matching, ...lines_after];
+  const containerRef = useRef<HTMLDivElement>(null);
+  const matchRef = useRef<HTMLDivElement>(null);
+  const rows = getLogLines(details);
 
   //scroll matching line into view
   useEffect(() => {
@@ -89,16 +100,16 @@ const LogContent = ({ lines_before = [], lines_after = [], line_matching = {} })
   return (
     <div ref={containerRef} className={classes.container}>
       {rows.map(line => {
-        const isMatch = line.line_number === line_matching.line_number;
+        const isMatch = line.line_number === details.line_matching?.line_number;
         return <LogRow key={line.line_number} ref={isMatch ? matchRef : undefined} line={line} isMatch={isMatch} />;
       })}
     </div>
   );
 };
 
-const DescriptionContent = ({ description }) => <Code>{description}</Code>;
+const DescriptionContent = ({ description }: AlertDetails) => <Code>{description}</Code>;
 
-const detailTypes = {
+const detailTypes: Record<'description' | 'log', { component: ComponentType<AlertDetails>; title: string }> = {
   log: {
     component: LogContent,
     title: 'Log excerpt'
@@ -109,11 +120,11 @@ const detailTypes = {
   }
 };
 
-const exportLog = (name, lines) => {
+const exportLog = (name: string, lines: LineDescriptor[]) => {
   const max = lines.reduce((accu, item) => Math.max(accu, item.line_number), 0);
   const length = `${max}`.length;
   const logData = lines
-    .reduce((accu, item) => {
+    .reduce<string[]>((accu, item) => {
       const paddedLineNumber = `${item.line_number}`.padStart(length, '0');
       accu.push(`${paddedLineNumber}   ${item.data}`);
       return accu;
@@ -123,19 +134,23 @@ const exportLog = (name, lines) => {
   window.open(uriContent, `Mender-Monitor-${name.replace(/ /g, '_')}.log`);
 };
 
-export const MonitorDetailsDialog = ({ alert, onClose }) => {
-  const { name, subject = { details: {} } } = alert ?? {};
-  const {
-    details: { description = '', lines_before = [], lines_after = [], line_matching = '' }
-  } = subject;
+interface MonitorDetailsDialogProps {
+  alert: Alert | null;
+  onClose: () => void;
+}
 
-  const lines = [...lines_before, line_matching, ...lines_after].filter(i => i);
+export const MonitorDetailsDialog = ({ alert, onClose }: MonitorDetailsDialogProps) => {
+  const name = alert?.name ?? '';
+  const details = alert?.subject.details ?? {};
+  const { description = '' } = details;
+
+  const lines = getLogLines(details);
 
   const { component: Component, title } = lines.length ? detailTypes.log : detailTypes.description;
   return (
     <BaseDialog open={!!alert} title={`${title} for ${name}`} maxWidth="md" onClose={onClose}>
       <DialogContent style={{ minWidth: 600 }}>
-        <Component {...subject.details} />
+        <Component {...details} />
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>Close</Button>
