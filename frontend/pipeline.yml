@@ -174,6 +174,29 @@ build:frontend:docker:
       docker compose -f frontend/tests/e2e_tests/fixtures/docker-compose.compat.yml pull --quiet
     fi
 
+.cross-repo-image-tag:
+  # Cross-repo e2e jobs test against the backend images of the *other* repository (open source <-> enterprise).
+  # Pick the image tag by ref type and check that it has been published:
+  #   vX.Y.Z tag    -> vX.Y   (published by the other repository's release)
+  #   X.Y.x branch  -> X.Y.x  (published by the other repository's maintenance branch pipeline)
+  #   anything else -> main
+  # If the images are not there yet (e.g. a new minor/major release branch), exit 77, which the jobs allow to
+  # fail, instead of blocking publish + changelog in this pipeline. Needs CROSS_REPO_PROBE_IMAGE and, for private
+  # registries, a prior docker login.
+  - |
+    if echo "$CI_COMMIT_REF_NAME" | grep -qE '^v?[0-9]+\.[0-9]+\.[0-9]+$'; then
+      export MENDER_IMAGE_TAG="v$(echo "$CI_COMMIT_REF_NAME" | sed 's/^v//' | cut -d . -f 1-2)"
+    elif echo "$CI_COMMIT_REF_NAME" | grep -qE '^[0-9]+\.[0-9]+\.x$'; then
+      export MENDER_IMAGE_TAG="$CI_COMMIT_REF_NAME"
+    else
+      export MENDER_IMAGE_TAG=main
+    fi
+    echo "Using cross-repo images tagged ${MENDER_IMAGE_TAG}"
+    if ! docker manifest inspect "${CROSS_REPO_PROBE_IMAGE}:${MENDER_IMAGE_TAG}" > /dev/null 2>&1; then
+      echo "${CROSS_REPO_PROBE_IMAGE}:${MENDER_IMAGE_TAG} is not published yet - skipping the cross-repo e2e tests"
+      exit 77
+    fi
+
 .template:test:frontend:acceptance:
   stage: test
   image: ${ECR_REGISTRY}/gitlab/northern.tech/mender/mender-test-containers/gui-e2e-testing:master
@@ -233,36 +256,33 @@ test:frontend:acceptance:enterprise:
   rules:
     # This job can only run on protected branches
     - if: '$CI_COMMIT_REF_PROTECTED == "true"'
+  variables:
+    CROSS_REPO_PROBE_IMAGE: registry.mender.io/mender-server-enterprise/useradm
+  allow_failure:
+    exit_codes: [77] # cross-repo images not published yet, see .cross-repo-image-tag
   script:
     - mv mender-stress-test-client frontend/tests/e2e_tests/
     - unset MENDER_IMAGE_REGISTRY MENDER_IMAGE_REPOSITORY
-    - |
-      if echo "$CI_COMMIT_REF_NAME" | grep -qE '^v?[0-9]+\.[0-9]+\.[0-9x]+$'; then
-        export MENDER_IMAGE_TAG="v$(echo "$CI_COMMIT_REF_NAME" | sed 's/^v//; s/\.[^.]*$//')"
-      else
-        export MENDER_IMAGE_TAG=main
-      fi
     - docker login -u "$REGISTRY_MENDER_IO_USERNAME" -p "$REGISTRY_MENDER_IO_PASSWORD" registry.mender.io
+    - !reference [.cross-repo-image-tag]
     - !reference [.pull-compat-clients]
-    - npm run script --prefix frontend/tests/e2e_tests -- --environment enterprise
+    - npm run script --prefix frontend/tests/e2e_tests -- --environment enterprise --no-build
 
 test:frontend:acceptance:enterprise:qemu:
   extends: .template:test:frontend:acceptance
   variables:
     TEST_VARIANT: qemu
+    CROSS_REPO_PROBE_IMAGE: registry.mender.io/mender-server-enterprise/useradm
   rules:
     # This job can only run on protected branches
     - if: '$CI_COMMIT_REF_PROTECTED == "true"'
+  allow_failure:
+    exit_codes: [77] # cross-repo images not published yet, see .cross-repo-image-tag
   script:
     - unset MENDER_IMAGE_REGISTRY MENDER_IMAGE_REPOSITORY
-    - |
-      if echo "$CI_COMMIT_REF_NAME" | grep -qE '^v?[0-9]+\.[0-9]+\.[0-9x]+$'; then
-        export MENDER_IMAGE_TAG="v$(echo "$CI_COMMIT_REF_NAME" | sed 's/^v//; s/\.[^.]*$//')"
-      else
-        export MENDER_IMAGE_TAG=main
-      fi
     - docker login -u "$REGISTRY_MENDER_IO_USERNAME" -p "$REGISTRY_MENDER_IO_PASSWORD" registry.mender.io
-    - npm run script --prefix frontend/tests/e2e_tests -- --environment enterprise --variant ${TEST_VARIANT}
+    - !reference [.cross-repo-image-tag]
+    - npm run script --prefix frontend/tests/e2e_tests -- --environment enterprise --variant ${TEST_VARIANT} --no-build
   retry:
     max: 2 # the qemu client is unreliable to connect
     when:

@@ -53,7 +53,7 @@ export const composeDown = async config =>
 export const composeUp = async config =>
   await withSpinner(
     '🚀 Starting containers...',
-    async () => await compose.upAll({ ...getComposeOptions(config), commandOptions: ['--quiet-pull', '--wait', '--wait-timeout', '120'] }),
+    async () => await compose.upAll({ ...getComposeOptions(config), commandOptions: ['--quiet-pull', ...(config.noBuild ? ['--no-build'] : []), '--wait', '--wait-timeout', '120'] }),
     'Containers started and healthy',
     'Failed to start containers'
   );

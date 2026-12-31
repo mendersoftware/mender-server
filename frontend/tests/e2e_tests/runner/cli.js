@@ -63,6 +63,7 @@ program
   .option('--password <password>', 'User password to use')
   .option('--variant <variant>', `Special test variant to be run (one of ${Object.keys(testSuiteVariants)})`, defaults.variant)
   .option('--base-url <url>', 'Location to run tests against')
+  .option('--no-build', 'Only use pulled images, never build missing ones from the local source')
   .option('--no-banner', 'Skip the banner display')
   .addHelpText(
     'after',
