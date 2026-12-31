@@ -380,8 +380,8 @@ func getImageFilter(c *gin.Context, paginated bool) *model.ImageFilter {
 }
 
 type limitResponse struct {
-	Limit uint64 `json:"limit"`
-	Usage uint64 `json:"usage"`
+	Limit int64   `json:"limit"`
+	Usage *uint64 `json:"usage,omitempty"`
 }
 
 func (d *DeploymentsApiHandlers) GetLimit(c *gin.Context) {
@@ -403,7 +403,6 @@ func (d *DeploymentsApiHandlers) GetLimit(c *gin.Context) {
 
 	d.view.RenderSuccessGet(c, limitResponse{
 		Limit: limit.Value,
-		Usage: 0, // TODO fill this when ready
 	})
 }
 
@@ -1334,18 +1333,17 @@ func (d *DeploymentsApiHandlers) GetDeploymentDeviceList(c *gin.Context) {
 		return
 	}
 
-	deployment, err := d.app.GetDeployment(ctx, id)
+	deviceList, err := d.store.GetDeploymentDeviceList(ctx, id)
 	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			d.view.RenderErrorNotFound(c)
+			return
+		}
 		d.view.RenderInternalError(c, err)
 		return
 	}
 
-	if deployment == nil {
-		d.view.RenderErrorNotFound(c)
-		return
-	}
-
-	d.view.RenderSuccessGet(c, deployment.DeviceList)
+	d.view.RenderSuccessGet(c, deviceList)
 }
 
 func (d *DeploymentsApiHandlers) AbortDeployment(c *gin.Context) {
@@ -1435,6 +1433,10 @@ func (d *DeploymentsApiHandlers) GetDeploymentForDevice(c *gin.Context) {
 		installed = &model.InstalledDeviceDeployment{
 			ArtifactName: q.Get(ParamArtifactName),
 			DeviceType:   q.Get(ParamDeviceType),
+			Provides: map[string]string{
+				ParamArtifactName: q.Get(ParamArtifactName),
+				ParamDeviceType:   q.Get(ParamDeviceType),
+			},
 		}
 	}
 

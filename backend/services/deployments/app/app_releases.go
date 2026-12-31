@@ -50,26 +50,13 @@ func (d *Deployments) updateRelease(
 	artifactToAdd *model.Image,
 	artifactToRemove *model.Image,
 ) error {
-	name := ""
 	if artifactToRemove != nil {
-		name = artifactToRemove.ArtifactMeta.Name
+		return d.db.RemoveArtifactFromRelease(ctx, artifactToRemove.Id)
 	} else if artifactToAdd != nil {
-		name = artifactToAdd.ArtifactMeta.Name
+		return d.db.AddArtifactToRelease(ctx, *artifactToAdd)
 	} else {
 		return ErrEmptyArtifact
 	}
-
-	return d.db.UpdateReleaseArtifacts(ctx, artifactToAdd, artifactToRemove, name)
-}
-
-func (d *Deployments) ListReleaseTags(ctx context.Context) (model.Tags, error) {
-	tags, err := d.db.ListReleaseTags(ctx)
-	if err != nil {
-		log.FromContext(ctx).
-			Errorf("failed to list release tags: %s", err)
-		err = ErrModelInternal
-	}
-	return tags, err
 }
 
 func (d *Deployments) GetReleasesUpdateTypes(ctx context.Context) ([]string, error) {
@@ -133,9 +120,6 @@ func (d *Deployments) DeleteReleases(
 ) ([]string, error) {
 	ids, err := d.db.GetActiveDeploymentIDsByArtifactNames(ctx, releaseNames)
 	if err != nil || len(ids) > 0 {
-		return ids, err
-	}
-	if err := d.db.DeleteImagesByNames(ctx, releaseNames); err != nil {
 		return ids, err
 	}
 	err = d.db.DeleteReleasesByNames(ctx, releaseNames)
