@@ -27,6 +27,7 @@ import { SparkleAnimation } from '@northern.tech/common-ui/Sparkles';
 import { getGlobalSettings, getUserRoles } from '@northern.tech/store/selectors';
 import { useAppDispatch, useAppSelector } from '@northern.tech/store/store';
 import { generateDeploymentLogAnalysis, submitUserFeedback } from '@northern.tech/store/thunks';
+import type { DeploymentLogAnalysisError } from '@northern.tech/store/thunks';
 import copy from 'copy-to-clipboard';
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration.js';
@@ -66,10 +67,15 @@ const Header = () => (
   </div>
 );
 
-const FeedbackSection = ({ deploymentId, deviceId }) => {
+interface FeedbackSectionProps {
+  deploymentId: string;
+  deviceId: string;
+}
+
+const FeedbackSection = ({ deploymentId, deviceId }: FeedbackSectionProps) => {
   const [feedbackSubmitted, setFeedbackSubmitted] = useState(false);
   const dispatch = useAppDispatch();
-  const handleFeedback = isHelpful => {
+  const handleFeedback = (isHelpful: boolean) => {
     dispatch(submitUserFeedback({ formId: 'feat.ai', feedback: { useful: isHelpful, deployment_id: deploymentId, device_id: deviceId } }));
     setFeedbackSubmitted(true);
   };
@@ -97,7 +103,12 @@ const FeedbackSection = ({ deploymentId, deviceId }) => {
   );
 };
 
-const AiNotEnabledNote = ({ className, isAdmin }) => (
+interface AiNotEnabledNoteProps {
+  className?: string;
+  isAdmin: boolean;
+}
+
+const AiNotEnabledNote = ({ className, isAdmin }: AiNotEnabledNoteProps) => (
   <Alert className={className} severity="info">
     AI features are not enabled for this organization.
     {isAdmin ? (
@@ -135,8 +146,9 @@ export const AiLogAnalysis = ({ deployment, deviceId }: AiLogAnalysisProps) => {
     } catch (error) {
       console.error('Error generating analysis:', error);
       setIsAnalyzing(false);
-      if (error.status === 429) {
-        const waitingTime = dayjs.duration(error.request.getResponseHeader('Retry-After'), 'seconds').humanize();
+      const { status, retryAfter } = (error ?? {}) as DeploymentLogAnalysisError;
+      if (status === 429) {
+        const waitingTime = retryAfter ? dayjs.duration(retryAfter, 'seconds').humanize() : 'a while';
         setAnalysisError(`You have reached your limit of 10 AI requests per day. Please try again in about ${waitingTime}.`);
         return;
       }

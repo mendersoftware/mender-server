@@ -11,7 +11,9 @@
 //    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 //    See the License for the specific language governing permissions and
 //    limitations under the License.
+import type { MouseEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Event as CalendarEvent } from 'react-big-calendar';
 import { Calendar, dayjsLocalizer } from 'react-big-calendar';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
 
@@ -37,9 +39,10 @@ import { isDarkMode } from '@northern.tech/store/utils';
 import dayjs from 'dayjs';
 
 import { DeploymentDeviceCount, DeploymentEndTime, DeploymentPhases, DeploymentStartTime } from './DeploymentItem';
-import type { ColumnHeader } from './DeploymentsList';
+import type { ColumnHeader, DeploymentsViewProps } from './DeploymentsList';
 import DeploymentsList, { defaultHeaders } from './DeploymentsList';
 import { defaultRefreshDeploymentsLength as refreshDeploymentsLength } from './constants';
+import { getDeploymentStartTime } from './progress/utils';
 
 const useStyles = makeStyles()(theme => {
   const greyShade = isDarkMode(theme.palette.mode) ? theme.palette.grey[300] : theme.palette.grey[500];
@@ -132,10 +135,14 @@ const tabs = {
 
 const type = DEPLOYMENT_STATES.scheduled;
 
-export const Scheduled = ({ createClick, openReport, ...remainder }) => {
-  const [calendarEvents, setCalendarEvents] = useState([]);
+interface DeploymentEvent extends CalendarEvent {
+  id: string;
+}
+
+export const Scheduled = ({ createClick, openReport }: DeploymentsViewProps) => {
+  const [calendarEvents, setCalendarEvents] = useState<DeploymentEvent[]>([]);
   const [tabIndex, setTabIndex] = useState(tabs.list.index);
-  const timer = useRef();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { canDeploy } = useAppSelector(getUserCapabilities);
   const {
     scheduled: { total: count }
@@ -152,16 +159,16 @@ export const Scheduled = ({ createClick, openReport, ...remainder }) => {
   const { page, perPage } = scheduledState;
 
   const refreshDeployments = useCallback(
-    () =>
-      dispatch(getDeploymentsByStatus({ status: DEPLOYMENT_STATES.scheduled, page, perPage })).then(({ payload }) => {
-        if (!payload) {
-          return;
-        }
-        const { total, deploymentIds } = payload[payload.length - 1];
-        if (total && !deploymentIds.length) {
-          return refreshDeployments();
-        }
-      }),
+    (): Promise<void> =>
+      dispatch(getDeploymentsByStatus({ status: DEPLOYMENT_STATES.scheduled, page, perPage }))
+        .unwrap()
+        .then(({ total, deploymentIds }) => {
+          if (total && !deploymentIds.length) {
+            return refreshDeployments();
+          }
+        })
+        // the store already notifies about the error
+        .catch(() => undefined),
     [dispatch, page, perPage]
   );
 
@@ -188,14 +195,9 @@ export const Scheduled = ({ createClick, openReport, ...remainder }) => {
       return;
     }
     const calendarEvents = items.map(deployment => {
-      const start = new Date(deployment.start_ts || deployment.phases ? deployment.phases[0].start_ts : deployment.created);
-      let endDate = start;
-      if (deployment.phases && deployment.phases.length && deployment.phases[deployment.phases.length - 1].end_ts) {
-        endDate = new Date(deployment.phases[deployment.phases.length - 1].end_ts);
-      } else if (deployment.filter?.id) {
-        // calendar doesn't support never ending events so we arbitrarly set one year
-        endDate = dayjs(start).add(1, 'year').toDate();
-      }
+      const start = new Date(getDeploymentStartTime(deployment) ?? deployment.created);
+      // deployments have no end time, but calendar doesn't support never ending events, so for dynamic group deployments we arbitrarily set one year
+      const endDate = deployment.filter?.id ? dayjs(start).add(1, 'year').toDate() : start;
       return {
         allDay: !deployment.filter?.id,
         id: deployment.id,
@@ -208,11 +210,10 @@ export const Scheduled = ({ createClick, openReport, ...remainder }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(items), tabIndex]);
 
-  const handleToggleChange = (_, newMode: string) => {
+  const handleToggleChange = (_: MouseEvent<HTMLElement>, newMode: string) => {
     setTabIndex(newMode);
   };
   const props = {
-    ...remainder,
     count,
     devices,
     idAttribute,

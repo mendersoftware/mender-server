@@ -13,6 +13,7 @@
 //    limitations under the License.
 import { defaultState, render } from '@/testUtils';
 import { ColumnWidthProvider } from '@northern.tech/common-ui/TwoColumnData';
+import { defaultStats } from '@northern.tech/store/constants';
 import { undefineds } from '@northern.tech/testing/mockData';
 
 import DeploymentStatus, { DeploymentPhaseNotification } from './DeploymentStatus';
@@ -36,7 +37,8 @@ describe('DeploymentPhaseNotification Component', () => {
     statistics: {
       ...defaultState.deployments.byId.d1.statistics,
       status: {
-        ...defaultState.deployments.byId.d1.statistics.status,
+        ...defaultStats,
+        ...defaultState.deployments.byId.d1.statistics?.status,
         pause_before_committing: 0,
         pause_before_installing: 0,
         pause_before_rebooting: 1

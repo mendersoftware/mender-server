@@ -502,10 +502,6 @@ Devices that are in the middle of the deployment at the time of abort will finis
               <th
                 class="MuiTableCell-root MuiTableCell-head MuiTableCell-sizeMedium columnHeader nonSortable css-1orzuox-MuiTableCell-root"
                 scope="col"
-              />
-              <th
-                class="MuiTableCell-root MuiTableCell-head MuiTableCell-sizeMedium columnHeader nonSortable css-1orzuox-MuiTableCell-root"
-                scope="col"
               >
                 Deployment status
               </th>
@@ -544,7 +540,7 @@ Devices that are in the middle of the deployment at the time of abort will finis
               <td
                 class="MuiTableCell-root MuiTableCell-body MuiTableCell-sizeMedium relative css-1dc80h3-MuiTableCell-root"
               >
-                -
+                raspberrypi4
               </td>
               <td
                 class="MuiTableCell-root MuiTableCell-body MuiTableCell-sizeMedium relative css-1dc80h3-MuiTableCell-root"
@@ -579,9 +575,6 @@ Devices that are in the middle of the deployment at the time of abort will finis
                   123.00 Bytes
                 </p>
               </td>
-              <td
-                class="MuiTableCell-root MuiTableCell-body MuiTableCell-sizeMedium relative css-1dc80h3-MuiTableCell-root"
-              />
               <td
                 class="MuiTableCell-root MuiTableCell-body MuiTableCell-sizeMedium relative css-1dc80h3-MuiTableCell-root"
               >
@@ -1416,10 +1409,6 @@ Devices that are in the middle of the deployment at the time of abort will finis
               <th
                 class="MuiTableCell-root MuiTableCell-head MuiTableCell-sizeMedium columnHeader nonSortable css-1orzuox-MuiTableCell-root"
                 scope="col"
-              />
-              <th
-                class="MuiTableCell-root MuiTableCell-head MuiTableCell-sizeMedium columnHeader nonSortable css-1orzuox-MuiTableCell-root"
-                scope="col"
               >
                 Deployment status
               </th>
@@ -1493,9 +1482,6 @@ Devices that are in the middle of the deployment at the time of abort will finis
                   0 Bytes
                 </p>
               </td>
-              <td
-                class="MuiTableCell-root MuiTableCell-body MuiTableCell-sizeMedium relative css-1dc80h3-MuiTableCell-root"
-              />
               <td
                 class="MuiTableCell-root MuiTableCell-body MuiTableCell-sizeMedium relative css-1dc80h3-MuiTableCell-root"
               >
