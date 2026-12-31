@@ -1333,18 +1333,17 @@ func (d *DeploymentsApiHandlers) GetDeploymentDeviceList(c *gin.Context) {
 		return
 	}
 
-	deployment, err := d.app.GetDeployment(ctx, id)
+	deviceList, err := d.store.GetDeploymentDeviceList(ctx, id)
 	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			d.view.RenderErrorNotFound(c)
+			return
+		}
 		d.view.RenderInternalError(c, err)
 		return
 	}
 
-	if deployment == nil {
-		d.view.RenderErrorNotFound(c)
-		return
-	}
-
-	d.view.RenderSuccessGet(c, deployment.DeviceList)
+	d.view.RenderSuccessGet(c, deviceList)
 }
 
 func (d *DeploymentsApiHandlers) AbortDeployment(c *gin.Context) {

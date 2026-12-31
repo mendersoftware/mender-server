@@ -1956,9 +1956,10 @@ func (db *DataStoreMongo) InsertDeployment(
 	return nil
 }
 
-func (db *DataStoreMongo) FindDeploymentByID(
+func (db *DataStoreMongo) findDeploymentByID(
 	ctx context.Context,
 	id string,
+	findOpts ...mopts.Lister[mopts.FindOneOptions],
 ) (*model.Deployment, error) {
 
 	if len(id) == 0 {
@@ -1967,17 +1968,11 @@ func (db *DataStoreMongo) FindDeploymentByID(
 
 	collDpl := db.database.Collection(CollectionDeployments)
 
-	findOpts := mopts.FindOne()
-	findOpts.SetProjection(map[string]int{
-		// This field is hidden and only used for indexing!
-		StorageKeyDeploymentDeviceList: 0,
-	})
-
 	deployment := new(model.Deployment)
 	if err := collDpl.FindOne(ctx, bson.M{
 		"_id":              id,
 		StorageKeyTenantId: identity.FromContext(ctx).GetTenantID(),
-	}, findOpts).
+	}, findOpts...).
 		Decode(deployment); err != nil {
 		if err == mongo.ErrNoDocuments {
 			return nil, nil
@@ -1986,6 +1981,36 @@ func (db *DataStoreMongo) FindDeploymentByID(
 	}
 
 	return deployment, nil
+}
+
+func (db *DataStoreMongo) FindDeploymentByID(
+	ctx context.Context,
+	id string,
+) (*model.Deployment, error) {
+	findOpts := mopts.FindOne()
+	findOpts.SetProjection(map[string]int{
+		// This field is hidden and only used for indexing!
+		StorageKeyDeploymentDeviceList: 0,
+	})
+	return db.findDeploymentByID(ctx, id, findOpts)
+}
+
+func (db *DataStoreMongo) GetDeploymentDeviceList(
+	ctx context.Context,
+	id string,
+) ([]string, error) {
+
+	findOpts := mopts.FindOne()
+	findOpts.SetProjection(map[string]int{
+		StorageKeyDeploymentDeviceList: 1,
+	})
+	deploy, err := db.findDeploymentByID(ctx, id, findOpts)
+	if err != nil {
+		return nil, err
+	} else if deploy == nil {
+		return nil, store.ErrNotFound
+	}
+	return deploy.DeviceList, nil
 }
 
 func (db *DataStoreMongo) FindDeploymentStatsByIDs(

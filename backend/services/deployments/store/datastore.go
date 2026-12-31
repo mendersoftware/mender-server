@@ -125,6 +125,7 @@ type DataStore interface {
 	InsertDeployment(ctx context.Context, deployment model.Deployment) error
 	FindDeploymentByID(ctx context.Context, id string) (*model.Deployment, error)
 	FindDeploymentStatsByIDs(ctx context.Context, ids ...string) ([]*model.DeploymentStats, error)
+	GetDeploymentDeviceList(ctx context.Context, id string) ([]string, error)
 	FindUnfinishedByID(ctx context.Context,
 		id string) (*model.Deployment, error)
 	UpdateStatsInc(
