@@ -52,12 +52,27 @@ describe('AuthorizedDevices Component', () => {
     expect(setListStateSpy).toHaveBeenCalledWith({ selection: [] });
   });
 
-  it('hints at unsaved filter changes while the filters are hidden', async () => {
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  it('does not hint at unsaved filter changes outside of dynamic groups', async () => {
     const filterState = {
       ...preloadedState,
       app: { ...preloadedState.app, features: { ...preloadedState.app.features, isEnterprise: true } },
       devices: { ...preloadedState.devices, filters: [{ scope: 'inventory', key: 'device_type', operator: '$eq', value: 'raspberrypi4' }] }
+    };
+    render(<Authorized states={routes} />, { preloadedState: filterState });
+    const filterButton = screen.getByRole('button', { name: /1 filter/i });
+    expect(filterButton.querySelector('.MuiBadge-invisible')).toBeInTheDocument();
+  });
+
+  it('hints at unsaved filter changes in dynamic groups while the filters are hidden', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const filterState = {
+      ...preloadedState,
+      app: { ...preloadedState.app, features: { ...preloadedState.app.features, isEnterprise: true } },
+      devices: {
+        ...preloadedState.devices,
+        filters: [{ scope: 'inventory', key: 'device_type', operator: '$eq', value: 'raspberrypi4' }],
+        groups: { ...preloadedState.devices.groups, selectedGroup: 'testGroupDynamic' }
+      }
     };
     render(<Authorized states={routes} />, { preloadedState: filterState });
     const filterButton = screen.getByRole('button', { name: /1 filter/i });
