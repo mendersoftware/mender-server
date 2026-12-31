@@ -59,6 +59,7 @@ export const createConfig = (options = {}) => {
     environment,
     guiRepository,
     interactive: options.interactive || false,
+    noBuild: options.build === false,
     local,
     visual,
     project: options.project || defaults.project,
