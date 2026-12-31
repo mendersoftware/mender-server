@@ -414,8 +414,8 @@ export const Authorized = ({ addDevicesToGroup, onGroupClick, onPreauthClick, op
 
   const openedDevice = useDebounce(selectedId, TIMEOUTS.debounceShort);
   const issueOptions = Object.values(availableIssueOptions);
-  // unsaved changes can only be saved to dynamic groups, which are an enterprise feature
-  const hasHiddenFilterChanges = isEnterprise && hasPendingChanges && !showFilters;
+  // only dynamic groups (an enterprise feature) have saved filters that can be changed, filtering any other device list is not an unsaved change
+  const hasHiddenFilterChanges = isEnterprise && !!groupFilters.length && hasPendingChanges && !showFilters;
   return (
     <>
       <div className="flexbox align-items-end space-between margin-top-medium margin-bottom-small">
