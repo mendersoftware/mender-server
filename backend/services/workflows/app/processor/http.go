@@ -92,7 +92,7 @@ func (jp *JobProcessor) ProcessHTTPTask(
 	res, err := makeHTTPRequest(req, time.Duration(httpTask.ReadTimeOut)*time.Second)
 	l.Debugf("processHTTPTask makeHTTPRequest returned '%v','%v'", res, err)
 	if err != nil {
-		return nil, err
+		return nil, retryableError{err: err}
 	}
 
 	defer res.Body.Close()
