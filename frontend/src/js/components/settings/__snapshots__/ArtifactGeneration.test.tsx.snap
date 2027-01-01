@@ -808,7 +808,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-30:focus::-ms-input-
   color: #d32f2f;
 }
 
-.emotion-65 {
+.emotion-47 {
   font-family: "Roboto","Helvetica","Arial",sans-serif;
   font-weight: 400;
   font-size: 1rem;
@@ -830,38 +830,38 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-30:focus::-ms-input-
   border-radius: 4px;
 }
 
-.emotion-65.Mui-disabled {
+.emotion-47.Mui-disabled {
   color: rgba(0, 0, 0, 0.38);
   cursor: default;
 }
 
-.emotion-65:hover .MuiOutlinedInput-notchedOutline {
+.emotion-47:hover .MuiOutlinedInput-notchedOutline {
   border-color: rgba(0, 0, 0, 0.87);
 }
 
 @media (hover: none) {
-  .emotion-65:hover .MuiOutlinedInput-notchedOutline {
+  .emotion-47:hover .MuiOutlinedInput-notchedOutline {
     border-color: rgba(0, 0, 0, 0.23);
   }
 }
 
-.emotion-65.Mui-focused .MuiOutlinedInput-notchedOutline {
+.emotion-47.Mui-focused .MuiOutlinedInput-notchedOutline {
   border-width: 2px;
 }
 
-.emotion-65.Mui-focused .MuiOutlinedInput-notchedOutline {
+.emotion-47.Mui-focused .MuiOutlinedInput-notchedOutline {
   border-color: #1976d2;
 }
 
-.emotion-65.Mui-error .MuiOutlinedInput-notchedOutline {
+.emotion-47.Mui-error .MuiOutlinedInput-notchedOutline {
   border-color: #d32f2f;
 }
 
-.emotion-65.Mui-disabled .MuiOutlinedInput-notchedOutline {
+.emotion-47.Mui-disabled .MuiOutlinedInput-notchedOutline {
   border-color: rgba(0, 0, 0, 0.26);
 }
 
-.emotion-66 {
+.emotion-48 {
   font: inherit;
   letter-spacing: inherit;
   color: currentColor;
@@ -882,80 +882,80 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-30:focus::-ms-input-
   padding: 16.5px 14px;
 }
 
-.emotion-66::-webkit-input-placeholder {
+.emotion-48::-webkit-input-placeholder {
   color: currentColor;
   opacity: 0.42;
   -webkit-transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
-.emotion-66::-moz-placeholder {
+.emotion-48::-moz-placeholder {
   color: currentColor;
   opacity: 0.42;
   -webkit-transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
-.emotion-66::-ms-input-placeholder {
+.emotion-48::-ms-input-placeholder {
   color: currentColor;
   opacity: 0.42;
   -webkit-transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
   transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
 }
 
-.emotion-66:focus {
+.emotion-48:focus {
   outline: 0;
 }
 
-.emotion-66:invalid {
+.emotion-48:invalid {
   box-shadow: none;
 }
 
-.emotion-66::-webkit-search-decoration {
+.emotion-48::-webkit-search-decoration {
   -webkit-appearance: none;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-66::-webkit-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-48::-webkit-input-placeholder {
   opacity: 0!important;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-66::-moz-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-48::-moz-placeholder {
   opacity: 0!important;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-66::-ms-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-48::-ms-input-placeholder {
   opacity: 0!important;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-66:focus::-webkit-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-48:focus::-webkit-input-placeholder {
   opacity: 0.42;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-66:focus::-moz-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-48:focus::-moz-placeholder {
   opacity: 0.42;
 }
 
-label[data-shrink=false]+.MuiInputBase-formControl .emotion-66:focus::-ms-input-placeholder {
+label[data-shrink=false]+.MuiInputBase-formControl .emotion-48:focus::-ms-input-placeholder {
   opacity: 0.42;
 }
 
-.emotion-66.Mui-disabled {
+.emotion-48.Mui-disabled {
   opacity: 1;
   -webkit-text-fill-color: rgba(0, 0, 0, 0.38);
 }
 
-.emotion-66:-webkit-autofill {
+.emotion-48:-webkit-autofill {
   -webkit-animation-duration: 5000s;
   animation-duration: 5000s;
   -webkit-animation-name: mui-auto-fill;
   animation-name: mui-auto-fill;
 }
 
-.emotion-66:-webkit-autofill {
+.emotion-48:-webkit-autofill {
   border-radius: inherit;
 }
 
-.emotion-69 {
+.emotion-67 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -967,7 +967,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-66:focus::-ms-input-
   margin-top: 32px;
 }
 
-.emotion-71 {
+.emotion-69 {
   display: -webkit-inline-box;
   display: -webkit-inline-flex;
   display: -ms-inline-flexbox;
@@ -1022,57 +1022,57 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-66:focus::-ms-input-
   --variant-containedBg: #1976d2;
 }
 
-.emotion-71::-moz-focus-inner {
+.emotion-69::-moz-focus-inner {
   border-style: none;
 }
 
-.emotion-71.Mui-disabled {
+.emotion-69.Mui-disabled {
   pointer-events: none;
   cursor: default;
 }
 
 @media print {
-  .emotion-71 {
+  .emotion-69 {
     -webkit-print-color-adjust: exact;
     color-adjust: exact;
   }
 }
 
-.emotion-71:hover {
+.emotion-69:hover {
   -webkit-text-decoration: none;
   text-decoration: none;
 }
 
-.emotion-71.Mui-disabled {
+.emotion-69.Mui-disabled {
   color: rgba(0, 0, 0, 0.26);
 }
 
-.emotion-71:hover {
+.emotion-69:hover {
   box-shadow: 0px 2px 4px -1px rgba(0,0,0,0.2),0px 4px 5px 0px rgba(0,0,0,0.14),0px 1px 10px 0px rgba(0,0,0,0.12);
 }
 
 @media (hover: none) {
-  .emotion-71:hover {
+  .emotion-69:hover {
     box-shadow: 0px 3px 1px -2px rgba(0,0,0,0.2),0px 2px 2px 0px rgba(0,0,0,0.14),0px 1px 5px 0px rgba(0,0,0,0.12);
   }
 }
 
-.emotion-71:active {
+.emotion-69:active {
   box-shadow: 0px 5px 5px -3px rgba(0,0,0,0.2),0px 8px 10px 1px rgba(0,0,0,0.14),0px 3px 14px 2px rgba(0,0,0,0.12);
 }
 
-.emotion-71.Mui-focusVisible {
+.emotion-69.Mui-focusVisible {
   box-shadow: 0px 3px 5px -1px rgba(0,0,0,0.2),0px 6px 10px 0px rgba(0,0,0,0.14),0px 1px 18px 0px rgba(0,0,0,0.12);
 }
 
-.emotion-71.Mui-disabled {
+.emotion-69.Mui-disabled {
   color: rgba(0, 0, 0, 0.26);
   box-shadow: none;
   background-color: rgba(0, 0, 0, 0.12);
 }
 
 @media (hover: hover) {
-  .emotion-71:hover {
+  .emotion-69:hover {
     --variant-containedBg: #1565c0;
     --variant-textBg: rgba(25, 118, 210, 0.04);
     --variant-outlinedBorder: #1976d2;
@@ -1292,7 +1292,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-66:focus::-ms-input-
                 <p
                   class="MuiTypography-root MuiTypography-body1 emotion-32"
                 >
-                  KB
+                  bytes
                 </p>
               </div>
               <fieldset
@@ -1346,7 +1346,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-66:focus::-ms-input-
                 <p
                   class="MuiTypography-root MuiTypography-body1 emotion-32"
                 >
-                  KB
+                  bytes
                 </p>
               </div>
               <fieldset
@@ -1381,28 +1381,19 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-66:focus::-ms-input-
               Instruction buffer size
             </label>
             <div
-              class="MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary Mui-error MuiInputBase-formControl MuiInputBase-adornedEnd emotion-29"
+              class="MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary Mui-error MuiInputBase-formControl emotion-47"
             >
               <input
                 aria-describedby="_r_X_-helper-text"
                 aria-invalid="true"
                 autocomplete="off"
-                class="MuiInputBase-input MuiOutlinedInput-input emotion-30"
+                class="MuiInputBase-input MuiOutlinedInput-input emotion-48"
                 id="_r_X_"
                 pattern="[0-9]*"
                 step="1"
                 type="numeric"
                 value="-1"
               />
-              <div
-                class="MuiInputAdornment-root MuiInputAdornment-positionEnd MuiInputAdornment-outlined MuiInputAdornment-sizeMedium emotion-31"
-              >
-                <p
-                  class="MuiTypography-root MuiTypography-body1 emotion-32"
-                >
-                  KB
-                </p>
-              </div>
               <fieldset
                 aria-hidden="true"
                 class="MuiOutlinedInput-notchedOutline emotion-33"
@@ -1454,7 +1445,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-66:focus::-ms-input-
                 <p
                   class="MuiTypography-root MuiTypography-body1 emotion-32"
                 >
-                  KB
+                  bytes
                 </p>
               </div>
               <fieldset
@@ -1489,12 +1480,12 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-66:focus::-ms-input-
               Compression level
             </label>
             <div
-              class="MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-formControl emotion-65"
+              class="MuiInputBase-root MuiOutlinedInput-root MuiInputBase-colorPrimary MuiInputBase-formControl emotion-47"
             >
               <input
                 aria-invalid="false"
                 autocomplete="off"
-                class="MuiInputBase-input MuiOutlinedInput-input emotion-66"
+                class="MuiInputBase-input MuiOutlinedInput-input emotion-48"
                 id="_r_X_"
                 pattern="[0-9]*"
                 step="1"
@@ -1517,7 +1508,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-66:focus::-ms-input-
           </div>
         </div>
         <div
-          class="button-wrapper emotion-69 "
+          class="button-wrapper emotion-67 "
         >
           <button
             class="MuiButtonBase-root MuiButton-root MuiButton-text MuiButton-sizeMedium MuiButton-colorPrimary emotion-24"
@@ -1527,7 +1518,7 @@ label[data-shrink=false]+.MuiInputBase-formControl .emotion-66:focus::-ms-input-
             Cancel
           </button>
           <button
-            class="MuiButtonBase-root Mui-disabled MuiButton-root MuiButton-contained MuiButton-sizeMedium MuiButton-colorPrimary emotion-71"
+            class="MuiButtonBase-root Mui-disabled MuiButton-root MuiButton-contained MuiButton-sizeMedium MuiButton-colorPrimary emotion-69"
             disabled=""
             tabindex="-1"
             type="submit"

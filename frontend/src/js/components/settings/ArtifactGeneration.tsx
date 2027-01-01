@@ -49,7 +49,7 @@ const numberFields = {
   compressionLevel: { key: 'compressionLevel', title: 'Compression level', hasAdornment: false },
   duplicatesWindow: { key: 'duplicatesWindow', title: 'Compression duplicates size', hasAdornment: true },
   inputWindow: { key: 'inputWindow', title: 'Input window size', hasAdornment: true },
-  instructionBuffer: { key: 'instructionBuffer', title: 'Instruction buffer size', hasAdornment: true },
+  instructionBuffer: { key: 'instructionBuffer', title: 'Instruction buffer size', hasAdornment: false },
   sourceWindow: { key: 'sourceWindow', title: 'Source buffer size', hasAdornment: true }
 };
 
@@ -75,7 +75,7 @@ const NumberInputLimited = ({ limit, onChange, value: propsValue, hasAdornment, 
   return (
     <TextField
       slotProps={{
-        input: hasAdornment ? { endAdornment: <InputAdornment position="end">KB</InputAdornment> } : {},
+        input: hasAdornment ? { endAdornment: <InputAdornment position="end">bytes</InputAdornment> } : {},
         htmlInput: { step: 1, type: 'numeric', pattern: '[0-9]*', autoComplete: 'off' }
       }}
       error={min || max ? min > value || value > max : false}
